@@ -7,10 +7,19 @@ import {
   type InviteRequest,
   type Member,
 } from '@simplecatch/shared';
-import { Mail, UserPlus } from 'lucide-react';
+import { Mail, Plus } from 'lucide-react';
 import { useState } from 'react';
 import { useForm } from 'react-hook-form';
-import { Alert, Button, Card, Field, Select, SelectMenu, Spinner } from '../../components/ui';
+import {
+  Alert,
+  Button,
+  Card,
+  DialogShell,
+  Field,
+  Select,
+  SelectMenu,
+  Spinner,
+} from '../../components/ui';
 import { applyServerErrors, errorMessage } from '../auth/serverErrors';
 import { useMe } from '../auth/api';
 import { useMembers } from '../businesses/api';
@@ -30,7 +39,16 @@ import { tr } from '../../i18n';
 
 const roleOptions = INVITABLE_ROLES.map((r) => ({ value: r, label: tr(roleLabels[r]) }));
 
-function InviteForm({ businessId }: { businessId: string }) {
+/** Invite a team member in a window from the page's "+" button (owner, 2026-11-28). */
+function InviteDialog({
+  businessId,
+  open,
+  onOpenChange,
+}: {
+  businessId: string;
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+}) {
   const invite = useInvite(businessId);
   const [sentTo, setSentTo] = useState<string | null>(null);
   const [formError, setFormError] = useState<string | null>(null);
@@ -51,18 +69,15 @@ function InviteForm({ businessId }: { businessId: string }) {
   });
 
   return (
-    <Card className="flex flex-col gap-4">
-      <div className="flex items-center gap-3">
-        {/* Coloured like the Team section (D-141). */}
-        <span
-          aria-hidden
-          className="flex h-10 w-10 items-center justify-center rounded-xl bg-teal-500 text-white shadow-sm"
-        >
-          <UserPlus className="h-5 w-5" />
-        </span>
-        <h2 className="text-lg font-semibold text-ink">{tr('הזמנת חבר/ת צוות')}</h2>
-      </div>
-      <form noValidate onSubmit={submit} className="flex flex-col gap-4">
+    <DialogShell
+      open={open}
+      onOpenChange={(o) => {
+        onOpenChange(o);
+        if (!o) setSentTo(null);
+      }}
+      title={tr('הזמנת חבר/ת צוות')}
+    >
+      <form noValidate onSubmit={submit} className="flex flex-col gap-3">
         {formError && <Alert tone="danger">{formError}</Alert>}
         {sentTo && (
           <Alert tone="success">
@@ -70,7 +85,7 @@ function InviteForm({ businessId }: { businessId: string }) {
             {tr('. היא תקפה ל-7 ימים.')}
           </Alert>
         )}
-        <div className="grid gap-4 sm:grid-cols-[minmax(0,1fr)_200px]">
+        <div className="grid gap-3 sm:grid-cols-[minmax(0,1fr)_200px]">
           <Field
             label={tr('אימייל')}
             ltr
@@ -85,11 +100,13 @@ function InviteForm({ businessId }: { businessId: string }) {
             'עובד/ת רואה רק את הלידים שהוקצו לו/לה. מנהל/ת צוות רואה את כל הלידים ויכול/ה לשייך אותם.',
           )}
         </p>
-        <Button type="submit" loading={form.formState.isSubmitting} className="self-start">
-          {tr('שליחת הזמנה')}
-        </Button>
+        <div className="flex flex-wrap justify-end gap-2">
+          <Button type="submit" loading={form.formState.isSubmitting}>
+            {tr('שליחת הזמנה')}
+          </Button>
+        </div>
       </form>
-    </Card>
+    </DialogShell>
   );
 }
 
@@ -111,11 +128,11 @@ function MemberRow({
   const error = changeRole.error ?? remove.error;
 
   return (
-    <li className="flex flex-col gap-2 px-5 py-4">
+    <li className="flex flex-col gap-1.5 px-4 py-2.5">
       <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
         <span
           aria-hidden
-          className="flex h-10 w-10 items-center justify-center rounded-full bg-accent-100 font-semibold text-accent-700"
+          className="flex h-8 w-8 items-center justify-center rounded-full bg-accent-100 text-sm font-semibold text-accent-700"
         >
           {m.fullName.trim().charAt(0)}
         </span>
@@ -197,15 +214,30 @@ export function TeamPage() {
   const invitations = useInvitations(business.id, manage);
   const resend = useResendInvite(business.id);
   const revoke = useRevokeInvite(business.id);
+  const [inviteOpen, setInviteOpen] = useState(false);
 
   return (
     <>
-      <PageHeader title={tr('צוות')} description={tr('האנשים שיש להם גישה לעסק ותפקידם.')} />
+      <PageHeader
+        title={tr('צוות')}
+        description={tr('האנשים שיש להם גישה לעסק ותפקידם.')}
+        actions={
+          allowed &&
+          manage && (
+            <Button onClick={() => setInviteOpen(true)}>
+              <Plus aria-hidden className="h-4 w-4" />
+              {tr('הזמנת חבר/ת צוות')}
+            </Button>
+          )
+        }
+      />
       {!allowed ? (
         <NoPermission what={tr('רשימת הצוות')} />
       ) : (
         <>
-          {manage && <InviteForm businessId={business.id} />}
+          {manage && (
+            <InviteDialog businessId={business.id} open={inviteOpen} onOpenChange={setInviteOpen} />
+          )}
           {members.isPending ? (
             <Spinner label={tr('טוענים את הצוות…')} />
           ) : members.isError ? (
@@ -228,8 +260,8 @@ export function TeamPage() {
             </Card>
           )}
           {manage && invitations.data && invitations.data.length > 0 && (
-            <Card className="flex flex-col gap-3">
-              <h2 className="text-lg font-semibold text-ink">{tr('הזמנות שממתינות לאישור')}</h2>
+            <Card className="flex flex-col gap-2 p-4">
+              <h2 className="text-base font-semibold text-ink">{tr('הזמנות שממתינות לאישור')}</h2>
               {(resend.error ?? revoke.error) && (
                 <Alert tone="danger">{errorMessage(resend.error ?? revoke.error)}</Alert>
               )}
@@ -238,7 +270,7 @@ export function TeamPage() {
                 className="flex flex-col divide-y divide-surface-border"
               >
                 {invitations.data.map((inv) => (
-                  <li key={inv.id} className="flex flex-wrap items-center gap-3 py-3">
+                  <li key={inv.id} className="flex flex-wrap items-center gap-3 py-2">
                     <Mail aria-hidden className="h-4 w-4 text-ink-subtle" />
                     <div className="min-w-0 flex-1">
                       <p className="truncate text-sm font-medium text-ink">

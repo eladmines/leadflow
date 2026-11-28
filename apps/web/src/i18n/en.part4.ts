@@ -335,4 +335,7 @@ export const enPart4: Record<string, string> = {
   '{0} לקוחות': '{0} customers',
   'עדיין לא הגדרתם שירותים.': "You haven't set up services yet.",
   'הגדרת שירותים': 'Set up services',
+  מתי: 'When',
+  'אין כאן משימות': 'No tasks here',
+  'אין משימות שבוצעו': 'No completed tasks',
 };

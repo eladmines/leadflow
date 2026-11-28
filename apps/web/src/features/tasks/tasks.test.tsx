@@ -102,6 +102,8 @@ describe('tasks page', () => {
       [`POST ${tp.list(id)}`]: () => json(201, { task: task() }),
     });
     const { user } = renderApp(tasksPath);
+    // The form opens from the panel's "+ משימה חדשה" button.
+    await user.click(await screen.findByRole('button', { name: 'משימה חדשה' }));
     const form = await screen.findByRole('form', { name: 'משימה חדשה' });
     await user.click(within(form).getByRole('button', { name: 'הוספה' }));
     expect(await within(form).findByText('יש לכתוב מה צריך לעשות')).toBeInTheDocument();
@@ -142,6 +144,8 @@ describe('tasks page', () => {
       [`POST ${tp.list(id)}`]: () => json(201, { task: task() }),
     });
     const { user } = renderApp(tasksPath);
+    // The form opens from the panel's "+ משימה חדשה" button.
+    await user.click(await screen.findByRole('button', { name: 'משימה חדשה' }));
     const form = await screen.findByRole('form', { name: 'משימה חדשה' });
     await user.type(within(form).getByLabelText('משימה חדשה'), 'להתקשר');
     await user.type(within(form).getByLabelText('שיוך ללקוח (לא חובה)'), 'רונית');

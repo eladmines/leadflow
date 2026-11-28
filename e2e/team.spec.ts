@@ -74,9 +74,11 @@ test('owner invites an employee who registers from the email and joins with limi
   // Owner invites from the Team page.
   const empEmail = `emp-${t}@example.com`;
   await page.goto(`/b/${business.id}/team`);
+  await page.getByRole('button', { name: 'הזמנת חבר/ת צוות' }).click();
   await page.getByLabel('אימייל', { exact: true }).fill(empEmail);
   await page.getByRole('button', { name: 'שליחת הזמנה' }).click();
   await expect(page.getByText(/ההזמנה נשלחה אל/)).toBeVisible();
+  await page.keyboard.press('Escape');
   await expect(page.getByRole('list', { name: 'הזמנות ממתינות' })).toContainText(empEmail);
 
   // The invitee opens the link in a fresh browser, registers, and joins.

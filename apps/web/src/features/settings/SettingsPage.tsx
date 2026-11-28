@@ -13,7 +13,7 @@ import {
   type BusinessDetails,
   type OpeningHours,
 } from '@simplecatch/shared';
-import { Building2, Clock, MapPin, type LucideIcon } from 'lucide-react';
+import { Building2, Clock, MapPin, MessagesSquare, type LucideIcon } from 'lucide-react';
 import { useEffect, useState, type FormEvent, type ReactNode } from 'react';
 import { Navigate, useSearchParams } from 'react-router-dom';
 import { Controller, useForm } from 'react-hook-form';
@@ -64,20 +64,20 @@ export function Section({
   const [folded, toggle] = useCollapsed(collapseKey ?? 'unused');
   const collapsed = collapseKey !== undefined && folded;
   return (
-    <Card id={id} className="flex scroll-mt-4 flex-col gap-5">
+    <Card id={id} className="flex scroll-mt-4 flex-col gap-4 p-4 sm:p-5">
       <div className="flex items-center gap-3">
         <span
           aria-hidden
           className={cn(
-            'flex h-10 w-10 shrink-0 items-center justify-center rounded-xl text-white shadow-sm',
+            'flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-white',
             tone,
           )}
         >
-          <Icon className="h-5 w-5" />
+          <Icon className="h-4 w-4" />
         </span>
         <div className="flex min-w-0 flex-1 flex-col gap-0.5">
-          <h2 className="text-lg font-semibold text-ink">{title}</h2>
-          {description && <p className="text-sm text-ink-muted">{description}</p>}
+          <h2 className="text-base font-semibold text-ink">{title}</h2>
+          {description && <p className="text-xs text-ink-muted">{description}</p>}
         </div>
         {collapseKey !== undefined && (
           <CollapseButton
@@ -92,7 +92,7 @@ export function Section({
       <div
         id={collapseKey ? `${collapseKey}-body` : undefined}
         hidden={collapsed}
-        className="flex flex-col gap-5"
+        className="flex flex-col gap-4"
       >
         {children}
       </div>
@@ -129,6 +129,11 @@ export function SettingsPage() {
     details: tr('פרטי העסק'),
     channels: tr('ערוצים'),
   };
+  // An icon per tab, like the lead page's tabs (owner, 2026-11-28).
+  const icons: Record<Tab, { icon: LucideIcon; color: string }> = {
+    details: { icon: Building2, color: 'text-violet-500' },
+    channels: { icon: MessagesSquare, color: 'text-emerald-500' },
+  };
 
   // Billing and lead fields moved out of Settings (D-206); old links land on their new pages.
   if (asked === 'billing') {
@@ -162,12 +167,16 @@ export function SettingsPage() {
             aria-controls={`settings-panel-${t}`}
             onClick={() => setParams(t === 'details' ? {} : { tab: t }, { replace: true })}
             className={cn(
-              '-mb-px shrink-0 border-b-2 px-3 py-3 text-sm font-medium transition-colors',
+              '-mb-px inline-flex shrink-0 items-center gap-1.5 border-b-2 px-3 py-3 text-sm font-medium transition-colors',
               tab === t
                 ? 'border-brand-600 text-brand-700'
                 : 'border-transparent text-ink-muted hover:text-ink',
             )}
           >
+            {(() => {
+              const { icon: Icon, color } = icons[t];
+              return <Icon aria-hidden className={cn('h-4 w-4 shrink-0', color)} />;
+            })()}
             {labels[t]}
           </button>
         ))}
@@ -176,14 +185,20 @@ export function SettingsPage() {
         id={`settings-panel-${tab}`}
         role="tabpanel"
         aria-labelledby={`settings-tab-${tab}`}
-        className="max-w-3xl"
+        className="w-full"
       >
         {tab === 'details' && (
-          // One tab for what the business is: its details, when it is open, where it works.
-          <div className="flex flex-col gap-5">
-            <DetailsSection canEdit={canEdit} collapsible />
-            <HoursSection canEdit={canEdit} collapsible />
-            <ServiceAreasSection canEdit={canEdit} collapsible />
+          // Wide screens: details and service areas in one column, opening hours in the other
+          // (owner, 2026-11-28); narrower screens stack them.
+          // Both columns end on the same line: the hours card stretches to the other column.
+          <div className="grid gap-3 xl:grid-cols-2">
+            <div className="flex flex-col gap-3">
+              <DetailsSection canEdit={canEdit} collapsible />
+              <ServiceAreasSection canEdit={canEdit} collapsible />
+            </div>
+            <div className="flex flex-col [&>*]:flex-1">
+              <HoursSection canEdit={canEdit} collapsible />
+            </div>
           </div>
         )}
         {tab === 'channels' && <ChannelsSection canEdit={canEdit} />}
@@ -237,7 +252,7 @@ export function DetailsSection({
       collapseKey={collapsible ? 'settings-details' : undefined}
     >
       <form noValidate onSubmit={submit} className="flex flex-col gap-4">
-        <fieldset disabled={!canEdit} className="grid gap-4 sm:grid-cols-2">
+        <fieldset disabled={!canEdit} className="grid gap-x-4 gap-y-3 sm:grid-cols-2">
           <Field
             label={tr('שם העסק')}
             required

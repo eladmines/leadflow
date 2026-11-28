@@ -62,6 +62,8 @@ describe('team page (owner)', () => {
       [`POST ${tp.invitations(id)}`]: () => json(201, { invitation: pendingInvite }),
     });
     const { user } = renderApp(teamPath);
+    // The invite form opens in a window from the page's button.
+    await user.click(await screen.findByRole('button', { name: 'הזמנת חבר/ת צוות' }));
     await user.type(await screen.findByLabelText('אימייל'), 'Noa@Example.com');
     await choose(user, screen.getByLabelText('תפקיד'), 'מנהל/ת צוות');
     await user.click(screen.getByRole('button', { name: 'שליחת הזמנה' }));
@@ -79,6 +81,8 @@ describe('team page (owner)', () => {
         apiError(409, 'CONFLICT', 'האדם הזה כבר חבר בצוות', { email: 'האדם הזה כבר חבר בצוות' }),
     });
     const { user } = renderApp(teamPath);
+    // The invite form opens in a window from the page's button.
+    await user.click(await screen.findByRole('button', { name: 'הזמנת חבר/ת צוות' }));
     await user.type(await screen.findByLabelText('אימייל'), 'yossi@example.com');
     await user.click(screen.getByRole('button', { name: 'שליחת הזמנה' }));
     expect(await screen.findByText('האדם הזה כבר חבר בצוות')).toBeInTheDocument();

@@ -18,17 +18,14 @@ export function HoursFields({
   const { errors } = form.formState;
 
   return (
-    <fieldset
-      disabled={disabled}
-      className="flex flex-col divide-y divide-surface-border rounded-xl border border-surface-border"
-    >
+    <fieldset disabled={disabled} className="flex flex-col gap-1">
       <legend className="sr-only">{tr('שעות פעילות לפי ימים')}</legend>
       {WEEKDAYS.map((day) => {
         const open = values[day]?.open;
         const err = errors[day]?.to?.message ?? errors[day]?.from?.message;
         const errId = `hours-${day}-error`;
         return (
-          <div key={day} className="flex flex-col gap-1 px-3 py-3 sm:px-4">
+          <div key={day} className="flex flex-col gap-1 py-1">
             <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
               <label className="flex w-28 cursor-pointer items-center gap-2 text-sm font-medium">
                 <input

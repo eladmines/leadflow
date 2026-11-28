@@ -161,42 +161,27 @@ describe('task rows show their subject and the automatic badge', () => {
     expect(within(plain).queryByRole('link', { name: /^על / })).not.toBeInTheDocument();
   });
 
-  it('the type filter keeps quote follow-ups, appointment confirmations or manual tasks', async () => {
+  it('the time tabs show overdue, today, later and done (owner, 2026-11-28)', async () => {
+    const day = 86_400_000;
     mockApi({
       [meKey]: me(testUser),
       [`GET ${tp.list(id)}`]: () =>
         json(200, {
           tasks: [
-            task({ title: 'מעקב הצעה', autoKind: 'quote_followup' }),
-            task({ title: 'משימת אישור פגישה', autoKind: 'appointment_confirm' }),
-            task({ title: 'ידנית' }),
+            task({ title: 'מאחרת', dueAt: new Date(Date.now() - day).toISOString() }),
+            task({ title: 'עתידית', dueAt: new Date(Date.now() + 3 * day).toISOString() }),
           ],
         }),
     });
     const { user, location } = renderApp(tasksPage);
-    await screen.findByText('ידנית');
-    const filter = screen.getByLabelText('סוג משימה');
-    await choose(user, filter, 'מעקב אחרי הצעות');
-    expect(location()).toBe(`${tasksPage}?type=quote_followup`);
-    expect(screen.getByText('מעקב הצעה')).toBeInTheDocument();
-    expect(screen.queryByText('ידנית')).not.toBeInTheDocument();
-    await choose(user, filter, 'אישור פגישות');
-    expect(screen.getByText('משימת אישור פגישה')).toBeInTheDocument();
-    expect(screen.queryByText('מעקב הצעה')).not.toBeInTheDocument();
-    await choose(user, filter, 'ידניות');
-    expect(screen.getByText('ידנית')).toBeInTheDocument();
-    expect(screen.queryByText('משימת אישור פגישה')).not.toBeInTheDocument();
-  });
-
-  it('a type with no open tasks says so', async () => {
-    mockApi({
-      [meKey]: me(testUser),
-      [`GET ${tp.list(id)}`]: () => json(200, { tasks: [task({ title: 'ידנית' })] }),
-    });
-    renderApp(`${tasksPage}?type=quote_followup`);
-    expect(
-      await screen.findByRole('heading', { name: 'אין משימות פתוחות מהסוג הזה' }),
-    ).toBeInTheDocument();
+    await screen.findByText('מאחרת');
+    expect(screen.getByText('עתידית')).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: /^באיחור/ }));
+    expect(location()).toBe(`${tasksPage}?view=overdue`);
+    expect(screen.getByText('מאחרת')).toBeInTheDocument();
+    expect(screen.queryByText('עתידית')).not.toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: /^היום/ }));
+    expect(screen.getByRole('heading', { name: 'אין כאן משימות' })).toBeInTheDocument();
   });
 });
 

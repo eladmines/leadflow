@@ -5,7 +5,7 @@ import {
   QUOTE_STATUSES,
   type QuoteStatus,
 } from '@simplecatch/shared';
-import { FileText, Plus } from 'lucide-react';
+import { CircleCheck, CircleX, FileText, Pencil, Plus, Send, type LucideIcon } from 'lucide-react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { Alert, buttonClasses, EmptyState, Spinner } from '../../components/ui';
 import { cn } from '../../lib/cn';
@@ -14,6 +14,15 @@ import { useCurrentBusiness } from '../shell/CurrentBusiness';
 import { PageHeader } from '../shell/PageHeader';
 import { dateFmt, displayStatus, quoteStatusTone, useQuotes } from './api';
 import { tr } from '../../i18n';
+
+/** An icon per status tab (owner, 2026-11-28), coloured like the status tags. */
+const STATUS_ICONS: Record<QuoteStatus | 'ALL', { icon: LucideIcon; color: string }> = {
+  ALL: { icon: FileText, color: 'text-ink-subtle' },
+  DRAFT: { icon: Pencil, color: 'text-ink-subtle' },
+  SENT: { icon: Send, color: 'text-sky-600' },
+  ACCEPTED: { icon: CircleCheck, color: 'text-emerald-600' },
+  REJECTED: { icon: CircleX, color: 'text-rose-600' },
+};
 
 /** F18: all quotes, newest first, filterable by status. A new quote starts from a lead. */
 export function QuotesPage() {
@@ -69,6 +78,10 @@ export function QuotesPage() {
                       : 'border-transparent text-ink-muted hover:text-ink',
                   )}
                 >
+                  {(() => {
+                    const { icon: Icon, color } = STATUS_ICONS[s ?? 'ALL'];
+                    return <Icon aria-hidden className={cn('h-4 w-4 shrink-0', color)} />;
+                  })()}
                   <span aria-hidden>{label}</span>
                   {n > 0 && (
                     <span
