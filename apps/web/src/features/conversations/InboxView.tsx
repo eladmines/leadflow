@@ -10,12 +10,13 @@ import {
   type ConversationSummary,
   type SendWhatsAppRequest,
 } from '@simplecatch/shared';
-import { ChevronLeft, ChevronRight, MessagesSquare } from 'lucide-react';
+import { ChevronLeft, ChevronRight, MessagesSquare, Search } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { useScrollToLatest } from '../../lib/useScrollToLatest';
 import { useForm } from 'react-hook-form';
 import { Link, useSearchParams } from 'react-router-dom';
 import { Alert, Button, EmptyState, SelectMenu, Spinner, Textarea } from '../../components/ui';
+import { inputClasses } from '../../components/ui/Field';
 import { cn } from '../../lib/cn';
 import { intlLocale, tr } from '../../i18n';
 import { errorMessage } from '../auth/serverErrors';
@@ -61,7 +62,17 @@ export function InboxView({ businessId }: { businessId: string }) {
       { replace: !id },
     );
 
-  const conversations = list.data?.pages.flatMap((p) => p.conversations) ?? [];
+  // Search above the list (owner, 2026-11-28): name, phone, email or the last message, among the
+  // conversations loaded so far.
+  const [q, setQ] = useState('');
+  const needle = q.trim().toLowerCase();
+  const digits = needle.replace(/\D/g, '').replace(/^0/, '');
+  const conversations = (list.data?.pages.flatMap((p) => p.conversations) ?? []).filter(
+    (c) =>
+      !needle ||
+      [c.name, c.email, c.lastMessage?.body].some((x) => x?.toLowerCase().includes(needle)) ||
+      (digits.length >= 3 && (c.phone ?? '').includes(digits)),
+  );
   const first = list.data?.pages[0];
   const filters: { key: ConversationFilter; label: string }[] = [
     { key: 'all', label: tr('הכול') },
@@ -117,6 +128,23 @@ export function InboxView({ businessId }: { businessId: string }) {
           </div>
         </div>
 
+        <div role="search" className="relative border-b border-surface-border p-2">
+          <Search
+            aria-hidden
+            className="pointer-events-none absolute start-4 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-subtle"
+          />
+          <label htmlFor="conversation-search" className="sr-only">
+            {tr('חיפוש שיחות')}
+          </label>
+          <input
+            id="conversation-search"
+            type="search"
+            value={q}
+            onChange={(e) => setQ(e.target.value)}
+            placeholder={tr('חיפוש לפי שם, טלפון או הודעה')}
+            className={cn(inputClasses(false), 'h-9 ps-8 text-sm')}
+          />
+        </div>
         <div className="scrollbar-visible min-h-0 flex-1 overflow-y-auto">
           {list.isPending ? (
             <div className="p-4">
@@ -131,7 +159,13 @@ export function InboxView({ businessId }: { businessId: string }) {
               bare
               icon={MessagesSquare}
               tone="bg-emerald-500"
-              title={filter === 'all' ? tr('עדיין אין שיחות') : tr('אין שיחות כאן')}
+              title={
+                needle
+                  ? tr('לא נמצאו שיחות')
+                  : filter === 'all'
+                    ? tr('עדיין אין שיחות')
+                    : tr('אין שיחות כאן')
+              }
               description={
                 first?.connected === false
                   ? tr('השיחות יופיעו כאן אחרי חיבור WhatsApp או פייסבוק לעסק.')

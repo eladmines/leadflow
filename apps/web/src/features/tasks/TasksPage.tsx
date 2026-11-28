@@ -6,12 +6,14 @@ import {
   CircleCheck,
   ListTodo,
   Plus,
+  Search,
   Sun,
   type LucideIcon,
 } from 'lucide-react';
 import { useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { Alert, Button, EmptyState, Spinner } from '../../components/ui';
+import { inputClasses } from '../../components/ui/Field';
 import { cn } from '../../lib/cn';
 import { errorMessage } from '../auth/serverErrors';
 import { useCurrentBusiness } from '../shell/CurrentBusiness';
@@ -67,7 +69,18 @@ export function TasksPage() {
   const tasks = useTasks(business.id, scope === 'mine' ? { assigneeId: 'me' } : {});
   const complete = useCompleteTasks(business.id);
   const [adding, setAdding] = useState(false);
-  const all = tasks.data ?? [];
+  // Search (owner, 2026-11-28): title, lead, assignee or quote number, inside the current tab.
+  const q = params.get('q') ?? '';
+  const needle = q.trim().toLowerCase();
+  const matches = (t: Task) =>
+    !needle ||
+    [
+      t.title,
+      t.lead?.name,
+      t.assignee.name,
+      t.subject?.kind === 'quote' ? `#${t.subject.number}` : undefined,
+    ].some((x) => x?.toLowerCase().includes(needle));
+  const all = (tasks.data ?? []).filter(matches);
   const groups = groupTasks(all);
   const openCount = groups.overdue.length + groups.today.length + groups.upcoming.length;
   const countOf = (v: View) => (v === 'all' ? openCount : groups[v].length);
@@ -131,28 +144,47 @@ export function TasksPage() {
               );
             })}
           </div>
-          {seesAll && (
-            <div
-              role="group"
-              aria-label={tr('של מי')}
-              className="mb-2 flex rounded-lg bg-surface-sunken p-0.5"
-            >
-              {(['mine', 'all'] as const).map((sc) => (
-                <button
-                  key={sc}
-                  type="button"
-                  aria-pressed={scope === sc}
-                  onClick={() => setParam('scope', sc === 'all' ? 'all' : null)}
-                  className={cn(
-                    'rounded-md px-3 py-1 text-sm',
-                    scope === sc ? 'bg-surface text-ink shadow-sm' : 'text-ink-muted',
-                  )}
-                >
-                  {sc === 'mine' ? tr('שלי') : tr('של כל הצוות')}
-                </button>
-              ))}
+          <div className="mb-2 flex flex-wrap items-center gap-2">
+            <div role="search" className="relative w-56">
+              <Search
+                aria-hidden
+                className="pointer-events-none absolute start-2.5 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-subtle"
+              />
+              <label htmlFor="task-search" className="sr-only">
+                {tr('חיפוש משימות')}
+              </label>
+              <input
+                id="task-search"
+                type="search"
+                value={q}
+                onChange={(e) => setParam('q', e.target.value || null)}
+                placeholder={tr('חיפוש משימה, ליד או אחראי')}
+                className={cn(inputClasses(false), 'h-9 ps-8 text-sm')}
+              />
             </div>
-          )}
+            {seesAll && (
+              <div
+                role="group"
+                aria-label={tr('של מי')}
+                className="flex rounded-lg bg-surface-sunken p-0.5"
+              >
+                {(['mine', 'all'] as const).map((sc) => (
+                  <button
+                    key={sc}
+                    type="button"
+                    aria-pressed={scope === sc}
+                    onClick={() => setParam('scope', sc === 'all' ? 'all' : null)}
+                    className={cn(
+                      'rounded-md px-3 py-1 text-sm',
+                      scope === sc ? 'bg-surface text-ink shadow-sm' : 'text-ink-muted',
+                    )}
+                  >
+                    {sc === 'mine' ? tr('שלי') : tr('של כל הצוות')}
+                  </button>
+                ))}
+              </div>
+            )}
+          </div>
         </div>
         <div className="flex flex-col gap-4 p-4">
           {tasks.isPending ? (

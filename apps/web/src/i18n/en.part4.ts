@@ -338,4 +338,9 @@ export const enPart4: Record<string, string> = {
   מתי: 'When',
   'אין כאן משימות': 'No tasks here',
   'אין משימות שבוצעו': 'No completed tasks',
+  'חיפוש משימות': 'Search tasks',
+  'חיפוש משימה, ליד או אחראי': 'Search a task, lead or assignee',
+  'חיפוש שיחות': 'Search conversations',
+  'חיפוש לפי שם, טלפון או הודעה': 'Search by name, phone or message',
+  'לא נמצאו שיחות': 'No conversations found',
 };
