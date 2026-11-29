@@ -222,8 +222,6 @@ function BoardCard({
   // D-208: open value in an open stage, won value in a won stage, nothing when lost.
   const amount = leadValueForStageKind(lead.value ?? { won: 0, open: 0 }, lead.stage.kind);
   const phone = lead.contact.phone;
-  const last = lead.lastWhatsApp;
-  const said = last ? messageBody(last.body) : lead.message;
   return (
     <article
       draggable
@@ -274,20 +272,16 @@ function BoardCard({
           </a>
         </CardRow>
       )}
-      {said && (
-        <CardRow
-          icon={MessageCircle}
-          label={last ? tr('הודעה אחרונה בוואטסאפ') : tr('הפנייה')}
-          iconClassName={last ? 'text-success-600' : undefined}
-        >
-          <p className="line-clamp-2 whitespace-pre-line text-ink-muted">
-            {last?.direction === 'OUT' && <span>{tr('אתם:')} </span>}
-            {said}
-          </p>
+      {lead.contact.email && (
+        <CardRow icon={Mail} label={tr('אימייל')}>
+          <a href={`mailto:${lead.contact.email}`} className="block truncate hover:underline">
+            <bdi dir="ltr">{lead.contact.email}</bdi>
+          </a>
         </CardRow>
       )}
       <CardFieldValues fields={cardFields} values={lead.customFields} />
-      <div className="flex items-center justify-between gap-2">
+      {/* Bottom line: the stage picker (the keyboard/touch way to move it) and its age. */}
+      <div className="flex items-center justify-between gap-2 pt-1">
         <SelectMenu
           id={`move-${lead.id}`}
           compact
@@ -301,10 +295,10 @@ function BoardCard({
           options={stages.map((x) => ({ value: x.id, label: tr(x.name) }))}
         />
         <span
-          className="inline-flex shrink-0 items-center gap-1 text-xs text-ink-muted"
+          className="inline-flex shrink-0 items-center gap-1 text-sm text-ink-muted"
           title={tr('הגיע')}
         >
-          <Clock aria-hidden className="h-3.5 w-3.5" />
+          <Clock aria-hidden strokeWidth={1.75} className="h-4 w-4" />
           <time dateTime={lead.createdAt}>{timeAgo(lead.createdAt)}</time>
         </span>
       </div>
