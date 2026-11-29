@@ -445,4 +445,9 @@ export const enPart4: Record<string, string> = {
   'יש בידע על העסק שינויים שלא נשמרו. אם יוצאים עכשיו, הם לא יישמרו.':
     "The business knowledge has unsaved changes. If you leave now, they won't be saved.",
   'מדיניות ותנאים': 'Policy and terms',
+  // Board card rows (owner, 2026-11-29).
+  'הודעה אחרונה בוואטסאפ': 'Latest WhatsApp message',
+  הפנייה: 'Inquiry',
+  הגיע: 'Arrived',
+  'ליד חדש בשלב {0}': 'New lead in {0}',
 };

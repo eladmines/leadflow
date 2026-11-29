@@ -12,7 +12,7 @@ import {
   type Lead,
   type LeadFieldRule,
 } from '@simplecatch/shared';
-import { useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { Controller, useForm, type Path, type Resolver } from 'react-hook-form';
 import { z } from 'zod';
 import { useNavigate } from 'react-router-dom';
@@ -63,7 +63,10 @@ export function NewLeadDialog({
   onOpenChange,
   onCreated,
   asCustomer = false,
+  defaultStageId,
 }: {
+  /** The stage picked when it opens (the board column's "+"). */
+  defaultStageId?: string;
   open: boolean;
   onOpenChange: (o: boolean) => void;
   /** Where to go once it is saved; the lead's page when not given. */
@@ -97,6 +100,10 @@ export function NewLeadDialog({
     mode: 'onTouched',
     defaultValues: { name: '', phone: '', email: '', message: '', customFields: {} },
   });
+  // Opened from a board column: start in that column's stage.
+  useEffect(() => {
+    if (open && defaultStageId) form.setValue('stageId', defaultStageId);
+  }, [open, defaultStageId, form]);
   const { errors, isSubmitting } = form.formState;
   const customErrors = errors.customFields as
     Record<string, { message?: string } | undefined> | undefined;

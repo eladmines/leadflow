@@ -15,11 +15,16 @@ import {
   type PipelineStage,
 } from '@simplecatch/shared';
 import {
+  CalendarDays,
   ChevronLeft,
   ChevronRight,
+  Clock,
+  Coins,
   Columns3,
   Download,
+  Handshake,
   Inbox,
+  type LucideIcon,
   List,
   Mail,
   MessageCircle,
@@ -30,7 +35,15 @@ import {
   UserRound,
   X,
 } from 'lucide-react';
-import { useCallback, useEffect, useMemo, useRef, useState, type DragEvent } from 'react';
+import {
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  type DragEvent,
+  type ReactNode,
+} from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { useQueryClient } from '@tanstack/react-query';
 import {
@@ -70,59 +83,24 @@ import {
 const leadPath = (businessId: string, leadId: string) =>
   `${businessWebPaths.section(businessId, 'leads')}/${leadId}`;
 
-/** A short "when" for cards: the time today, otherwise day and month ("8 בנוב׳"). */
-function shortWhen(iso: string) {
-  const d = new Date(iso);
-  const today = new Date().toDateString() === d.toDateString();
-  return new Intl.DateTimeFormat(
-    intlLocale(),
-    today ? { hour: '2-digit', minute: '2-digit' } : { day: 'numeric', month: 'short' },
-  ).format(d);
-}
-
 /**
  * What the lead said: the latest WhatsApp message when there is one (who wrote it and when),
  * otherwise the original enquiry.
  */
-function LeadPreview({ lead, compact = false }: { lead: Lead; compact?: boolean }) {
+function LeadPreview({ lead }: { lead: Lead }) {
   const last = lead.lastWhatsApp;
   if (!last) {
     if (!lead.message) return null;
-    return compact ? (
-      <p className="line-clamp-2 text-xs text-ink-muted">{lead.message}</p>
-    ) : (
-      <p className="line-clamp-3 whitespace-pre-line text-sm text-ink">{lead.message}</p>
-    );
+    return <p className="line-clamp-3 whitespace-pre-line text-sm text-ink">{lead.message}</p>;
   }
-  if (compact)
-    // Board card (owner, 2026-11-28): one tidy line — icon, the message, a short time.
-    return (
-      <div className="flex min-w-0 items-start gap-1.5 text-xs text-ink-muted">
-        <MessageCircle aria-hidden className="mt-0.5 h-3.5 w-3.5 shrink-0 text-success-600" />
-        <p className="line-clamp-2 min-w-0 flex-1 whitespace-pre-line text-ink">
-          {last.direction === 'OUT' && <span className="text-ink-muted">{tr('אתם:')} </span>}
-          {messageBody(last.body)}
-        </p>
-        <time dateTime={last.createdAt} title={timeAgo(last.createdAt)} className="shrink-0">
-          {shortWhen(last.createdAt)}
-        </time>
-      </div>
-    );
   return (
-    <div className={cn('flex flex-col gap-0.5', compact ? 'text-xs' : 'text-sm')}>
+    <div className="flex flex-col gap-0.5 text-sm">
       <p className="flex items-center gap-1 text-xs text-ink-muted">
         <MessageCircle aria-hidden className="h-3.5 w-3.5 text-success-600" />
         {last.direction === 'IN' ? tr('הודעה אחרונה מהלקוח') : tr('התשובה האחרונה שלכם')} ·{' '}
         <time dateTime={last.createdAt}>{timeAgo(last.createdAt)}</time>
       </p>
-      <p
-        className={cn(
-          'whitespace-pre-line',
-          compact ? 'line-clamp-2 text-ink-muted' : 'line-clamp-3 text-ink',
-        )}
-      >
-        {messageBody(last.body)}
-      </p>
+      <p className="line-clamp-3 whitespace-pre-line text-ink">{messageBody(last.body)}</p>
     </div>
   );
 }
@@ -243,6 +221,9 @@ function BoardCard({
 }) {
   // D-208: open value in an open stage, won value in a won stage, nothing when lost.
   const amount = leadValueForStageKind(lead.value ?? { won: 0, open: 0 }, lead.stage.kind);
+  const phone = lead.contact.phone;
+  const last = lead.lastWhatsApp;
+  const said = last ? messageBody(last.body) : lead.message;
   return (
     <article
       draggable
@@ -250,47 +231,115 @@ function BoardCard({
         e.dataTransfer.setData('text/lead-id', lead.id);
         e.dataTransfer.effectAllowed = 'move';
       }}
-      className="flex cursor-grab flex-col gap-2 rounded-xl border border-accent-300/80 bg-surface p-3 shadow-card hover:border-brand-300 active:cursor-grabbing"
+      className="flex cursor-grab flex-col gap-3 rounded-2xl border border-surface-border bg-surface p-4 shadow-sm transition-colors hover:border-brand-300 active:cursor-grabbing"
     >
-      <h3 className="text-sm font-semibold text-ink">
-        <Link to={leadPath(businessId, lead.id)} className="hover:underline">
-          {lead.contact.name}
-        </Link>
-      </h3>
-      <LeadPreview lead={lead} compact />
+      {/* One fact per row, each with its icon (owner, 2026-11-29). */}
+      <CardRow icon={Handshake} label={tr('שם')}>
+        <h3 className="truncate font-medium">
+          <Link
+            to={leadPath(businessId, lead.id)}
+            className="underline decoration-ink-subtle underline-offset-4 hover:decoration-ink"
+          >
+            {lead.contact.name}
+          </Link>
+        </h3>
+      </CardRow>
+      <CardRow icon={CalendarDays} label={tr('נוצר')}>
+        <time dateTime={lead.createdAt} title={timeAgo(lead.createdAt)}>
+          {cardDate.format(new Date(lead.createdAt))}
+        </time>
+      </CardRow>
+      {amount > 0 && (
+        <CardRow icon={Coins} label={tr('לפי הצעות המחיר')}>
+          <span className="font-medium">{shekel.format(amount)}</span>
+        </CardRow>
+      )}
+      {lead.owner && (
+        <CardRow icon={UserRound} label={tr('אחראי')}>
+          <span className="flex min-w-0 items-center gap-2">
+            <span
+              aria-hidden
+              className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-accent-500 text-[11px] font-semibold text-white"
+            >
+              {lead.owner.name.trim().charAt(0)}
+            </span>
+            <span className="truncate">{lead.owner.name}</span>
+          </span>
+        </CardRow>
+      )}
+      {phone && (
+        <CardRow icon={Phone} label={tr('טלפון')}>
+          <a href={`tel:${phone}`} className="hover:underline">
+            <bdi dir="ltr">{formatIsraeliPhone(phone)}</bdi>
+          </a>
+        </CardRow>
+      )}
+      {said && (
+        <CardRow
+          icon={MessageCircle}
+          label={last ? tr('הודעה אחרונה בוואטסאפ') : tr('הפנייה')}
+          iconClassName={last ? 'text-success-600' : undefined}
+        >
+          <p className="line-clamp-2 whitespace-pre-line text-ink-muted">
+            {last?.direction === 'OUT' && <span>{tr('אתם:')} </span>}
+            {said}
+          </p>
+        </CardRow>
+      )}
       <CardFieldValues fields={cardFields} values={lead.customFields} />
-      <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-ink-muted">
-        <span>
-          {tr('נוצר')}{' '}
-          <time dateTime={lead.createdAt} title={timeAgo(lead.createdAt)}>
-            {shortWhen(lead.createdAt)}
-          </time>
+      <div className="flex items-center justify-between gap-2">
+        <SelectMenu
+          id={`move-${lead.id}`}
+          compact
+          labelHidden
+          label={`${tr('העברת')} ${lead.contact.name} ${tr('לשלב')}`}
+          value={lead.stage.id}
+          onChange={(v) => {
+            const stage = stages.find((x) => x.id === v);
+            if (stage) onMove(lead, stage);
+          }}
+          options={stages.map((x) => ({ value: x.id, label: tr(x.name) }))}
+        />
+        <span
+          className="inline-flex shrink-0 items-center gap-1 text-xs text-ink-muted"
+          title={tr('הגיע')}
+        >
+          <Clock aria-hidden className="h-3.5 w-3.5" />
+          <time dateTime={lead.createdAt}>{timeAgo(lead.createdAt)}</time>
         </span>
-        {amount > 0 && (
-          <span className="font-medium text-ink" title={tr('לפי הצעות המחיר')}>
-            {shekel.format(amount)}
-          </span>
-        )}
-        {lead.owner && (
-          <span className="inline-flex items-center gap-1">
-            <UserRound aria-hidden className="h-3.5 w-3.5" />
-            {lead.owner.name}
-          </span>
-        )}
       </div>
-      <SelectMenu
-        id={`move-${lead.id}`}
-        compact
-        labelHidden
-        label={`${tr('העברת')} ${lead.contact.name} ${tr('לשלב')}`}
-        value={lead.stage.id}
-        onChange={(v) => {
-          const stage = stages.find((x) => x.id === v);
-          if (stage) onMove(lead, stage);
-        }}
-        options={stages.map((x) => ({ value: x.id, label: tr(x.name) }))}
-      />
     </article>
+  );
+}
+
+const cardDate = new Intl.DateTimeFormat(intlLocale(), {
+  day: 'numeric',
+  month: 'short',
+  year: 'numeric',
+});
+
+/** A board-card row: an outline icon (named by `label` for screen readers) and its value. */
+function CardRow({
+  icon: Icon,
+  label,
+  iconClassName,
+  children,
+}: {
+  icon: LucideIcon;
+  label: string;
+  iconClassName?: string;
+  children: ReactNode;
+}) {
+  return (
+    <div className="flex min-w-0 items-start gap-3 text-sm text-ink">
+      <Icon
+        aria-hidden
+        strokeWidth={1.75}
+        className={cn('mt-0.5 h-4 w-4 shrink-0 text-ink-subtle', iconClassName)}
+      />
+      <span className="sr-only">{label}:</span>
+      <div className="min-w-0 flex-1">{children}</div>
+    </div>
   );
 }
 
@@ -397,6 +446,7 @@ function Board({
   cardFields,
   hidden = [],
   onHide,
+  onAdd,
 }: {
   leads: Lead[];
   stages: PipelineStage[];
@@ -405,6 +455,8 @@ function Board({
   cardFields: LeadFieldDefinition[];
   hidden?: string[];
   onHide?: (stageId: string) => void;
+  /** The column's "+": a new lead in that stage. */
+  onAdd?: (stageId: string) => void;
 }) {
   const visibleCount = stages.filter((st) => !hidden.includes(st.id)).length;
   const update = useUpdateLead(businessId);
@@ -471,17 +523,16 @@ function Board({
                   onDragLeave={() => setOver((o) => (o === stage.id ? null : o))}
                   onDrop={(e) => onDrop(e, stage)}
                   className={cn(
-                    'relative flex w-72 shrink-0 flex-col gap-3 overflow-hidden rounded-xl border border-surface-border bg-surface-muted p-3 pt-4 transition-colors',
+                    'relative flex w-72 shrink-0 flex-col gap-3 rounded-2xl bg-surface-muted p-3 transition-colors',
                     over === stage.id && 'bg-brand-50 ring-2 ring-brand-300',
                   )}
                 >
-                  {/* Each stage in its colour (D-138). */}
-                  <span aria-hidden className={cn('absolute inset-x-0 top-0 h-1', color.bar)} />
-                  <div className="flex items-center justify-between border-b border-surface-border px-1 pb-2.5">
-                    <h2 className="flex items-center gap-2 text-sm font-semibold text-ink">
-                      <span aria-hidden className={cn('h-2.5 w-2.5 rounded-full', color.dot)} />
+                  <div className="flex items-center justify-between px-1">
+                    <h2 className="flex items-center gap-2 font-semibold text-ink">
+                      {/* Each stage in its colour (D-138). */}
+                      <span aria-hidden className={cn('h-3 w-3 rounded-full', color.dot)} />
                       {tr(stage.name)}
-                      <span className="rounded-full bg-surface px-2 py-0.5 text-xs font-medium text-ink-muted ring-1 ring-surface-border">
+                      <span className="rounded-md bg-surface-sunken px-1.5 py-0.5 text-xs font-medium text-ink-muted ring-1 ring-surface-border">
                         {items.length}
                       </span>
                     </h2>
@@ -490,6 +541,17 @@ function Board({
                         <span className="text-xs text-ink-muted" title={tr('לפי הצעות המחיר')}>
                           {shekel.format(total)}
                         </span>
+                      )}
+                      {onAdd && (
+                        <button
+                          type="button"
+                          onClick={() => onAdd(stage.id)}
+                          aria-label={tr('ליד חדש בשלב {0}', tr(stage.name))}
+                          title={tr('ליד חדש')}
+                          className="flex h-7 w-7 items-center justify-center rounded-md text-ink-muted hover:bg-surface hover:text-ink focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-400"
+                        >
+                          <Plus aria-hidden className="h-4 w-4" />
+                        </button>
                       )}
                       {/* Hide this column (owner, 2026-11-28); the last visible one stays. */}
                       {onHide && visibleCount > 1 && (
@@ -582,6 +644,8 @@ export function LeadsPage() {
   const members = useMembers(business.id, can(business.role, 'members.view'));
   // `?new=1` (from quick search) opens the new-lead dialog.
   const [newOpen, setNewOpenState] = useState(params.get('new') === '1');
+  // Set by a board column's "+", so the new lead starts in that stage.
+  const [newStageId, setNewStageId] = useState<string | undefined>();
   const setNewOpen = (open: boolean) => {
     setNewOpenState(open);
     if (!open && params.has('new')) {
@@ -668,7 +732,14 @@ export function LeadsPage() {
 
   return (
     <>
-      <NewLeadDialog open={newOpen} onOpenChange={setNewOpen} />
+      <NewLeadDialog
+        open={newOpen}
+        onOpenChange={(o) => {
+          setNewOpen(o);
+          if (!o) setNewStageId(undefined);
+        }}
+        defaultStageId={newStageId}
+      />
       {can(business.role, 'whatsapp.inbox') && <InboxNotice businessId={business.id} />}
 
       {/* One panel (D-116): the toolbar on top, the board or list under it. */}
@@ -957,6 +1028,14 @@ export function LeadsPage() {
                 cardFields={cardFields}
                 hidden={hiddenStages}
                 onHide={(sid) => setHiddenStages([...hiddenStages, sid])}
+                onAdd={
+                  can(business.role, 'leads.create')
+                    ? (sid) => {
+                        setNewStageId(sid);
+                        setNewOpen(true);
+                      }
+                    : undefined
+                }
               />
             </>
           ) : leads.data.length === 0 ? (
