@@ -31,6 +31,7 @@ from app.modules.conversations import routes as conversation_routes
 from app.modules.domain import routes as domain_routes
 from app.modules.embed import routes as embed_routes
 from app.modules.inbound.service import start_outbox_relay
+from app.modules.knowledge import routes as knowledge_routes
 from app.modules.lead_fields import routes as lead_field_routes
 from app.modules.leads import routes as lead_routes
 from app.modules.media import routes as media_routes
@@ -166,6 +167,7 @@ def create_app(
     app.include_router(appointment_routes.tenant)
     app.include_router(lead_routes.tenant)
     app.include_router(lead_field_routes.tenant)
+    app.include_router(knowledge_routes.tenant)
     app.include_router(quote_routes.public)
     app.include_router(quote_routes.tenant)
     app.include_router(report_routes.tenant)

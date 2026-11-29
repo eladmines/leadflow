@@ -3,6 +3,7 @@ import { businessApiPaths } from './business';
 import { siteApiPaths } from './site';
 import { leadsApiPaths } from './leads';
 import { leadFieldsApiPaths } from './leadFields';
+import { knowledgeApiPaths } from './businessKnowledge';
 import { teamApiPaths } from './team';
 import { mediaApiPaths } from './media';
 import { tasksApiPaths } from './tasks';
@@ -27,6 +28,7 @@ export const apiPaths = {
   site: siteApiPaths,
   leads: leadsApiPaths,
   leadFields: leadFieldsApiPaths,
+  knowledge: knowledgeApiPaths,
   team: teamApiPaths,
   media: mediaApiPaths,
   tasks: tasksApiPaths,

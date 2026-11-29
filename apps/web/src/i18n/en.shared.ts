@@ -332,4 +332,13 @@ export const enShared: Record<string, string> = {
   // Small pieces used around the app
   ' על ידי הלקוח': ' by the customer',
   ' על ידי {0}': ' by {0}',
+  // Business knowledge (D-225)
+  'רשימת השאלות אינה תקינה': 'The questions list is invalid',
+  'התיאור יכול להכיל עד 1,000 תווים': 'The description can have up to 1,000 characters',
+  'אפשר עד 50 שאלות ותשובות': 'Up to 50 questions and answers',
+  'יש להזין שאלה': 'Enter a question',
+  'השאלה יכולה להכיל עד 200 תווים': 'The question can have up to 200 characters',
+  'יש להזין תשובה': 'Enter an answer',
+  'התשובה יכולה להכיל עד 1,000 תווים': 'The answer can have up to 1,000 characters',
+  'המדיניות יכולה להכיל עד 3,000 תווים': 'The policies can have up to 3,000 characters',
 };

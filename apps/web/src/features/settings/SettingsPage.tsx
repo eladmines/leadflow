@@ -14,6 +14,7 @@ import {
   type OpeningHours,
 } from '@simplecatch/shared';
 import {
+  BookOpen,
   Building2,
   Clock,
   ListChecks,
@@ -47,6 +48,7 @@ import { tr } from '../../i18n';
 import { NoPermission } from '../shell/NoPermission';
 import { LeadFieldsSection } from '../leadFields/LeadFieldsSection';
 import { ChannelsSection } from './ChannelsSection';
+import { KnowledgeSection } from './KnowledgeSection';
 
 const industryOptions = INDUSTRIES.map((value) => ({ value, label: tr(industryLabels[value]) }));
 
@@ -109,11 +111,11 @@ export function Section({
   );
 }
 
-const TABS = ['details', 'channels', 'fields'] as const;
+const TABS = ['details', 'channels', 'fields', 'knowledge'] as const;
 type Tab = (typeof TABS)[number];
 
 /** Save feedback for one section: success is announced politely, errors as an alert. */
-function SaveStatus({ saved, error }: { saved: boolean; error: string | null }) {
+export function SaveStatus({ saved, error }: { saved: boolean; error: string | null }) {
   if (error) return <Alert tone="danger">{error}</Alert>;
   return (
     <p role="status" className="text-sm text-success-600">
@@ -138,12 +140,14 @@ export function SettingsPage() {
     details: tr('פרטי העסק'),
     channels: tr('ערוצים'),
     fields: tr('שדות לידים'),
+    knowledge: tr('ידע על העסק'),
   };
   // An icon per tab, like the lead page's tabs (owner, 2026-11-28).
   const icons: Record<Tab, { icon: LucideIcon; color: string }> = {
     details: { icon: Building2, color: 'text-violet-500' },
     channels: { icon: MessagesSquare, color: 'text-emerald-500' },
     fields: { icon: ListChecks, color: 'text-amber-500' },
+    knowledge: { icon: BookOpen, color: 'text-indigo-500' },
   };
   // Lead fields are a Settings tab again (D-224), for those who manage them.
   const canFields = can(business.role, 'leadFields.manage');
@@ -214,6 +218,7 @@ export function SettingsPage() {
         {tab === 'channels' && <ChannelsSection canEdit={canEdit} />}
         {tab === 'fields' &&
           (canFields ? <LeadFieldsSection /> : <NoPermission what={tr('שדות הלידים')} />)}
+        {tab === 'knowledge' && <KnowledgeSection canEdit={canEdit} />}
       </div>
     </>
   );

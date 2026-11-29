@@ -1340,6 +1340,31 @@
     "title": "BusinessDto",
     "type": "object"
    },
+   "BusinessKnowledge": {
+    "description": "PUT body (the whole knowledge, replaced) and the stored shape. Missing keys are empty.",
+    "properties": {
+     "description": {
+      "default": "",
+      "title": "Description",
+      "type": "string"
+     },
+     "faq": {
+      "default": [],
+      "items": {
+       "$ref": "#/components/schemas/KnowledgeFaqItem"
+      },
+      "title": "Faq",
+      "type": "array"
+     },
+     "policies": {
+      "default": "",
+      "title": "Policies",
+      "type": "string"
+     }
+    },
+    "title": "BusinessKnowledge",
+    "type": "object"
+   },
    "BusinessListResponse": {
     "properties": {
      "businesses": {
@@ -4130,6 +4155,175 @@
      "unitPrice"
     ],
     "title": "ItemOut",
+    "type": "object"
+   },
+   "KnowledgeContextOut": {
+    "description": "Read-only: what already exists about the business, for the \"what the AI will know\" preview.",
+    "properties": {
+     "address": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Address"
+     },
+     "name": {
+      "title": "Name",
+      "type": "string"
+     },
+     "openingHours": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/OpeningHours"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
+     "phone": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Phone"
+     },
+     "serviceAreas": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Serviceareas",
+      "type": "array"
+     },
+     "services": {
+      "items": {
+       "$ref": "#/components/schemas/KnowledgeServiceOut"
+      },
+      "title": "Services",
+      "type": "array"
+     }
+    },
+    "required": [
+     "name",
+     "phone",
+     "address",
+     "serviceAreas",
+     "openingHours",
+     "services"
+    ],
+    "title": "KnowledgeContextOut",
+    "type": "object"
+   },
+   "KnowledgeFaqItem": {
+    "properties": {
+     "answer": {
+      "title": "Answer",
+      "type": "string"
+     },
+     "question": {
+      "title": "Question",
+      "type": "string"
+     }
+    },
+    "title": "KnowledgeFaqItem",
+    "type": "object"
+   },
+   "KnowledgeFaqOut": {
+    "properties": {
+     "answer": {
+      "title": "Answer",
+      "type": "string"
+     },
+     "question": {
+      "title": "Question",
+      "type": "string"
+     }
+    },
+    "required": [
+     "question",
+     "answer"
+    ],
+    "title": "KnowledgeFaqOut",
+    "type": "object"
+   },
+   "KnowledgeOut": {
+    "properties": {
+     "description": {
+      "title": "Description",
+      "type": "string"
+     },
+     "faq": {
+      "items": {
+       "$ref": "#/components/schemas/KnowledgeFaqOut"
+      },
+      "title": "Faq",
+      "type": "array"
+     },
+     "policies": {
+      "title": "Policies",
+      "type": "string"
+     }
+    },
+    "required": [
+     "description",
+     "faq",
+     "policies"
+    ],
+    "title": "KnowledgeOut",
+    "type": "object"
+   },
+   "KnowledgeResponse": {
+    "properties": {
+     "context": {
+      "$ref": "#/components/schemas/KnowledgeContextOut"
+     },
+     "knowledge": {
+      "$ref": "#/components/schemas/KnowledgeOut"
+     }
+    },
+    "required": [
+     "knowledge",
+     "context"
+    ],
+    "title": "KnowledgeResponse",
+    "type": "object"
+   },
+   "KnowledgeServiceOut": {
+    "properties": {
+     "durationMin": {
+      "title": "Durationmin",
+      "type": "integer"
+     },
+     "name": {
+      "title": "Name",
+      "type": "string"
+     },
+     "price": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Price"
+     }
+    },
+    "required": [
+     "name",
+     "durationMin",
+     "price"
+    ],
+    "title": "KnowledgeServiceOut",
     "type": "object"
    },
    "Landing": {
@@ -10394,6 +10588,92 @@
      }
     },
     "summary": "Resend"
+   }
+  },
+  "/api/v1/businesses/{business_id}/knowledge": {
+   "get": {
+    "operationId": "get_knowledge_api_v1_businesses__business_id__knowledge_get",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "business_id",
+      "required": true,
+      "schema": {
+       "title": "Business Id",
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/KnowledgeResponse"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Get Knowledge"
+   },
+   "put": {
+    "operationId": "put_knowledge_api_v1_businesses__business_id__knowledge_put",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "business_id",
+      "required": true,
+      "schema": {
+       "title": "Business Id",
+       "type": "string"
+      }
+     }
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/BusinessKnowledge"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/KnowledgeResponse"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Put Knowledge"
    }
   },
   "/api/v1/businesses/{business_id}/lead-fields": {

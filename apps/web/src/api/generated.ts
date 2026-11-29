@@ -691,6 +691,24 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/businesses/{business_id}/knowledge": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Knowledge */
+        get: operations["get_knowledge_api_v1_businesses__business_id__knowledge_get"];
+        /** Put Knowledge */
+        put: operations["put_knowledge_api_v1_businesses__business_id__knowledge_put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/businesses/{business_id}/lead-fields": {
         parameters: {
             query?: never;
@@ -2181,6 +2199,27 @@ export interface components {
             /** Websiteurl */
             websiteUrl: string | null;
         };
+        /**
+         * BusinessKnowledge
+         * @description PUT body (the whole knowledge, replaced) and the stored shape. Missing keys are empty.
+         */
+        BusinessKnowledge: {
+            /**
+             * Description
+             * @default
+             */
+            description?: string;
+            /**
+             * Faq
+             * @default []
+             */
+            faq?: components["schemas"]["KnowledgeFaqItem"][];
+            /**
+             * Policies
+             * @default
+             */
+            policies?: string;
+        };
         /** BusinessListResponse */
         BusinessListResponse: {
             /** Businesses */
@@ -3237,6 +3276,60 @@ export interface components {
             quantity: number;
             /** Unitprice */
             unitPrice: number;
+        };
+        /**
+         * KnowledgeContextOut
+         * @description Read-only: what already exists about the business, for the "what the AI will know" preview.
+         */
+        KnowledgeContextOut: {
+            /** Address */
+            address: string | null;
+            /** Name */
+            name: string;
+            openingHours: components["schemas"]["OpeningHours"] | null;
+            /** Phone */
+            phone: string | null;
+            /** Serviceareas */
+            serviceAreas: string[];
+            /** Services */
+            services: components["schemas"]["KnowledgeServiceOut"][];
+        };
+        /** KnowledgeFaqItem */
+        KnowledgeFaqItem: {
+            /** Answer */
+            answer?: string;
+            /** Question */
+            question?: string;
+        };
+        /** KnowledgeFaqOut */
+        KnowledgeFaqOut: {
+            /** Answer */
+            answer: string;
+            /** Question */
+            question: string;
+        };
+        /** KnowledgeOut */
+        KnowledgeOut: {
+            /** Description */
+            description: string;
+            /** Faq */
+            faq: components["schemas"]["KnowledgeFaqOut"][];
+            /** Policies */
+            policies: string;
+        };
+        /** KnowledgeResponse */
+        KnowledgeResponse: {
+            context: components["schemas"]["KnowledgeContextOut"];
+            knowledge: components["schemas"]["KnowledgeOut"];
+        };
+        /** KnowledgeServiceOut */
+        KnowledgeServiceOut: {
+            /** Durationmin */
+            durationMin: number;
+            /** Name */
+            name: string;
+            /** Price */
+            price: number | null;
         };
         /** Landing */
         Landing: {
@@ -6172,6 +6265,72 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["InvitationResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_knowledge_api_v1_businesses__business_id__knowledge_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                business_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["KnowledgeResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    put_knowledge_api_v1_businesses__business_id__knowledge_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                business_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["BusinessKnowledge"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["KnowledgeResponse"];
                 };
             };
             /** @description Validation Error */

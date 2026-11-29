@@ -194,6 +194,8 @@ class Business(Base):
     task_auto_appointment_confirm: Mapped[bool] = mapped_column(
         Boolean, nullable=False, server_default=text("true")
     )
+    # D-225: what the business tells the coming AI ({description, faq, policies}).
+    knowledge: Mapped[dict] = mapped_column(JSONB, nullable=False, server_default=text("'{}'::jsonb"))
 
     sites: Mapped[list["Site"]] = relationship("Site", back_populates="business")
     assets: Mapped[list["Asset"]] = relationship("Asset", back_populates="business")

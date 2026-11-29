@@ -343,4 +343,33 @@ export const enPart4: Record<string, string> = {
   'חיפוש שיחות': 'Search conversations',
   'חיפוש לפי שם, טלפון או הודעה': 'Search by name, phone or message',
   'לא נמצאו שיחות': 'No conversations found',
+  // Settings → Business knowledge (D-225)
+  'ידע על העסק': 'Business knowledge',
+  'טוענים את הידע על העסק…': 'Loading the business knowledge…',
+  'לא הצלחנו לטעון את הידע על העסק': "We couldn't load the business knowledge",
+  '{0} מתוך {1} תווים': '{0} of {1} characters',
+  'מה ה-AI צריך לדעת כדי לענות ללקוחות: מי אתם, שאלות נפוצות והמדיניות שלכם.':
+    'What the AI needs to know to answer customers: who you are, common questions and your policies.',
+  'תיאור העסק': 'Business description',
+  'כמה משפטים על העסק: מה אתם עושים, למי, ומה מייחד אתכם.':
+    'A few sentences about the business: what you do, for whom, and what makes you different.',
+  'שאלות ותשובות': 'Questions and answers',
+  'עדיין אין שאלות. הוסיפו שאלות שלקוחות שואלים הרבה, עם התשובה שלכם.':
+    'No questions yet. Add questions customers often ask, with your answer.',
+  'הזזת שאלה {0} למעלה': 'Move question {0} up',
+  'הזזת שאלה {0} למטה': 'Move question {0} down',
+  'מחיקת שאלה {0}': 'Delete question {0}',
+  השאלה: 'Question',
+  התשובה: 'Answer',
+  'הגעתם למקסימום של {0} שאלות': 'You reached the maximum of {0} questions',
+  '{0} מתוך {1} שאלות': '{0} of {1} questions',
+  מדיניות: 'Policies',
+  'ביטולים, מקדמה, אמצעי תשלום, חניה וכל מה שחשוב שלקוחות ידעו.':
+    'Cancellations, deposit, payment methods, parking and anything customers should know.',
+  'שמירת הידע': 'Save knowledge',
+  'לא הוגדר': 'Not set',
+  'מה ה-AI ידע': 'What the AI will know',
+  'לפי מה שנשמר: הטקסטים שכתבתם, ומה שכבר מוגדר בעסק (שירותים, שעות, אזורים ופרטי קשר).':
+    'From what is saved: the texts you wrote, and what the business already has set (services, hours, areas and contact details).',
+  העסק: 'Business',
 };
