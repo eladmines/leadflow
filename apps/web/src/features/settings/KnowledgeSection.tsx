@@ -10,9 +10,23 @@ import {
   type BusinessKnowledge,
   type KnowledgeResponse,
 } from '@simplecatch/shared';
-import { BookOpen, ChevronDown, ChevronUp, Plus, Sparkles, Trash2 } from 'lucide-react';
+import {
+  BookOpen,
+  ChevronDown,
+  ChevronUp,
+  CircleHelp,
+  Eye,
+  FileText,
+  Plus,
+  ScrollText,
+  Sparkles,
+  Trash2,
+  type LucideIcon,
+} from 'lucide-react';
 import { useEffect, useRef, useState, type FormEvent, type ReactNode } from 'react';
-import { Alert, Button, Field, Spinner, Textarea } from '../../components/ui';
+import { Alert, Button, DialogShell, Field, Spinner, Textarea } from '../../components/ui';
+import { useSearchParams } from 'react-router-dom';
+import { useUnsavedChangesGuard } from '../../lib/useUnsavedChangesGuard';
 import { cn } from '../../lib/cn';
 import { ApiError } from '../../lib/api';
 import { tr } from '../../i18n';
@@ -123,7 +137,7 @@ function DescriptionHelper({
     v('special') && tr('מה שמייחד אותנו: {0}.', v('special')),
   ].filter(Boolean);
   return (
-    <div className="flex flex-col gap-2 rounded-lg bg-surface-muted p-3">
+    <div className={cn('flex flex-col gap-2', open && 'w-full rounded-lg bg-surface-muted p-3')}>
       <button
         type="button"
         aria-expanded={open}
@@ -209,7 +223,7 @@ function PolicyHelper({ current, onWrite }: { current: string; onWrite: (text: s
   const [answers, setAnswers] = useState<Record<string, string>>({});
   const filled = POLICY_QUESTIONS.filter((q) => answers[q.key]?.trim());
   return (
-    <div className="flex flex-col gap-2 rounded-lg bg-surface-muted p-3">
+    <div className={cn('flex flex-col gap-2', open && 'w-full rounded-lg bg-surface-muted p-3')}>
       <button
         type="button"
         aria-expanded={open}
@@ -261,7 +275,7 @@ export function KnowledgeSection({ canEdit }: { canEdit: boolean }) {
   const query = useKnowledge(business.id);
 
   return (
-    <div className="grid gap-3 xl:grid-cols-2">
+    <div className="flex flex-col gap-3">
       {query.isPending ? (
         <Section title={tr('ידע על העסק')} icon={BookOpen} tone="bg-indigo-500">
           <Spinner label={tr('טוענים את הידע על העסק…')} />
@@ -282,8 +296,14 @@ export function KnowledgeSection({ canEdit }: { canEdit: boolean }) {
         </Section>
       ) : (
         <>
-          {canEdit && <KnowledgeForm initial={query.data.knowledge} />}
-          <KnowledgePreview data={query.data} />
+          {canEdit ? (
+            <KnowledgeForm
+              initial={query.data.knowledge}
+              preview={<KnowledgePreview data={query.data} bare />}
+            />
+          ) : (
+            <KnowledgePreview data={query.data} />
+          )}
         </>
       )}
     </div>
@@ -299,8 +319,35 @@ function Counter({ value, max }: { value: string; max: number }) {
   );
 }
 
-function KnowledgeForm({ initial }: { initial: BusinessKnowledge }) {
+/** The tabs (owner, 2026-11-29): one part at a time, one save for all of them. */
+const KNOWLEDGE_TABS = ['description', 'faq', 'policies', 'preview'] as const;
+type KnowledgeTab = (typeof KNOWLEDGE_TABS)[number];
+const knowledgeTabIcons: Record<KnowledgeTab, { icon: LucideIcon; color: string }> = {
+  description: { icon: FileText, color: 'text-indigo-500' },
+  faq: { icon: CircleHelp, color: 'text-sky-500' },
+  policies: { icon: ScrollText, color: 'text-amber-500' },
+  preview: { icon: Eye, color: 'text-fuchsia-500' },
+};
+
+function KnowledgeForm({ initial, preview }: { initial: BusinessKnowledge; preview: ReactNode }) {
   const business = useCurrentBusiness();
+  const [params, setParams] = useSearchParams();
+  const askedTab = params.get('tab') ?? '';
+  const tab: KnowledgeTab = (KNOWLEDGE_TABS as readonly string[]).includes(askedTab)
+    ? (askedTab as KnowledgeTab)
+    : 'description';
+  const selectTab = (t: KnowledgeTab) =>
+    setParams(
+      (p) => {
+        const next = new URLSearchParams(p);
+        if (t === 'description') next.delete('tab');
+        else next.set('tab', t);
+        return next;
+      },
+      { replace: true },
+    );
+  // What was last saved, to mark changed tabs and warn before leaving.
+  const [base, setBase] = useState(initial);
   const save = useSaveKnowledge(business.id);
   const [description, setDescription] = useState(initial.description);
   const [showExample, setShowExample] = useState(false);
@@ -327,6 +374,22 @@ function KnowledgeForm({ initial }: { initial: BusinessKnowledge }) {
   }, [focus]);
 
   const edited = () => setSaved(false);
+  const changed: Record<KnowledgeTab, boolean> = {
+    description: description.trim() !== base.description,
+    faq:
+      JSON.stringify(pairs.map((x) => [x.question.trim(), x.answer.trim()])) !==
+      JSON.stringify(base.faq.map((x) => [x.question, x.answer])),
+    policies: policies.trim() !== base.policies,
+    preview: false,
+  };
+  const dirty = changed.description || changed.faq || changed.policies;
+  const guard = useUnsavedChangesGuard(dirty);
+  const tabLabels: Record<KnowledgeTab, string> = {
+    description: tr('תיאור'),
+    faq: tr('שאלות ותשובות'),
+    policies: tr('מדיניות ותנאים'),
+    preview: tr('מה ה-AI ידע'),
+  };
 
   const update = (key: number, patch: Partial<Pair>) => {
     edited();
@@ -378,6 +441,7 @@ function KnowledgeForm({ initial }: { initial: BusinessKnowledge }) {
     setErrors({});
     try {
       const res = await save.mutateAsync(parsed.data);
+      setBase(res.knowledge);
       setDescription(res.knowledge.description);
       setPolicies(res.knowledge.policies);
       setPairs(toPairs(res.knowledge));
@@ -411,166 +475,238 @@ function KnowledgeForm({ initial }: { initial: BusinessKnowledge }) {
       tone="bg-indigo-500"
       id="settings-knowledge"
     >
-      <form
-        ref={formRef}
-        noValidate
-        onSubmit={(e) => void submit(e)}
-        className="flex flex-col gap-5"
+      <div
+        role="tablist"
+        aria-label={tr('חלקי הידע')}
+        className="-mx-1 flex flex-wrap border-b border-surface-border"
       >
-        <Textarea
-          label={tr('תיאור העסק')}
-          placeholder={tr('כתבו כאן בשפה חופשית על העסק. אפשר להיעזר בשאלות ובדוגמה שמתחת.')}
-          rows={4}
-          value={description}
-          onChange={(e) => {
-            edited();
-            setDescription(e.target.value);
-          }}
-          error={errors.description}
-          below={<Counter value={description} max={KNOWLEDGE_DESCRIPTION_MAX} />}
-        />
-        <DescriptionHelper
-          current={description}
-          name={business.name}
-          onWrite={(text) => {
-            edited();
-            setDescription(text);
-          }}
-        />
-        {/* A worked example to start from (owner, 2026-11-29). */}
-        <div className="-mt-3 flex flex-col gap-2">
-          <button
-            type="button"
-            aria-expanded={showExample}
-            onClick={() => setShowExample((v) => !v)}
-            className="self-start text-sm font-medium text-brand-700 hover:underline focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-400"
-          >
-            {showExample ? tr('הסתרת הדוגמה') : tr('דוגמה לתיאור טוב')}
-          </button>
-          {showExample && (
-            <div className="flex flex-col gap-2 rounded-lg bg-surface-muted p-3 text-sm">
-              <p className="whitespace-pre-line text-ink">{example}</p>
+        {KNOWLEDGE_TABS.map((t) => {
+          const { icon: Icon, color } = knowledgeTabIcons[t];
+          const n = t === 'faq' ? pairs.length : 0;
+          return (
+            <button
+              key={t}
+              type="button"
+              role="tab"
+              aria-selected={tab === t}
+              aria-controls="knowledge-panel"
+              aria-label={
+                changed[t]
+                  ? tr('{0}, יש שינויים שלא נשמרו', tabLabels[t])
+                  : n > 0
+                    ? `${tabLabels[t]}, ${n}`
+                    : tabLabels[t]
+              }
+              onClick={() => selectTab(t)}
+              className={cn(
+                '-mb-px inline-flex items-center gap-1.5 border-b-2 px-3 py-2.5 text-sm font-medium focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-brand-400',
+                tab === t
+                  ? 'border-brand-600 text-brand-700'
+                  : 'border-transparent text-ink-muted hover:text-ink',
+              )}
+            >
+              <Icon aria-hidden className={cn('h-4 w-4 shrink-0', color)} />
+              <span aria-hidden>{tabLabels[t]}</span>
+              {n > 0 && (
+                <span
+                  aria-hidden
+                  className="rounded-full bg-surface-muted px-1.5 text-xs font-normal text-ink-muted"
+                >
+                  {n}
+                </span>
+              )}
+              {changed[t] && <span aria-hidden className="h-2 w-2 rounded-full bg-amber-500" />}
+            </button>
+          );
+        })}
+      </div>
+      <div id="knowledge-panel" role="tabpanel" aria-label={tabLabels[tab]}>
+        {tab === 'preview' && preview}
+        <form
+          ref={formRef}
+          noValidate
+          onSubmit={(e) => void submit(e)}
+          className={tab === 'preview' ? 'hidden' : 'flex flex-col gap-5'}
+        >
+          <div className={tab === 'description' ? 'flex flex-col gap-2' : 'hidden'}>
+            <Textarea
+              label={tr('תיאור העסק')}
+              placeholder={tr('כתבו כאן בשפה חופשית על העסק. אפשר להיעזר בשאלות ובדוגמה שמתחת.')}
+              rows={4}
+              value={description}
+              onChange={(e) => {
+                edited();
+                setDescription(e.target.value);
+              }}
+              error={errors.description}
+              below={<Counter value={description} max={KNOWLEDGE_DESCRIPTION_MAX} />}
+            />
+            {/* The help, as one quiet row of links; each opens into a panel. */}
+            <div className="flex flex-wrap items-start gap-x-5 gap-y-2">
+              <DescriptionHelper
+                current={description}
+                name={business.name}
+                onWrite={(text) => {
+                  edited();
+                  setDescription(text);
+                }}
+              />
+              {/* A worked example to start from (owner, 2026-11-29). */}
+              <div className={cn('flex flex-col gap-2', showExample && 'w-full')}>
+                <button
+                  type="button"
+                  aria-expanded={showExample}
+                  onClick={() => setShowExample((v) => !v)}
+                  className="self-start text-sm font-medium text-brand-700 hover:underline focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-400"
+                >
+                  {showExample ? tr('הסתרת הדוגמה') : tr('דוגמה לתיאור טוב')}
+                </button>
+                {showExample && (
+                  <div className="flex flex-col gap-2 rounded-lg bg-surface-muted p-3 text-sm">
+                    <p className="whitespace-pre-line text-ink">{example}</p>
+                    <Button
+                      type="button"
+                      variant="secondary"
+                      size="sm"
+                      className="self-start"
+                      onClick={() => {
+                        edited();
+                        setDescription(example);
+                        setShowExample(false);
+                      }}
+                    >
+                      {description.trim() ? tr('החלפת התיאור בדוגמה') : tr('שימוש בדוגמה')}
+                    </Button>
+                  </div>
+                )}
+              </div>
+            </div>
+          </div>
+
+          <fieldset className={tab === 'faq' ? 'flex flex-col gap-3' : 'hidden'}>
+            <legend className="sr-only">{tr('שאלות ותשובות')}</legend>
+            {errors.faq && <p className="text-xs text-danger-600">{tr(errors.faq)}</p>}
+            {pairs.length === 0 ? (
+              <p className="text-sm text-ink-muted">
+                {tr('עדיין אין שאלות. הוסיפו שאלות שלקוחות שואלים הרבה, עם התשובה שלכם.')}
+              </p>
+            ) : (
+              <ol className="flex flex-col gap-3">
+                {pairs.map((p, i) => (
+                  <li
+                    key={p.key}
+                    className="flex flex-col gap-3 rounded-lg border border-surface-border p-3"
+                  >
+                    <div className="flex items-center gap-2">
+                      <span className="flex-1 text-sm font-medium text-ink">
+                        {tr('שאלה {0}', i + 1)}
+                      </span>
+                      <IconButton
+                        id={`kn-up-${p.key}`}
+                        label={tr('הזזת שאלה {0} למעלה', i + 1)}
+                        disabled={i === 0}
+                        onClick={() => move(i, -1)}
+                      >
+                        <ChevronUp aria-hidden className="h-4 w-4" />
+                      </IconButton>
+                      <IconButton
+                        id={`kn-down-${p.key}`}
+                        label={tr('הזזת שאלה {0} למטה', i + 1)}
+                        disabled={i === pairs.length - 1}
+                        onClick={() => move(i, 1)}
+                      >
+                        <ChevronDown aria-hidden className="h-4 w-4" />
+                      </IconButton>
+                      <IconButton label={tr('מחיקת שאלה {0}', i + 1)} onClick={() => remove(i)}>
+                        <Trash2 aria-hidden className="h-4 w-4" />
+                      </IconButton>
+                    </div>
+                    <Field
+                      id={`kn-q-${p.key}`}
+                      label={tr('השאלה')}
+                      value={p.question}
+                      onChange={(e) => update(p.key, { question: e.target.value })}
+                      error={errors[`faq.${i}.question`] ?? errors[`faq.${i}`]}
+                    />
+                    <Textarea
+                      label={tr('התשובה')}
+                      rows={2}
+                      value={p.answer}
+                      onChange={(e) => update(p.key, { answer: e.target.value })}
+                      error={errors[`faq.${i}.answer`]}
+                      below={<Counter value={p.answer} max={KNOWLEDGE_ANSWER_MAX} />}
+                    />
+                  </li>
+                ))}
+              </ol>
+            )}
+            <div className="flex flex-wrap items-center gap-3">
               <Button
+                id="kn-add"
                 type="button"
                 variant="secondary"
                 size="sm"
-                className="self-start"
-                onClick={() => {
-                  edited();
-                  setDescription(example);
-                  setShowExample(false);
-                }}
+                disabled={full}
+                onClick={add}
               >
-                {description.trim() ? tr('החלפת התיאור בדוגמה') : tr('שימוש בדוגמה')}
+                <Plus aria-hidden className="h-4 w-4" />
+                {tr('הוספת שאלה')}
               </Button>
+              <span className="text-xs text-ink-muted">
+                {full
+                  ? tr('הגעתם למקסימום של {0} שאלות', KNOWLEDGE_FAQ_MAX)
+                  : tr('{0} מתוך {1} שאלות', pairs.length, KNOWLEDGE_FAQ_MAX)}
+              </span>
             </div>
-          )}
-        </div>
+          </fieldset>
 
-        <fieldset className="flex flex-col gap-3">
-          <legend className="mb-1 text-sm font-medium text-ink">{tr('שאלות ותשובות')}</legend>
-          {errors.faq && <p className="text-xs text-danger-600">{tr(errors.faq)}</p>}
-          {pairs.length === 0 ? (
-            <p className="text-sm text-ink-muted">
-              {tr('עדיין אין שאלות. הוסיפו שאלות שלקוחות שואלים הרבה, עם התשובה שלכם.')}
-            </p>
-          ) : (
-            <ol className="flex flex-col gap-3">
-              {pairs.map((p, i) => (
-                <li
-                  key={p.key}
-                  className="flex flex-col gap-3 rounded-lg border border-surface-border p-3"
-                >
-                  <div className="flex items-center gap-2">
-                    <span className="flex-1 text-sm font-medium text-ink">
-                      {tr('שאלה {0}', i + 1)}
-                    </span>
-                    <IconButton
-                      id={`kn-up-${p.key}`}
-                      label={tr('הזזת שאלה {0} למעלה', i + 1)}
-                      disabled={i === 0}
-                      onClick={() => move(i, -1)}
-                    >
-                      <ChevronUp aria-hidden className="h-4 w-4" />
-                    </IconButton>
-                    <IconButton
-                      id={`kn-down-${p.key}`}
-                      label={tr('הזזת שאלה {0} למטה', i + 1)}
-                      disabled={i === pairs.length - 1}
-                      onClick={() => move(i, 1)}
-                    >
-                      <ChevronDown aria-hidden className="h-4 w-4" />
-                    </IconButton>
-                    <IconButton label={tr('מחיקת שאלה {0}', i + 1)} onClick={() => remove(i)}>
-                      <Trash2 aria-hidden className="h-4 w-4" />
-                    </IconButton>
-                  </div>
-                  <Field
-                    id={`kn-q-${p.key}`}
-                    label={tr('השאלה')}
-                    value={p.question}
-                    onChange={(e) => update(p.key, { question: e.target.value })}
-                    error={errors[`faq.${i}.question`] ?? errors[`faq.${i}`]}
-                  />
-                  <Textarea
-                    label={tr('התשובה')}
-                    rows={2}
-                    value={p.answer}
-                    onChange={(e) => update(p.key, { answer: e.target.value })}
-                    error={errors[`faq.${i}.answer`]}
-                    below={<Counter value={p.answer} max={KNOWLEDGE_ANSWER_MAX} />}
-                  />
-                </li>
-              ))}
-            </ol>
-          )}
-          <div className="flex flex-wrap items-center gap-3">
-            <Button
-              id="kn-add"
-              type="button"
-              variant="secondary"
-              size="sm"
-              disabled={full}
-              onClick={add}
-            >
-              <Plus aria-hidden className="h-4 w-4" />
-              {tr('הוספת שאלה')}
-            </Button>
-            <span className="text-xs text-ink-muted">
-              {full
-                ? tr('הגעתם למקסימום של {0} שאלות', KNOWLEDGE_FAQ_MAX)
-                : tr('{0} מתוך {1} שאלות', pairs.length, KNOWLEDGE_FAQ_MAX)}
-            </span>
+          <div className={tab === 'policies' ? 'flex flex-col gap-2' : 'hidden'}>
+            <Textarea
+              label={tr('מדיניות')}
+              placeholder={tr('כתבו כאן בשפה חופשית את המדיניות שלכם. אפשר להיעזר בשאלות שמתחת.')}
+              rows={5}
+              value={policies}
+              onChange={(e) => {
+                edited();
+                setPolicies(e.target.value);
+              }}
+              error={errors.policies}
+              below={<Counter value={policies} max={KNOWLEDGE_POLICIES_MAX} />}
+            />
+            <PolicyHelper
+              current={policies}
+              onWrite={(text) => {
+                edited();
+                setPolicies(text);
+              }}
+            />
           </div>
-        </fieldset>
 
-        <PolicyHelper
-          current={policies}
-          onWrite={(text) => {
-            edited();
-            setPolicies(text);
-          }}
-        />
-        <Textarea
-          label={tr('מדיניות')}
-          hint={tr('ביטולים, מקדמה, אמצעי תשלום, חניה וכל מה שחשוב שלקוחות ידעו.')}
-          rows={5}
-          value={policies}
-          onChange={(e) => {
-            edited();
-            setPolicies(e.target.value);
-          }}
-          error={errors.policies}
-          below={<Counter value={policies} max={KNOWLEDGE_POLICIES_MAX} />}
-        />
-
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <SaveStatus saved={saved} error={formError} />
-          <Button type="submit" loading={save.isPending}>
-            {tr('שמירת הידע')}
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <SaveStatus saved={saved} error={formError} />
+            <Button type="submit" loading={save.isPending}>
+              {tr('שמירת הידע')}
+            </Button>
+          </div>
+        </form>
+      </div>
+      <DialogShell
+        open={guard.blocked}
+        onOpenChange={(o) => !o && guard.stay()}
+        title={tr('לצאת בלי לשמור?')}
+      >
+        <p className="text-sm text-ink-muted">
+          {tr('יש בידע על העסק שינויים שלא נשמרו. אם יוצאים עכשיו, הם לא יישמרו.')}
+        </p>
+        <div className="flex flex-wrap justify-end gap-2">
+          <Button variant="secondary" onClick={guard.stay}>
+            {tr('להישאר בעמוד')}
+          </Button>
+          <Button variant="danger" onClick={guard.proceed}>
+            {tr('לצאת בלי לשמור')}
           </Button>
         </div>
-      </form>
+      </DialogShell>
     </Section>
   );
 }
@@ -615,8 +751,91 @@ function PreviewPart({ title, children }: { title: string; children: ReactNode }
 const NotSet = () => <span className="text-ink-muted">{tr('לא הוגדר')}</span>;
 
 /** Read-only: what the AI will know, from what is saved (not from unsaved edits). */
-function KnowledgePreview({ data }: { data: KnowledgeResponse }) {
+function PreviewBody({ data }: { data: KnowledgeResponse }) {
   const { knowledge: k, context: c } = data;
+  return (
+    <div className="flex flex-col gap-4">
+      <PreviewPart title={tr('העסק')}>
+        <bdi>{c.name}</bdi>
+      </PreviewPart>
+      <PreviewPart title={tr('תיאור העסק')}>
+        {k.description ? <p className="whitespace-pre-line">{k.description}</p> : <NotSet />}
+      </PreviewPart>
+      <PreviewPart title={tr('שירותים')}>
+        {c.services.length ? (
+          <ul className="flex flex-col gap-0.5">
+            {c.services.map((s, i) => (
+              <li key={i}>
+                <bdi>{s.name}</bdi>
+                <span className="text-ink-muted">
+                  {' · '}
+                  {tr('{0} דק׳', s.durationMin)}
+                  {s.price !== null && ` · ${shekel.format(s.price)}`}
+                </span>
+              </li>
+            ))}
+          </ul>
+        ) : (
+          <NotSet />
+        )}
+      </PreviewPart>
+      <PreviewPart title={tr('שעות פעילות')}>
+        {c.openingHours ? (
+          <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-0.5">
+            {WEEKDAYS.map((d) => {
+              const h = c.openingHours![d];
+              return (
+                <div key={d} className="contents">
+                  <dt className="text-ink-muted">{tr(weekdayLabels[d])}</dt>
+                  <dd>
+                    {h.open ? (
+                      <span dir="ltr">
+                        {h.from}–{h.to}
+                      </span>
+                    ) : (
+                      tr('סגור')
+                    )}
+                  </dd>
+                </div>
+              );
+            })}
+          </dl>
+        ) : (
+          <NotSet />
+        )}
+      </PreviewPart>
+      <PreviewPart title={tr('אזורי שירות')}>
+        {c.serviceAreas.length ? c.serviceAreas.join(', ') : <NotSet />}
+      </PreviewPart>
+      <PreviewPart title={tr('כתובת')}>
+        {c.address ? <bdi>{c.address}</bdi> : <NotSet />}
+      </PreviewPart>
+      <PreviewPart title={tr('טלפון')}>
+        {c.phone ? <span dir="ltr">{formatIsraeliPhone(c.phone)}</span> : <NotSet />}
+      </PreviewPart>
+      <PreviewPart title={tr('שאלות ותשובות')}>
+        {k.faq.length ? (
+          <dl className="flex flex-col gap-2">
+            {k.faq.map((p, i) => (
+              <div key={i}>
+                <dt className="font-medium">{p.question}</dt>
+                <dd className="whitespace-pre-line text-ink-muted">{p.answer}</dd>
+              </div>
+            ))}
+          </dl>
+        ) : (
+          <NotSet />
+        )}
+      </PreviewPart>
+      <PreviewPart title={tr('מדיניות')}>
+        {k.policies ? <p className="whitespace-pre-line">{k.policies}</p> : <NotSet />}
+      </PreviewPart>
+    </div>
+  );
+}
+
+function KnowledgePreview({ data, bare = false }: { data: KnowledgeResponse; bare?: boolean }) {
+  if (bare) return <PreviewBody data={data} />;
   return (
     <Section
       title={tr('מה ה-AI ידע')}
@@ -627,83 +846,7 @@ function KnowledgePreview({ data }: { data: KnowledgeResponse }) {
       tone="bg-fuchsia-500"
       id="settings-knowledge-preview"
     >
-      <div className="flex flex-col gap-4">
-        <PreviewPart title={tr('העסק')}>
-          <bdi>{c.name}</bdi>
-        </PreviewPart>
-        <PreviewPart title={tr('תיאור העסק')}>
-          {k.description ? <p className="whitespace-pre-line">{k.description}</p> : <NotSet />}
-        </PreviewPart>
-        <PreviewPart title={tr('שירותים')}>
-          {c.services.length ? (
-            <ul className="flex flex-col gap-0.5">
-              {c.services.map((s, i) => (
-                <li key={i}>
-                  <bdi>{s.name}</bdi>
-                  <span className="text-ink-muted">
-                    {' · '}
-                    {tr('{0} דק׳', s.durationMin)}
-                    {s.price !== null && ` · ${shekel.format(s.price)}`}
-                  </span>
-                </li>
-              ))}
-            </ul>
-          ) : (
-            <NotSet />
-          )}
-        </PreviewPart>
-        <PreviewPart title={tr('שעות פעילות')}>
-          {c.openingHours ? (
-            <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-0.5">
-              {WEEKDAYS.map((d) => {
-                const h = c.openingHours![d];
-                return (
-                  <div key={d} className="contents">
-                    <dt className="text-ink-muted">{tr(weekdayLabels[d])}</dt>
-                    <dd>
-                      {h.open ? (
-                        <span dir="ltr">
-                          {h.from}–{h.to}
-                        </span>
-                      ) : (
-                        tr('סגור')
-                      )}
-                    </dd>
-                  </div>
-                );
-              })}
-            </dl>
-          ) : (
-            <NotSet />
-          )}
-        </PreviewPart>
-        <PreviewPart title={tr('אזורי שירות')}>
-          {c.serviceAreas.length ? c.serviceAreas.join(', ') : <NotSet />}
-        </PreviewPart>
-        <PreviewPart title={tr('כתובת')}>
-          {c.address ? <bdi>{c.address}</bdi> : <NotSet />}
-        </PreviewPart>
-        <PreviewPart title={tr('טלפון')}>
-          {c.phone ? <span dir="ltr">{formatIsraeliPhone(c.phone)}</span> : <NotSet />}
-        </PreviewPart>
-        <PreviewPart title={tr('שאלות ותשובות')}>
-          {k.faq.length ? (
-            <dl className="flex flex-col gap-2">
-              {k.faq.map((p, i) => (
-                <div key={i}>
-                  <dt className="font-medium">{p.question}</dt>
-                  <dd className="whitespace-pre-line text-ink-muted">{p.answer}</dd>
-                </div>
-              ))}
-            </dl>
-          ) : (
-            <NotSet />
-          )}
-        </PreviewPart>
-        <PreviewPart title={tr('מדיניות')}>
-          {k.policies ? <p className="whitespace-pre-line">{k.policies}</p> : <NotSet />}
-        </PreviewPart>
-      </div>
+      <PreviewBody data={data} />
     </Section>
   );
 }

@@ -21,7 +21,8 @@ afterEach(() => vi.unstubAllGlobals());
 
 const id = testBusiness.id;
 const path = apiPaths.knowledge.detail(id);
-const page = `${businessWebPaths.section(id, 'settings')}?tab=knowledge`;
+// D-226: the knowledge lives on the "עוזר AI" page.
+const page = businessWebPaths.section(id, 'ai');
 const context: KnowledgeResponse['context'] = {
   name: 'מספרת שירן',
   phone: '+972501234567',
@@ -54,20 +55,18 @@ describe('Settings → Business knowledge (D-225)', () => {
       [`PUT ${path}`]: (body) => json(200, { knowledge: body, context }),
     });
     const { user } = renderApp(page);
-    expect(await screen.findByRole('tab', { name: 'ידע על העסק' })).toHaveAttribute(
-      'aria-selected',
-      'true',
-    );
+    expect(await screen.findByRole('heading', { name: 'עוזר AI', level: 1 })).toBeInTheDocument();
     const description = await screen.findByLabelText('תיאור העסק');
     expect(screen.getByText('0 מתוך 1,000 תווים')).toBeInTheDocument();
     await user.type(description, 'מספרה');
     expect(screen.getByText('5 מתוך 1,000 תווים')).toBeInTheDocument();
     expect(screen.getByText(/עדיין אין שאלות/)).toBeInTheDocument();
 
-    // The preview shows what already exists, before anything is saved.
-    expect(screen.getByRole('heading', { name: 'מה ה-AI ידע' })).toBeInTheDocument();
+    // The preview is its own tab and shows what already exists, before anything is saved.
+    await user.click(screen.getByRole('tab', { name: 'מה ה-AI ידע' }));
     expect(screen.getByText('תספורת')).toBeInTheDocument();
     expect(screen.getByText('תל אביב, רמת גן')).toBeInTheDocument();
+    await user.click(screen.getByRole('tab', { name: 'תיאור, יש שינויים שלא נשמרו' }));
 
     await user.click(screen.getByRole('button', { name: 'הוספת שאלה' }));
     // Focus moves to the new question.
@@ -87,7 +86,8 @@ describe('Settings → Business knowledge (D-225)', () => {
       ]),
     );
     expect(await screen.findByText('השינויים נשמרו')).toBeInTheDocument();
-    // The preview now shows the saved texts.
+    // The preview tab now shows the saved texts.
+    await user.click(screen.getByRole('tab', { name: 'מה ה-AI ידע' }));
     expect(screen.getAllByText('יש חניה?').length).toBeGreaterThan(0);
     expect(screen.getAllByText('ביטול עד יום לפני').length).toBeGreaterThan(0);
   });

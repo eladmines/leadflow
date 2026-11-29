@@ -6,6 +6,7 @@ import {
 } from '@simplecatch/shared';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
+import { AiPage } from '../features/ai/AiPage';
 import { ForgotPasswordPage } from '../features/auth/ForgotPasswordPage';
 import { RedirectIfAuthed, RequireAuth, RootRedirect } from '../features/auth/guards';
 import { LoginPage } from '../features/auth/LoginPage';
@@ -130,6 +131,7 @@ export function AppRoutes() {
         <Route path="leads/:leadId" element={<LeadDetailPage />} />
         <Route path="customers" element={<CustomersPage />} />
         <Route path="automations" element={<AutomationsPage />} />
+        <Route path="ai" element={<AiPage />} />
         <Route path="conversations" element={<ConversationsPage />} />
         <Route path="tasks" element={<TasksPage />} />
         <Route path="reports" element={<ReportsPage />} />

@@ -362,8 +362,6 @@ export const enPart4: Record<string, string> = {
   'הגעתם למקסימום של {0} שאלות': 'You reached the maximum of {0} questions',
   '{0} מתוך {1} שאלות': '{0} of {1} questions',
   מדיניות: 'Policies',
-  'ביטולים, מקדמה, אמצעי תשלום, חניה וכל מה שחשוב שלקוחות ידעו.':
-    'Cancellations, deposit, payment methods, parking and anything customers should know.',
   'שמירת הידע': 'Save knowledge',
   'לא הוגדר': 'Not set',
   'מה ה-AI ידע': 'What the AI will know',
@@ -432,4 +430,19 @@ export const enPart4: Record<string, string> = {
   'מה שמייחד אותנו: {0}.': 'What makes us different: {0}.',
   'כתבו כאן בשפה חופשית על העסק. אפשר להיעזר בשאלות ובדוגמה שמתחת.':
     'Write freely about the business here. The questions and the example below can help.',
+  'עוזר AI': 'AI assistant',
+  'מה העוזר ידע על העסק כדי לענות ללקוחות.':
+    'What the assistant will know about the business to answer customers.',
+  'העוזר עדיין לא פעיל': "The assistant isn't active yet",
+  'בקרוב העוזר יציע תשובות לשאלות של לקוחות על סמך הידע שכאן, ויעביר לאדם כשצריך. כדאי למלא את הידע כבר עכשיו.':
+    "Soon the assistant will suggest answers to customers' questions from the knowledge here, and hand over to a person when needed. It's worth filling in the knowledge now.",
+  'רק בעל/ת העסק יכול/ה לשנות את הידע. אפשר לצפות בו.':
+    'Only the business owner can change the knowledge. You can view it.',
+  'כתבו כאן בשפה חופשית את המדיניות שלכם. אפשר להיעזר בשאלות שמתחת.':
+    'Write your policy freely here. The questions below can help.',
+  'חלקי הידע': 'Knowledge sections',
+  '{0}, יש שינויים שלא נשמרו': '{0}, unsaved changes',
+  'יש בידע על העסק שינויים שלא נשמרו. אם יוצאים עכשיו, הם לא יישמרו.':
+    "The business knowledge has unsaved changes. If you leave now, they won't be saved.",
+  'מדיניות ותנאים': 'Policy and terms',
 };

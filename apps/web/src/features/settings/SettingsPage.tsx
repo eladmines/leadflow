@@ -14,7 +14,6 @@ import {
   type OpeningHours,
 } from '@simplecatch/shared';
 import {
-  BookOpen,
   Building2,
   Clock,
   ListChecks,
@@ -48,7 +47,6 @@ import { tr } from '../../i18n';
 import { NoPermission } from '../shell/NoPermission';
 import { LeadFieldsSection } from '../leadFields/LeadFieldsSection';
 import { ChannelsSection } from './ChannelsSection';
-import { KnowledgeSection } from './KnowledgeSection';
 
 const industryOptions = INDUSTRIES.map((value) => ({ value, label: tr(industryLabels[value]) }));
 
@@ -111,7 +109,7 @@ export function Section({
   );
 }
 
-const TABS = ['details', 'channels', 'fields', 'knowledge'] as const;
+const TABS = ['details', 'channels', 'fields'] as const;
 type Tab = (typeof TABS)[number];
 
 /** Save feedback for one section: success is announced politely, errors as an alert. */
@@ -140,19 +138,21 @@ export function SettingsPage() {
     details: tr('פרטי העסק'),
     channels: tr('ערוצים'),
     fields: tr('שדות לידים'),
-    knowledge: tr('ידע על העסק'),
   };
   // An icon per tab, like the lead page's tabs (owner, 2026-11-28).
   const icons: Record<Tab, { icon: LucideIcon; color: string }> = {
     details: { icon: Building2, color: 'text-violet-500' },
     channels: { icon: MessagesSquare, color: 'text-emerald-500' },
     fields: { icon: ListChecks, color: 'text-amber-500' },
-    knowledge: { icon: BookOpen, color: 'text-indigo-500' },
   };
   // Lead fields are a Settings tab again (D-224), for those who manage them.
   const canFields = can(business.role, 'leadFields.manage');
 
   // Billing and lead fields moved out of Settings (D-206); old links land on their new pages.
+  // D-226: business knowledge moved to the "עוזר AI" page.
+  if (asked === 'knowledge') {
+    return <Navigate replace to={businessWebPaths.section(business.id, 'ai')} />;
+  }
   if (asked === 'billing') {
     return <Navigate replace to={businessWebPaths.section(business.id, 'billing')} />;
   }
@@ -218,7 +218,6 @@ export function SettingsPage() {
         {tab === 'channels' && <ChannelsSection canEdit={canEdit} />}
         {tab === 'fields' &&
           (canFields ? <LeadFieldsSection /> : <NoPermission what={tr('שדות הלידים')} />)}
-        {tab === 'knowledge' && <KnowledgeSection canEdit={canEdit} />}
       </div>
     </>
   );

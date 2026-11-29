@@ -11,6 +11,7 @@ import {
   Settings,
   Users,
   UsersRound,
+  Sparkles,
   Zap,
   type LucideIcon,
 } from 'lucide-react';
@@ -85,6 +86,14 @@ export const navItems: NavItem[] = [
     label: tr('אוטומציות'),
     icon: Zap,
     permission: 'whatsapp.inbox',
+  },
+  // D-226: everything the coming AI assistant will use (business knowledge, later its settings).
+  {
+    segment: 'ai',
+    color: { icon: 'text-violet-500', tile: 'bg-violet-500' },
+    group: 'sales',
+    label: tr('עוזר AI'),
+    icon: Sparkles,
   },
   {
     segment: 'tasks',
