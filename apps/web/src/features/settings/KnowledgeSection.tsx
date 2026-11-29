@@ -33,6 +33,225 @@ let nextKey = 1;
 const toPairs = (k: BusinessKnowledge): Pair[] =>
   k.faq.map((p) => ({ key: nextKey++, question: p.question, answer: p.answer }));
 
+/** An example of a good description by industry (owner, 2026-11-29), with the business's name. */
+const EXAMPLE_GROUPS: Record<string, string[]> = {
+  beauty: ['beauty', 'barber', 'nails', 'makeup', 'spa', 'hairremoval', 'tattoo'],
+  trades: ['trades', 'garage', 'services'],
+  events: ['events', 'catering', 'photo'],
+  wellness: ['therapy', 'yoga', 'fitness', 'dance', 'studio', 'tutoring'],
+};
+function exampleDescription(industry: string | null | undefined, name: string): string {
+  const group =
+    Object.keys(EXAMPLE_GROUPS).find((g) => EXAMPLE_GROUPS[g]!.includes(industry ?? '')) ??
+    'generic';
+  switch (group) {
+    case 'beauty':
+      return tr(
+        'ב{0} אנו מתמחים בעיצוב שיער, טיפולי ציפורניים וטיפוח פנים. הטיפולים ניתנים בתיאום מראש בלבד, על ידי צוות מוסמך ובמוצרים מקצועיים. אנו מקפידים על היגיינה, דיוק ושירות אישי, ומלווים כל לקוח ולקוחה מהייעוץ הראשון ועד לתוצאה.',
+        name,
+      );
+    case 'trades':
+      return tr(
+        'ב{0} אנו מספקים שירותי התקנה, תיקון ותחזוקה לבתים פרטיים ולעסקים. כל עבודה מתחילה בבדיקה והצעת מחיר מפורטת, ומבוצעת על ידי בעלי מקצוע מוסמכים עם אחריות מלאה. אנו מתחייבים לעמידה בזמנים, לשקיפות במחיר ולהשארת המקום נקי בסיום.',
+        name,
+      );
+    case 'events':
+      return tr(
+        'ב{0} אנו מתמחים בהפקת אירועים פרטיים ועסקיים, ובהם חתונות, בר ובת מצווה ואירועי חברה. לכל אירוע אנו בונים תוכנית המותאמת לקהל, למקום ולתקציב, ומלווים את הלקוחות מהפגישה הראשונה ועד סיום האירוע.',
+        name,
+      );
+    case 'wellness':
+      return tr(
+        'ב{0} אנו מציעים שיעורים ואימונים בקבוצות קטנות ובמפגשים אישיים, לכל הרמות. התוכניות מותאמות למטרות ולקצב של כל משתתף, בהנחיית מדריכים מוסמכים. ניתן לתאם שיעור ניסיון לפני ההרשמה.',
+        name,
+      );
+    default:
+      return tr(
+        'ב{0} אנו מעניקים שירות מקצועי ואמין ללקוחות פרטיים ועסקיים. אנו מתחילים בהבנת הצורך, מציגים פתרון והצעת מחיר ברורה מראש, ומלווים את הלקוח עד להשלמת העבודה. זמינות, עמידה בזמנים ושירות אישי הם הבסיס לעבודה שלנו.',
+        name,
+      );
+  }
+}
+
+/** Guided questions that write the description (owner, 2026-11-29); the answers aren't stored. */
+const DESCRIPTION_QUESTIONS = [
+  {
+    key: 'what',
+    question: tr('מה העסק עושה?'),
+    placeholder: tr('למשל: עיצוב שיער וטיפולי ציפורניים'),
+  },
+  {
+    key: 'who',
+    question: tr('למי אתם נותנים שירות?'),
+    placeholder: tr('למשל: נשים וגברים, משפחות, עסקים'),
+  },
+  {
+    key: 'where',
+    question: tr('איפה אתם עובדים?'),
+    placeholder: tr('למשל: בסטודיו בתל אביב, או בבית הלקוח'),
+  },
+  {
+    key: 'how',
+    question: tr('איך עובדים איתכם?'),
+    placeholder: tr('למשל: בתיאום מראש בלבד, עם הצעת מחיר לפני העבודה'),
+  },
+  {
+    key: 'special',
+    question: tr('מה מייחד אתכם?'),
+    placeholder: tr('למשל: 10 שנות ניסיון, צוות מוסמך, אחריות מלאה'),
+  },
+] as const;
+
+function DescriptionHelper({
+  current,
+  name,
+  onWrite,
+}: {
+  current: string;
+  name: string;
+  onWrite: (text: string) => void;
+}) {
+  const [open, setOpen] = useState(false);
+  const [a, setA] = useState<Record<string, string>>({});
+  const v = (k: string) => a[k]?.trim().replace(/[.\s]+$/, '') ?? '';
+  // Professional sentences in "we" form, only from what was answered.
+  const sentences = [
+    v('what') && tr('ב{0} אנו מתמחים ב{1}.', name, v('what')),
+    v('who') && tr('אנו נותנים שירות ל{0}.', v('who')),
+    v('where') && tr('אנו עובדים {0}.', v('where')),
+    v('how') && tr('העבודה מתבצעת {0}.', v('how')),
+    v('special') && tr('מה שמייחד אותנו: {0}.', v('special')),
+  ].filter(Boolean);
+  return (
+    <div className="flex flex-col gap-2 rounded-lg bg-surface-muted p-3">
+      <button
+        type="button"
+        aria-expanded={open}
+        onClick={() => setOpen((o) => !o)}
+        className="self-start text-sm font-medium text-brand-700 hover:underline focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-400"
+      >
+        {open ? tr('הסתרת השאלות') : tr('עזרה בכתיבת התיאור')}
+      </button>
+      {open && (
+        <>
+          <p className="text-xs text-ink-muted">
+            {tr('ענו בקצרה, ואז צרו מהתשובות תיאור שאפשר לערוך.')}
+          </p>
+          <div className="grid gap-3 sm:grid-cols-2">
+            {DESCRIPTION_QUESTIONS.map((q) => (
+              <Field
+                key={q.key}
+                label={q.question}
+                placeholder={q.placeholder}
+                value={a[q.key] ?? ''}
+                onChange={(e) => setA((x) => ({ ...x, [q.key]: e.target.value }))}
+              />
+            ))}
+          </div>
+          <Button
+            type="button"
+            variant="secondary"
+            size="sm"
+            className="self-start"
+            disabled={sentences.length === 0}
+            onClick={() => onWrite(sentences.join(' '))}
+          >
+            {current.trim() ? tr('החלפת התיאור בטקסט מהתשובות') : tr('יצירת התיאור מהתשובות')}
+          </Button>
+        </>
+      )}
+    </div>
+  );
+}
+
+/** Guided questions that write the policy text (owner, 2026-11-29); the answers aren't stored. */
+const POLICY_QUESTIONS = [
+  {
+    key: 'cancel',
+    question: tr('מה מדיניות הביטולים?'),
+    label: tr('ביטולים'),
+    placeholder: tr('למשל: עד 24 שעות לפני — ללא חיוב'),
+  },
+  {
+    key: 'deposit',
+    question: tr('האם צריך מקדמה?'),
+    label: tr('מקדמה'),
+    placeholder: tr('למשל: 50 ₪ בקביעת הפגישה'),
+  },
+  {
+    key: 'payment',
+    question: tr('אילו אמצעי תשלום מקבלים?'),
+    label: tr('תשלום'),
+    placeholder: tr('למשל: מזומן, אשראי, ביט'),
+  },
+  {
+    key: 'late',
+    question: tr('מה קורה באיחור?'),
+    label: tr('איחורים'),
+    placeholder: tr('למשל: באיחור של מעל 15 דקות הטיפול יתקצר'),
+  },
+  {
+    key: 'access',
+    question: tr('יש חניה ונגישות?'),
+    label: tr('חניה ונגישות'),
+    placeholder: tr('למשל: חניה חינם ברחוב, מעלית'),
+  },
+  {
+    key: 'warranty',
+    question: tr('יש אחריות או החזרים?'),
+    label: tr('אחריות והחזרים'),
+    placeholder: tr('למשל: אחריות של 3 חודשים על כל עבודה'),
+  },
+] as const;
+
+function PolicyHelper({ current, onWrite }: { current: string; onWrite: (text: string) => void }) {
+  const [open, setOpen] = useState(!current.trim());
+  const [answers, setAnswers] = useState<Record<string, string>>({});
+  const filled = POLICY_QUESTIONS.filter((q) => answers[q.key]?.trim());
+  return (
+    <div className="flex flex-col gap-2 rounded-lg bg-surface-muted p-3">
+      <button
+        type="button"
+        aria-expanded={open}
+        onClick={() => setOpen((o) => !o)}
+        className="self-start text-sm font-medium text-brand-700 hover:underline focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-400"
+      >
+        {open ? tr('הסתרת השאלות') : tr('עזרה בכתיבת המדיניות')}
+      </button>
+      {open && (
+        <>
+          <p className="text-xs text-ink-muted">
+            {tr('ענו רק על מה שרלוונטי לכם, ואז צרו מהתשובות טקסט מדיניות שאפשר לערוך.')}
+          </p>
+          <div className="grid gap-3 sm:grid-cols-2">
+            {POLICY_QUESTIONS.map((q) => (
+              <Field
+                key={q.key}
+                label={q.question}
+                placeholder={q.placeholder}
+                value={answers[q.key] ?? ''}
+                onChange={(e) => setAnswers((a) => ({ ...a, [q.key]: e.target.value }))}
+              />
+            ))}
+          </div>
+          <Button
+            type="button"
+            variant="secondary"
+            size="sm"
+            className="self-start"
+            disabled={filled.length === 0}
+            onClick={() =>
+              onWrite(filled.map((q) => `${q.label}: ${answers[q.key]!.trim()}`).join('\n'))
+            }
+          >
+            {current.trim() ? tr('החלפת המדיניות בטקסט מהתשובות') : tr('יצירת המדיניות מהתשובות')}
+          </Button>
+        </>
+      )}
+    </div>
+  );
+}
+
 /** Errors by dotted path (`description`, `faq.2.answer`), from Zod or from the server. */
 type Errors = Record<string, string>;
 
@@ -84,6 +303,8 @@ function KnowledgeForm({ initial }: { initial: BusinessKnowledge }) {
   const business = useCurrentBusiness();
   const save = useSaveKnowledge(business.id);
   const [description, setDescription] = useState(initial.description);
+  const [showExample, setShowExample] = useState(false);
+  const example = exampleDescription(business.industry, business.name);
   const [pairs, setPairs] = useState<Pair[]>(() => toPairs(initial));
   const [policies, setPolicies] = useState(initial.policies);
   const [errors, setErrors] = useState<Errors>({});
@@ -198,7 +419,7 @@ function KnowledgeForm({ initial }: { initial: BusinessKnowledge }) {
       >
         <Textarea
           label={tr('תיאור העסק')}
-          hint={tr('כמה משפטים על העסק: מה אתם עושים, למי, ומה מייחד אתכם.')}
+          placeholder={tr('כתבו כאן בשפה חופשית על העסק. אפשר להיעזר בשאלות ובדוגמה שמתחת.')}
           rows={4}
           value={description}
           onChange={(e) => {
@@ -208,6 +429,43 @@ function KnowledgeForm({ initial }: { initial: BusinessKnowledge }) {
           error={errors.description}
           below={<Counter value={description} max={KNOWLEDGE_DESCRIPTION_MAX} />}
         />
+        <DescriptionHelper
+          current={description}
+          name={business.name}
+          onWrite={(text) => {
+            edited();
+            setDescription(text);
+          }}
+        />
+        {/* A worked example to start from (owner, 2026-11-29). */}
+        <div className="-mt-3 flex flex-col gap-2">
+          <button
+            type="button"
+            aria-expanded={showExample}
+            onClick={() => setShowExample((v) => !v)}
+            className="self-start text-sm font-medium text-brand-700 hover:underline focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-400"
+          >
+            {showExample ? tr('הסתרת הדוגמה') : tr('דוגמה לתיאור טוב')}
+          </button>
+          {showExample && (
+            <div className="flex flex-col gap-2 rounded-lg bg-surface-muted p-3 text-sm">
+              <p className="whitespace-pre-line text-ink">{example}</p>
+              <Button
+                type="button"
+                variant="secondary"
+                size="sm"
+                className="self-start"
+                onClick={() => {
+                  edited();
+                  setDescription(example);
+                  setShowExample(false);
+                }}
+              >
+                {description.trim() ? tr('החלפת התיאור בדוגמה') : tr('שימוש בדוגמה')}
+              </Button>
+            </div>
+          )}
+        </div>
 
         <fieldset className="flex flex-col gap-3">
           <legend className="mb-1 text-sm font-medium text-ink">{tr('שאלות ותשובות')}</legend>
@@ -286,6 +544,13 @@ function KnowledgeForm({ initial }: { initial: BusinessKnowledge }) {
           </div>
         </fieldset>
 
+        <PolicyHelper
+          current={policies}
+          onWrite={(text) => {
+            edited();
+            setPolicies(text);
+          }}
+        />
         <Textarea
           label={tr('מדיניות')}
           hint={tr('ביטולים, מקדמה, אמצעי תשלום, חניה וכל מה שחשוב שלקוחות ידעו.')}

@@ -351,8 +351,6 @@ export const enPart4: Record<string, string> = {
   'מה ה-AI צריך לדעת כדי לענות ללקוחות: מי אתם, שאלות נפוצות והמדיניות שלכם.':
     'What the AI needs to know to answer customers: who you are, common questions and your policies.',
   'תיאור העסק': 'Business description',
-  'כמה משפטים על העסק: מה אתם עושים, למי, ומה מייחד אתכם.':
-    'A few sentences about the business: what you do, for whom, and what makes you different.',
   'שאלות ותשובות': 'Questions and answers',
   'עדיין אין שאלות. הוסיפו שאלות שלקוחות שואלים הרבה, עם התשובה שלכם.':
     'No questions yet. Add questions customers often ask, with your answer.',
@@ -372,4 +370,66 @@ export const enPart4: Record<string, string> = {
   'לפי מה שנשמר: הטקסטים שכתבתם, ומה שכבר מוגדר בעסק (שירותים, שעות, אזורים ופרטי קשר).':
     'From what is saved: the texts you wrote, and what the business already has set (services, hours, areas and contact details).',
   העסק: 'Business',
+  'ב{0} אנו מתמחים בעיצוב שיער, טיפולי ציפורניים וטיפוח פנים. הטיפולים ניתנים בתיאום מראש בלבד, על ידי צוות מוסמך ובמוצרים מקצועיים. אנו מקפידים על היגיינה, דיוק ושירות אישי, ומלווים כל לקוח ולקוחה מהייעוץ הראשון ועד לתוצאה.':
+    'At {0} we specialise in hair styling, nail care and facial treatments. Treatments are by appointment only, given by a certified team with professional products. We are strict about hygiene and precision, and we accompany every client from the first consultation to the final result.',
+  'ב{0} אנו מספקים שירותי התקנה, תיקון ותחזוקה לבתים פרטיים ולעסקים. כל עבודה מתחילה בבדיקה והצעת מחיר מפורטת, ומבוצעת על ידי בעלי מקצוע מוסמכים עם אחריות מלאה. אנו מתחייבים לעמידה בזמנים, לשקיפות במחיר ולהשארת המקום נקי בסיום.':
+    'At {0} we provide installation, repair and maintenance for homes and businesses. Every job starts with an inspection and a detailed quote, and is carried out by certified professionals with a full warranty. We commit to being on time, to transparent pricing and to leaving the place clean.',
+  'ב{0} אנו מתמחים בהפקת אירועים פרטיים ועסקיים, ובהם חתונות, בר ובת מצווה ואירועי חברה. לכל אירוע אנו בונים תוכנית המותאמת לקהל, למקום ולתקציב, ומלווים את הלקוחות מהפגישה הראשונה ועד סיום האירוע.':
+    'At {0} we specialise in producing private and corporate events, including weddings, bar and bat mitzvahs and company events. For each event we build a plan tailored to the guests, the venue and the budget, and we accompany our clients from the first meeting to the end of the event.',
+  'ב{0} אנו מציעים שיעורים ואימונים בקבוצות קטנות ובמפגשים אישיים, לכל הרמות. התוכניות מותאמות למטרות ולקצב של כל משתתף, בהנחיית מדריכים מוסמכים. ניתן לתאם שיעור ניסיון לפני ההרשמה.':
+    "At {0} we offer classes and training in small groups and private sessions, for every level. Programmes are tailored to each participant's goals and pace, led by certified instructors. A trial class can be booked before signing up.",
+  'ב{0} אנו מעניקים שירות מקצועי ואמין ללקוחות פרטיים ועסקיים. אנו מתחילים בהבנת הצורך, מציגים פתרון והצעת מחיר ברורה מראש, ומלווים את הלקוח עד להשלמת העבודה. זמינות, עמידה בזמנים ושירות אישי הם הבסיס לעבודה שלנו.':
+    'At {0} we provide professional, reliable service to private and business customers. We start by understanding the need, present a solution with a clear quote up front, and accompany the customer until the job is done. Availability, punctuality and personal service are the basis of our work.',
+  'הסתרת הדוגמה': 'Hide the example',
+  'דוגמה לתיאור טוב': 'Example of a good description',
+  'החלפת התיאור בדוגמה': 'Replace the description with the example',
+  'שימוש בדוגמה': 'Use the example',
+  'מה מדיניות הביטולים?': 'What is your cancellation policy?',
+  ביטולים: 'Cancellations',
+  'למשל: עד 24 שעות לפני — ללא חיוב': 'e.g. Free up to 24 hours before',
+  'האם צריך מקדמה?': 'Is a deposit needed?',
+  מקדמה: 'Deposit',
+  'למשל: 50 ₪ בקביעת הפגישה': 'e.g. ₪50 when booking',
+  'אילו אמצעי תשלום מקבלים?': 'Which payment methods do you accept?',
+  תשלום: 'Payment',
+  'למשל: מזומן, אשראי, ביט': 'e.g. Cash, card, Bit',
+  'מה קורה באיחור?': 'What happens if a customer is late?',
+  איחורים: 'Lateness',
+  'למשל: באיחור של מעל 15 דקות הטיפול יתקצר': 'e.g. More than 15 minutes late shortens the session',
+  'יש חניה ונגישות?': 'Is there parking and accessibility?',
+  'חניה ונגישות': 'Parking and access',
+  'למשל: חניה חינם ברחוב, מעלית': 'e.g. Free street parking, lift',
+  'יש אחריות או החזרים?': 'Do you offer a warranty or refunds?',
+  'אחריות והחזרים': 'Warranty and refunds',
+  'למשל: אחריות של 3 חודשים על כל עבודה': 'e.g. 3-month warranty on every job',
+  'הסתרת השאלות': 'Hide the questions',
+  'עזרה בכתיבת המדיניות': 'Help writing the policy',
+  'ענו רק על מה שרלוונטי לכם, ואז צרו מהתשובות טקסט מדיניות שאפשר לערוך.':
+    'Answer only what applies to you, then turn the answers into policy text you can edit.',
+  'החלפת המדיניות בטקסט מהתשובות': 'Replace the policy with text from the answers',
+  'יצירת המדיניות מהתשובות': 'Create the policy from the answers',
+  'מה העסק עושה?': 'What does the business do?',
+  'למשל: עיצוב שיער וטיפולי ציפורניים': 'e.g. Hair styling and nail care',
+  'למי אתם נותנים שירות?': 'Who do you serve?',
+  'למשל: נשים וגברים, משפחות, עסקים': 'e.g. Women and men, families, businesses',
+  'איפה אתם עובדים?': 'Where do you work?',
+  'למשל: בסטודיו בתל אביב, או בבית הלקוח': "e.g. A studio in Tel Aviv, or at the customer's home",
+  'איך עובדים איתכם?': 'How do customers work with you?',
+  'למשל: בתיאום מראש בלבד, עם הצעת מחיר לפני העבודה':
+    'e.g. By appointment only, with a quote before the work',
+  'מה מייחד אתכם?': 'What makes you different?',
+  'למשל: 10 שנות ניסיון, צוות מוסמך, אחריות מלאה':
+    'e.g. 10 years of experience, a certified team, a full warranty',
+  'עזרה בכתיבת התיאור': 'Help writing the description',
+  'ענו בקצרה, ואז צרו מהתשובות תיאור שאפשר לערוך.':
+    'Answer briefly, then turn the answers into a description you can edit.',
+  'החלפת התיאור בטקסט מהתשובות': 'Replace the description with text from the answers',
+  'יצירת התיאור מהתשובות': 'Create the description from the answers',
+  'ב{0} אנו מתמחים ב{1}.': 'At {0} we specialise in {1}.',
+  'אנו נותנים שירות ל{0}.': 'We serve {0}.',
+  'אנו עובדים {0}.': 'We work {0}.',
+  'העבודה מתבצעת {0}.': 'Work is done {0}.',
+  'מה שמייחד אותנו: {0}.': 'What makes us different: {0}.',
+  'כתבו כאן בשפה חופשית על העסק. אפשר להיעזר בשאלות ובדוגמה שמתחת.':
+    'Write freely about the business here. The questions and the example below can help.',
 };
