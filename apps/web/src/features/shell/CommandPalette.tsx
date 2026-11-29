@@ -142,7 +142,7 @@ export function CommandPalette({
         group: tr('מעבר לעמוד'),
         label: tr('שדות לידים'),
         icon: ListChecks,
-        to: section('leads/fields'),
+        to: `${section('settings')}?tab=fields`,
       });
     }
     const term = q.trim();

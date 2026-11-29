@@ -218,7 +218,9 @@ export function CustomFieldsPanel({ draft }: { draft: CustomFieldsDraft }) {
       <ArchivedFieldValues lead={lead} />
       {canManage && (
         <div className="text-xs">
-          <ManageFieldsLink to={businessWebPaths.section(business.id, 'leads/fields')} />
+          <ManageFieldsLink
+            to={`${businessWebPaths.section(business.id, 'settings')}?tab=fields`}
+          />
         </div>
       )}
     </section>

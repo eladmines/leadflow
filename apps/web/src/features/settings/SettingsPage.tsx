@@ -13,7 +13,14 @@ import {
   type BusinessDetails,
   type OpeningHours,
 } from '@simplecatch/shared';
-import { Building2, Clock, MapPin, MessagesSquare, type LucideIcon } from 'lucide-react';
+import {
+  Building2,
+  Clock,
+  ListChecks,
+  MapPin,
+  MessagesSquare,
+  type LucideIcon,
+} from 'lucide-react';
 import { useEffect, useState, type FormEvent, type ReactNode } from 'react';
 import { Navigate, useSearchParams } from 'react-router-dom';
 import { Controller, useForm } from 'react-hook-form';
@@ -37,6 +44,8 @@ import { ServiceAreasEditor } from '../businesses/ServiceAreasEditor';
 import { useCurrentBusiness } from '../shell/CurrentBusiness';
 import { PageHeader } from '../shell/PageHeader';
 import { tr } from '../../i18n';
+import { NoPermission } from '../shell/NoPermission';
+import { LeadFieldsSection } from '../leadFields/LeadFieldsSection';
 import { ChannelsSection } from './ChannelsSection';
 
 const industryOptions = INDUSTRIES.map((value) => ({ value, label: tr(industryLabels[value]) }));
@@ -92,7 +101,7 @@ export function Section({
       <div
         id={collapseKey ? `${collapseKey}-body` : undefined}
         hidden={collapsed}
-        className="flex flex-col gap-4"
+        className="flex flex-1 flex-col gap-4"
       >
         {children}
       </div>
@@ -100,7 +109,7 @@ export function Section({
   );
 }
 
-const TABS = ['details', 'channels'] as const;
+const TABS = ['details', 'channels', 'fields'] as const;
 type Tab = (typeof TABS)[number];
 
 /** Save feedback for one section: success is announced politely, errors as an alert. */
@@ -128,19 +137,20 @@ export function SettingsPage() {
   const labels: Record<Tab, string> = {
     details: tr('פרטי העסק'),
     channels: tr('ערוצים'),
+    fields: tr('שדות לידים'),
   };
   // An icon per tab, like the lead page's tabs (owner, 2026-11-28).
   const icons: Record<Tab, { icon: LucideIcon; color: string }> = {
     details: { icon: Building2, color: 'text-violet-500' },
     channels: { icon: MessagesSquare, color: 'text-emerald-500' },
+    fields: { icon: ListChecks, color: 'text-amber-500' },
   };
+  // Lead fields are a Settings tab again (D-224), for those who manage them.
+  const canFields = can(business.role, 'leadFields.manage');
 
   // Billing and lead fields moved out of Settings (D-206); old links land on their new pages.
   if (asked === 'billing') {
     return <Navigate replace to={businessWebPaths.section(business.id, 'billing')} />;
-  }
-  if (asked === 'fields') {
-    return <Navigate replace to={businessWebPaths.section(business.id, 'leads/fields')} />;
   }
 
   return (
@@ -149,7 +159,7 @@ export function SettingsPage() {
         title={tr('הגדרות')}
         description={tr('פרטי העסק כפי שיוצגו ללקוחות באתר ובפניות.')}
       />
-      {!canEdit && (
+      {!canEdit && tab !== 'fields' && (
         <Alert tone="info">{tr('רק בעל/ת העסק יכול/ה לשנות את ההגדרות. אפשר לצפות בפרטים.')}</Alert>
       )}
       <ScrollTabs
@@ -157,7 +167,7 @@ export function SettingsPage() {
         activeKey={tab}
         className="border-b border-surface-border"
       >
-        {TABS.map((t) => (
+        {TABS.filter((t) => t !== 'fields' || canFields).map((t) => (
           <button
             key={t}
             id={`settings-tab-${t}`}
@@ -202,6 +212,8 @@ export function SettingsPage() {
           </div>
         )}
         {tab === 'channels' && <ChannelsSection canEdit={canEdit} />}
+        {tab === 'fields' &&
+          (canFields ? <LeadFieldsSection /> : <NoPermission what={tr('שדות הלידים')} />)}
       </div>
     </>
   );
@@ -394,10 +406,11 @@ export function HoursSection({
       id="settings-hours"
       collapseKey={collapsible ? 'settings-hours' : undefined}
     >
-      <form noValidate onSubmit={submit} className="flex flex-col gap-4">
+      {/* flex-1 + mt-auto: in the stretched card the save button sits at the bottom. */}
+      <form noValidate onSubmit={submit} className="flex flex-1 flex-col gap-4">
         <HoursFields form={form} disabled={!canEdit} />
         {canEdit && (
-          <div className="flex flex-wrap items-center justify-between gap-3">
+          <div className="mt-auto flex flex-wrap items-center justify-between gap-3">
             <SaveStatus saved={saved} error={error} />
             <Button type="submit" loading={form.formState.isSubmitting}>
               {tr('שמירת השעות')}

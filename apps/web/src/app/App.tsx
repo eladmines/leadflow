@@ -5,7 +5,7 @@ import {
   QUOTE_WEB_PATH,
 } from '@simplecatch/shared';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { BrowserRouter, Route, Routes } from 'react-router-dom';
+import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
 import { ForgotPasswordPage } from '../features/auth/ForgotPasswordPage';
 import { RedirectIfAuthed, RequireAuth, RootRedirect } from '../features/auth/guards';
 import { LoginPage } from '../features/auth/LoginPage';
@@ -16,7 +16,6 @@ import { AppEntry } from '../features/businesses/AppEntry';
 import { DashboardPage } from '../features/dashboard/DashboardPage';
 import { SettingsPage } from '../features/settings/SettingsPage';
 import { BillingPage } from '../features/billing/BillingPage';
-import { LeadFieldsPage } from '../features/leadFields/LeadFieldsPage';
 import { BusinessLayout } from '../features/shell/BusinessLayout';
 import { ComingSoonPage } from '../features/shell/ComingSoonPage';
 import { ReportsPage } from '../features/reports/ReportsPage';
@@ -126,7 +125,8 @@ export function AppRoutes() {
           ))}
         <Route path="site" element={<SitePage />} />
         <Route path="leads" element={<LeadsPage />} />
-        <Route path="leads/fields" element={<LeadFieldsPage />} />
+        {/* D-224: lead fields are a Settings tab; the old page address lands there. */}
+        <Route path="leads/fields" element={<Navigate replace to="../settings?tab=fields" />} />
         <Route path="leads/:leadId" element={<LeadDetailPage />} />
         <Route path="customers" element={<CustomersPage />} />
         <Route path="automations" element={<AutomationsPage />} />

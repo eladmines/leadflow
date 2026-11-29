@@ -33,7 +33,8 @@ afterEach(() => vi.unstubAllGlobals());
 const id = testBusiness.id;
 const lf = apiPaths.leadFields;
 const meKey = `GET ${apiPaths.auth.me}`;
-const page = businessWebPaths.section(id, 'leads/fields');
+// D-224: lead fields are a Settings tab.
+const page = `${businessWebPaths.section(id, 'settings')}?tab=fields`;
 const asRole = (role: Business['role']) => ({
   [`GET ${apiPaths.businesses.detail(id)}`]: () =>
     json(200, { business: { ...testBusiness, role } }),

@@ -330,7 +330,7 @@ describe('settings', () => {
     ]);
   });
 
-  it('has two tabs, with the details, the hours and the service areas on one tab', async () => {
+  it('has three tabs (lead fields included, D-224), with the details, the hours and the service areas on one tab', async () => {
     mockApi({ [meKey]: me(testUser) });
     renderApp(section('settings'));
     await screen.findByLabelText(/שם העסק/);
@@ -338,14 +338,14 @@ describe('settings', () => {
       within(screen.getByRole('tablist', { name: 'חלקי ההגדרות' }))
         .getAllByRole('tab')
         .map((t) => t.textContent),
-    ).toEqual(['פרטי העסק', 'ערוצים']);
+    ).toEqual(['פרטי העסק', 'ערוצים', 'שדות לידים']);
     // In this order, each with its own save button.
     const panel = screen.getByRole('tabpanel');
     expect(
       within(panel)
         .getAllByRole('heading', { level: 2 })
         .map((h) => h.textContent),
-    ).toEqual(['פרטי העסק', 'שעות פעילות', 'אזורי שירות']);
+    ).toEqual(['פרטי העסק', 'אזורי שירות', 'שעות פעילות']);
     for (const save of ['שמירת הפרטים', 'שמירת השעות', 'שמירת האזורים']) {
       expect(within(panel).getByRole('button', { name: save })).toBeInTheDocument();
     }

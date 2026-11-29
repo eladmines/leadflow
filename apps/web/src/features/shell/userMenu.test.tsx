@@ -132,23 +132,20 @@ describe('old Settings links (D-206)', () => {
     ).toBeInTheDocument();
   });
 
-  it('?tab=fields lands on Leads → Lead fields, with a way back to Leads', async () => {
+  it('the old /leads/fields address lands on the Settings tab (D-224)', async () => {
     mockApi({ [meKey]: me(testUser) });
-    const { location } = renderApp(`${section('settings')}?tab=fields`);
-    await waitFor(() => expect(location()).toBe(section('leads/fields')));
-    expect(
-      await screen.findByRole('heading', { name: 'שדות לידים', level: 1 }),
-    ).toBeInTheDocument();
-    expect(screen.getByRole('link', { name: 'כל הלידים' })).toHaveAttribute(
-      'href',
-      section('leads'),
+    const { location } = renderApp(section('leads/fields'));
+    await waitFor(() => expect(location()).toBe(`${section('settings')}?tab=fields`));
+    expect(await screen.findByRole('tab', { name: 'שדות לידים' })).toHaveAttribute(
+      'aria-selected',
+      'true',
     );
   });
 });
 
 describe('lead fields from Leads (D-206)', () => {
   it.each(['OWNER', 'MANAGER'] as const)(
-    'a %s finds "שדות לידים" in More and "ניהול שדות" in the filter panel',
+    'a %s finds "ניהול שדות" in the filter panel, leading to Settings (D-224)',
     async (role) => {
       mockApi({
         [meKey]: me(testUser),
@@ -160,11 +157,10 @@ describe('lead fields from Leads (D-206)', () => {
       await user.click(await screen.findByRole('button', { name: /סינון/ }));
       expect(screen.getByRole('link', { name: 'ניהול שדות' })).toHaveAttribute(
         'href',
-        section('leads/fields'),
+        `${section('settings')}?tab=fields`,
       );
-      await user.click(screen.getByRole('button', { name: 'עוד' }));
-      await user.click(screen.getByRole('link', { name: 'שדות לידים' }));
-      expect(location()).toBe(section('leads/fields'));
+      await user.click(screen.getByRole('link', { name: 'ניהול שדות' }));
+      expect(location()).toBe(`${section('settings')}?tab=fields`);
       expect(await screen.findByRole('list', { name: 'שדות פעילים' })).toBeInTheDocument();
     },
   );
