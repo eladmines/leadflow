@@ -65,6 +65,12 @@ export const PERMISSIONS = {
    * private, so only owners and managers see and classify them.
    */
   'whatsapp.inbox': ['OWNER', 'MANAGER'],
+  /**
+   * F16 (D-231, Proposed): ask the AI to draft a reply in a lead's WhatsApp thread. Every role, but
+   * only on leads the member can see (employees: leads assigned to them), like the thread itself.
+   * The AI settings are edited with `business.update`.
+   */
+  'ai.suggest': ['OWNER', 'MANAGER', 'EMPLOYEE'],
 } as const satisfies Record<string, readonly Role[]>;
 
 export type Permission = keyof typeof PERMISSIONS;

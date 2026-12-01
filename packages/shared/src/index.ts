@@ -11,6 +11,7 @@ export * from './site-i18n';
 export * from './leads';
 export * from './leadFields';
 export * from './businessKnowledge';
+export * from './aiSettings';
 export * from './team';
 export * from './media';
 export * from './tasks';

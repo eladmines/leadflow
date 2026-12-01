@@ -233,6 +233,86 @@
     "title": "AddNoteRequest",
     "type": "object"
    },
+   "AiOverviewResponse": {
+    "properties": {
+     "available": {
+      "title": "Available",
+      "type": "boolean"
+     },
+     "settings": {
+      "$ref": "#/components/schemas/AiSettingsOut"
+     },
+     "usage": {
+      "$ref": "#/components/schemas/AiUsageOut"
+     }
+    },
+    "required": [
+     "settings",
+     "usage",
+     "available"
+    ],
+    "title": "AiOverviewResponse",
+    "type": "object"
+   },
+   "AiSettingsOut": {
+    "properties": {
+     "enabled": {
+      "title": "Enabled",
+      "type": "boolean"
+     },
+     "tone": {
+      "enum": [
+       "friendly",
+       "formal"
+      ],
+      "title": "Tone",
+      "type": "string"
+     }
+    },
+    "required": [
+     "enabled",
+     "tone"
+    ],
+    "title": "AiSettingsOut",
+    "type": "object"
+   },
+   "AiSettingsResponse": {
+    "properties": {
+     "settings": {
+      "$ref": "#/components/schemas/AiSettingsOut"
+     }
+    },
+    "required": [
+     "settings"
+    ],
+    "title": "AiSettingsResponse",
+    "type": "object"
+   },
+   "AiUsageOut": {
+    "properties": {
+     "limit": {
+      "minimum": 0.0,
+      "title": "Limit",
+      "type": "integer"
+     },
+     "period": {
+      "title": "Period",
+      "type": "string"
+     },
+     "used": {
+      "minimum": 0.0,
+      "title": "Used",
+      "type": "integer"
+     }
+    },
+    "required": [
+     "used",
+     "limit",
+     "period"
+    ],
+    "title": "AiUsageOut",
+    "type": "object"
+   },
    "AppointmentListResponse": {
     "properties": {
      "appointments": {
@@ -7300,6 +7380,25 @@
     "title": "StatusOut",
     "type": "object"
    },
+   "SuggestReplyResponse": {
+    "properties": {
+     "needsHuman": {
+      "title": "Needshuman",
+      "type": "boolean"
+     },
+     "reply": {
+      "maxLength": 1000,
+      "title": "Reply",
+      "type": "string"
+     }
+    },
+    "required": [
+     "reply",
+     "needsHuman"
+    ],
+    "title": "SuggestReplyResponse",
+    "type": "object"
+   },
    "Task": {
     "properties": {
      "assignee": {
@@ -7842,6 +7941,25 @@
      "unreadCount"
     ],
     "title": "UnreadResponse",
+    "type": "object"
+   },
+   "UpdateAiSettingsRequest": {
+    "description": "PUT body: both keys required (a missing key is a 400, never \"off\"); unknown keys dropped.",
+    "properties": {
+     "enabled": {
+      "title": "Enabled",
+      "type": "boolean"
+     },
+     "tone": {
+      "enum": [
+       "friendly",
+       "formal"
+      ],
+      "title": "Tone",
+      "type": "string"
+     }
+    },
+    "title": "UpdateAiSettingsRequest",
     "type": "object"
    },
    "UpdateAppointmentRequest": {
@@ -8961,6 +9079,94 @@
      }
     },
     "summary": "Update Business"
+   }
+  },
+  "/api/v1/businesses/{business_id}/ai": {
+   "get": {
+    "operationId": "overview_api_v1_businesses__business_id__ai_get",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "business_id",
+      "required": true,
+      "schema": {
+       "title": "Business Id",
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/AiOverviewResponse"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Overview"
+   }
+  },
+  "/api/v1/businesses/{business_id}/ai/settings": {
+   "put": {
+    "operationId": "update_settings_api_v1_businesses__business_id__ai_settings_put",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "business_id",
+      "required": true,
+      "schema": {
+       "title": "Business Id",
+       "type": "string"
+      }
+     }
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/UpdateAiSettingsRequest"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/AiSettingsResponse"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Update Settings"
    }
   },
   "/api/v1/businesses/{business_id}/appointments": {
@@ -11442,6 +11648,54 @@
      }
     },
     "summary": "Update Lead"
+   }
+  },
+  "/api/v1/businesses/{business_id}/leads/{lead_id}/ai/suggest-reply": {
+   "post": {
+    "operationId": "suggest_reply_api_v1_businesses__business_id__leads__lead_id__ai_suggest_reply_post",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "lead_id",
+      "required": true,
+      "schema": {
+       "title": "Lead Id",
+       "type": "string"
+      }
+     },
+     {
+      "in": "path",
+      "name": "business_id",
+      "required": true,
+      "schema": {
+       "title": "Business Id",
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/SuggestReplyResponse"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Suggest Reply"
    }
   },
   "/api/v1/businesses/{business_id}/leads/{lead_id}/notes": {

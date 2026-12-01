@@ -10,6 +10,9 @@ ErrorCode = Literal[
     "CONFLICT",
     "RATE_LIMITED",
     "INTERNAL_ERROR",
+    "AI_DISABLED",
+    "AI_QUOTA_EXCEEDED",
+    "AI_UNAVAILABLE",
 ]
 
 STATUS_BY_CODE: dict[str, int] = {
@@ -20,6 +23,11 @@ STATUS_BY_CODE: dict[str, int] = {
     "CONFLICT": 409,
     "RATE_LIMITED": 429,
     "INTERNAL_ERROR": 500,
+    # F16 (D-232): AI switched off for the business / monthly suggestions used / provider or
+    # platform budget unavailable.
+    "AI_DISABLED": 409,
+    "AI_QUOTA_EXCEEDED": 429,
+    "AI_UNAVAILABLE": 503,
 }
 
 DEFAULT_MESSAGES: dict[str, str] = {
@@ -30,6 +38,9 @@ DEFAULT_MESSAGES: dict[str, str] = {
     "CONFLICT": "הפעולה מתנגשת בנתונים קיימים",
     "RATE_LIMITED": "יותר מדי ניסיונות. נסו שוב בעוד מספר דקות",
     "INTERNAL_ERROR": "אירעה שגיאה בלתי צפויה. נסו שוב מאוחר יותר",
+    "AI_DISABLED": 'העוזר החכם כבוי בעסק הזה. אפשר להפעיל אותו בעמוד "עוזר AI"',
+    "AI_QUOTA_EXCEEDED": "נוצלו כל הצעות התשובה של החודש. אפשר להמשיך לענות בעצמכם",
+    "AI_UNAVAILABLE": "העוזר החכם לא זמין כרגע. נסו שוב מאוחר יותר או ענו בעצמכם",
 }
 
 

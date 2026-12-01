@@ -210,6 +210,40 @@ export interface paths {
         patch: operations["update_business_api_v1_businesses__business_id__patch"];
         trace?: never;
     };
+    "/api/v1/businesses/{business_id}/ai": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Overview */
+        get: operations["overview_api_v1_businesses__business_id__ai_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/businesses/{business_id}/ai/settings": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Update Settings */
+        put: operations["update_settings_api_v1_businesses__business_id__ai_settings_put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/businesses/{business_id}/appointments": {
         parameters: {
             query?: never;
@@ -830,6 +864,23 @@ export interface paths {
         head?: never;
         /** Update Lead */
         patch: operations["update_lead_api_v1_businesses__business_id__leads__lead_id__patch"];
+        trace?: never;
+    };
+    "/api/v1/businesses/{business_id}/leads/{lead_id}/ai/suggest-reply": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Suggest Reply */
+        post: operations["suggest_reply_api_v1_businesses__business_id__leads__lead_id__ai_suggest_reply_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
         trace?: never;
     };
     "/api/v1/businesses/{business_id}/leads/{lead_id}/notes": {
@@ -1849,6 +1900,36 @@ export interface components {
              * @default
              */
             text?: string;
+        };
+        /** AiOverviewResponse */
+        AiOverviewResponse: {
+            /** Available */
+            available: boolean;
+            settings: components["schemas"]["AiSettingsOut"];
+            usage: components["schemas"]["AiUsageOut"];
+        };
+        /** AiSettingsOut */
+        AiSettingsOut: {
+            /** Enabled */
+            enabled: boolean;
+            /**
+             * Tone
+             * @enum {string}
+             */
+            tone: "friendly" | "formal";
+        };
+        /** AiSettingsResponse */
+        AiSettingsResponse: {
+            settings: components["schemas"]["AiSettingsOut"];
+        };
+        /** AiUsageOut */
+        AiUsageOut: {
+            /** Limit */
+            limit: number;
+            /** Period */
+            period: string;
+            /** Used */
+            used: number;
         };
         /** AppointmentListResponse */
         AppointmentListResponse: {
@@ -4398,6 +4479,13 @@ export interface components {
             /** Text */
             text: string;
         };
+        /** SuggestReplyResponse */
+        SuggestReplyResponse: {
+            /** Needshuman */
+            needsHuman: boolean;
+            /** Reply */
+            reply: string;
+        };
         /** Task */
         Task: {
             assignee: components["schemas"]["Person"];
@@ -4587,6 +4675,19 @@ export interface components {
         UnreadResponse: {
             /** Unreadcount */
             unreadCount: number;
+        };
+        /**
+         * UpdateAiSettingsRequest
+         * @description PUT body: both keys required (a missing key is a 400, never "off"); unknown keys dropped.
+         */
+        UpdateAiSettingsRequest: {
+            /** Enabled */
+            enabled?: boolean;
+            /**
+             * Tone
+             * @enum {string}
+             */
+            tone?: "friendly" | "formal";
         };
         /** UpdateAppointmentRequest */
         UpdateAppointmentRequest: {
@@ -5186,6 +5287,72 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["BusinessResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    overview_api_v1_businesses__business_id__ai_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                business_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AiOverviewResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    update_settings_api_v1_businesses__business_id__ai_settings_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                business_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpdateAiSettingsRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AiSettingsResponse"];
                 };
             };
             /** @description Validation Error */
@@ -6710,6 +6877,38 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["LeadResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    suggest_reply_api_v1_businesses__business_id__leads__lead_id__ai_suggest_reply_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                lead_id: string;
+                business_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SuggestReplyResponse"];
                 };
             };
             /** @description Validation Error */

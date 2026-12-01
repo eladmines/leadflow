@@ -158,6 +158,13 @@ export function mockApi(routes: Record<string, Handler>) {
         facebookLogin: false,
         gmailLogin: false,
       }),
+    // F16: the AI assistant is off by default, so the composer shows no "הצע תשובה".
+    [`GET ${apiPaths.ai.overview(testBusiness.id)}`]: () =>
+      json(200, {
+        settings: { enabled: false, tone: 'friendly' },
+        usage: { used: 0, limit: 300, period: '2026-12' },
+        available: true,
+      }),
     [`GET ${apiPaths.media.assets(testBusiness.id)}`]: () =>
       json(200, { assets: [], usedBytes: 0, quotaBytes: 200 * 1024 * 1024 }),
     ...routes,

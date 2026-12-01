@@ -18,6 +18,7 @@ import { useCurrentBusiness } from '../shell/CurrentBusiness';
 import { useSendWhatsApp, useWhatsAppThread } from './api';
 import { tr, intlLocale } from '../../i18n';
 import { messageBody } from '../../lib/messageBody';
+import { SuggestReplyActions } from '../ai/SuggestReply';
 
 const timeFmt = new Intl.DateTimeFormat(intlLocale(), { hour: '2-digit', minute: '2-digit' });
 
@@ -73,6 +74,14 @@ export function WhatsAppThread({
     defaultValues: { text: '' },
   });
   const submit = form.handleSubmit((v) => send.mutate(v, { onSuccess: () => form.reset() }));
+  // An AI draft (F16) replaces the composer text; the person edits it and sends it themselves.
+  const fillReply = (reply: string) => {
+    form.setValue('text', reply, {
+      shouldDirty: true,
+      shouldValidate: form.formState.isSubmitted,
+    });
+    document.getElementById(WHATSAPP_REPLY_ID)?.focus();
+  };
 
   if (thread.isPending) {
     return (
@@ -235,15 +244,18 @@ export function WhatsAppThread({
               {...form.register('text')}
             />
             {send.isError && <Alert tone="danger">{errorMessage(send.error)}</Alert>}
-            <Button type="submit" size="sm" loading={send.isPending} className="self-end">
-              {mail
-                ? tr('שליחה במייל')
-                : fb
-                  ? tr('שליחה בפייסבוק')
-                  : ig
-                    ? tr('שליחה באינסטגרם')
-                    : tr('שליחה בוואטסאפ')}
-            </Button>
+            {mail || fb || ig ? (
+              <Button type="submit" size="sm" loading={send.isPending} className="self-end">
+                {mail ? tr('שליחה במייל') : fb ? tr('שליחה בפייסבוק') : tr('שליחה באינסטגרם')}
+              </Button>
+            ) : (
+              // F16: on WhatsApp the AI can draft the reply; a person still edits and sends it.
+              <SuggestReplyActions leadId={leadId} onReply={fillReply}>
+                <Button type="submit" size="sm" loading={send.isPending}>
+                  {tr('שליחה בוואטסאפ')}
+                </Button>
+              </SuggestReplyActions>
+            )}
           </form>
         ) : (
           messages.length > 0 && (

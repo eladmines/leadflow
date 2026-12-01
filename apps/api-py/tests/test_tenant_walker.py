@@ -37,4 +37,10 @@ async def test_a_member_of_another_business_gets_404_on_every_tenant_route(app, 
     } <= seen
     # D-225: business knowledge.
     assert {("GET", f"{TENANT_PREFIX}/knowledge"), ("PUT", f"{TENANT_PREFIX}/knowledge")} <= seen
+    # F16: AI settings, usage and suggested replies.
+    assert {
+        ("GET", f"{TENANT_PREFIX}/ai"),
+        ("PUT", f"{TENANT_PREFIX}/ai/settings"),
+        ("POST", f"{TENANT_PREFIX}/leads/{{lead_id}}/ai/suggest-reply"),
+    } <= seen
     assert len(seen) > 40

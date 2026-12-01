@@ -433,11 +433,26 @@ export const enPart4: Record<string, string> = {
   'עוזר AI': 'AI assistant',
   'מה העוזר ידע על העסק כדי לענות ללקוחות.':
     'What the assistant will know about the business to answer customers.',
-  'העוזר עדיין לא פעיל': "The assistant isn't active yet",
-  'בקרוב העוזר יציע תשובות לשאלות של לקוחות על סמך הידע שכאן, ויעביר לאדם כשצריך. כדאי למלא את הידע כבר עכשיו.':
-    "Soon the assistant will suggest answers to customers' questions from the knowledge here, and hand over to a person when needed. It's worth filling in the knowledge now.",
-  'רק בעל/ת העסק יכול/ה לשנות את הידע. אפשר לצפות בו.':
-    'Only the business owner can change the knowledge. You can view it.',
+  // F16: the assistant's card and the composer's "suggest a reply".
+  'הצעות תשובה בוואטסאפ': 'Reply suggestions on WhatsApp',
+  'טוענים את הגדרות העוזר…': 'Loading the assistant settings…',
+  'כשהעוזר פעיל, בשיחת וואטסאפ עם ליד יופיע הכפתור "הצע תשובה". העוזר רק מנסח טיוטה מהידע שכאן — אתם עורכים ושולחים.':
+    'When the assistant is on, a lead\'s WhatsApp conversation shows a "Suggest a reply" button. The assistant only drafts from the knowledge here — you edit and send.',
+  'העוזר החכם לא זמין בשרת הזה כרגע, ולכן הכפתור לא יופיע בשיחות.':
+    "The AI assistant isn't available on this server right now, so the button won't appear in conversations.",
+  'הצעות תשובה מהעוזר': 'Reply suggestions from the assistant',
+  'העוזר פעיל': 'The assistant is on',
+  'העוזר כבוי': 'The assistant is off',
+  'סגנון הכתיבה': 'Writing tone',
+  '{0} מתוך {1} הצעות החודש': '{0} of {1} suggestions this month',
+  'נוצלו כל ההצעות של החודש. בחודש הבא המונה מתאפס.':
+    "This month's suggestions are used up. The count resets next month.",
+  'הצע תשובה': 'Suggest a reply',
+  'אין לי מספיק מידע לענות — כדאי לענות בעצמכם או להוסיף את זה לידע':
+    "I don't have enough information to answer — reply yourself or add it to the knowledge",
+  'הוספה לידע של העוזר': "Add to the assistant's knowledge",
+  'רק בעל/ת העסק יכול/ה לשנות את הגדרות העוזר ואת הידע. אפשר לצפות בהם.':
+    "Only the business owner can change the assistant's settings and knowledge. You can view them.",
   'כתבו כאן בשפה חופשית את המדיניות שלכם. אפשר להיעזר בשאלות שמתחת.':
     'Write your policy freely here. The questions below can help.',
   'חלקי הידע': 'Knowledge sections',

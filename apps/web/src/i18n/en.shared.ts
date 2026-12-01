@@ -4,6 +4,18 @@
  * "לפחות 10 תווים" finds "לפחות {0} תווים".
  */
 export const enShared: Record<string, string> = {
+  // AI (F16)
+  ידידותי: 'Friendly',
+  רשמי: 'Formal',
+  'העוזר החכם כבוי בעסק הזה. אפשר להפעיל אותו בעמוד "עוזר AI"':
+    'The AI assistant is off for this business. You can turn it on in the "AI assistant" page',
+  'נוצלו כל הצעות התשובה של החודש. אפשר להמשיך לענות בעצמכם':
+    "This month's reply suggestions are used up. You can keep replying yourself",
+  'העוזר החכם לא זמין כרגע. נסו שוב מאוחר יותר או ענו בעצמכם':
+    "The AI assistant isn't available right now. Try again later or reply yourself",
+  'אין עדיין הודעה מהלקוח לענות עליה': "There's no message from the customer to reply to yet",
+  'יש לבחור אם העוזר פעיל': 'Choose whether the assistant is on',
+  'יש לבחור סגנון כתיבה': 'Choose a writing tone',
   // Appointments
   'ממתינה לאישור': 'Awaiting approval',
   מאושרת: 'Confirmed',

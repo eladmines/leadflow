@@ -1,0 +1,68 @@
+"""The LLM behind AI suggested replies (F16, D-227, D-233). Implementations never log prompts or
+replies (D-230) and never put provider text in an error."""
+
+from dataclasses import dataclass, field
+from typing import Any, Literal, Protocol
+
+ThreadRole = Literal["customer", "business"]
+
+LlmErrorKind = Literal[
+    "timeout",
+    "connection",
+    "status",  # the provider answered with an HTTP error
+    "max_tokens",  # the reply didn't fit in the output bound
+    "bad_output",  # the reply wasn't the JSON we asked for
+    "disabled",  # AI_PROVIDER=off
+]
+
+
+@dataclass(frozen=True)
+class ThreadMessage:
+    role: ThreadRole
+    text: str
+
+
+@dataclass(frozen=True)
+class SuggestRequest:
+    """Everything the model sees, and only this business's data (D-230).
+
+    `business` is the business's knowledge and context (D-225: name, phone, address, hours,
+    services, description, FAQ, policies). `thread` is the last ≤ 20 messages, oldest first.
+    """
+
+    language: Literal["he", "en"]
+    tone: Literal["friendly", "formal"]
+    business: dict[str, Any]
+    form_message: str | None
+    thread: list[ThreadMessage] = field(default_factory=list)
+
+
+@dataclass(frozen=True)
+class TokenUsage:
+    input_tokens: int = 0
+    output_tokens: int = 0
+
+
+@dataclass(frozen=True)
+class SuggestResult:
+    reply: str
+    needs_human: bool
+    usage: TokenUsage = field(default_factory=TokenUsage)
+
+
+class LlmError(Exception):
+    """A failed suggestion. Carries a kind (and the tokens used, if any), never provider text."""
+
+    def __init__(
+        self, kind: LlmErrorKind, usage: TokenUsage | None = None, status: int | None = None
+    ) -> None:
+        self.kind = kind
+        self.usage = usage or TokenUsage()
+        self.status = status
+        super().__init__(kind)
+
+
+class LlmClient(Protocol):
+    async def suggest_reply(self, req: SuggestRequest) -> SuggestResult: ...
+
+    async def close(self) -> None: ...

@@ -16,6 +16,7 @@ from app.errors import AppError
 from app.integrations.domain import DomainExpiry, create_domain_expiry
 from app.integrations.email import EmailSender, create_email_sender
 from app.integrations.gmail import GmailApi, create_gmail_api
+from app.integrations.llm import LlmClient, create_llm
 from app.integrations.messenger import MessengerSender, create_messenger_sender
 from app.integrations.meta import MetaApi, create_meta_api
 from app.integrations.queue import MessageBus, create_message_bus
@@ -23,6 +24,7 @@ from app.integrations.storage import StorageProvider, create_storage
 from app.integrations.whatsapp import WhatsAppSender, create_whatsapp_sender
 from app.jobs import start_background_jobs, stop_background_jobs
 from app.middleware import error_response, request_context
+from app.modules.ai import routes as ai_routes
 from app.modules.appointments import routes as appointment_routes
 from app.modules.auth import routes as auth_routes
 from app.modules.businesses import routes as business_routes
@@ -64,6 +66,7 @@ def create_app(
     meta_api: MetaApi | None = None,
     gmail_api: GmailApi | None = None,
     message_bus: MessageBus | None = None,
+    llm: LlmClient | None = None,
     service: str = "simplecatch-api",
 ) -> FastAPI:
     settings = settings or get_settings()
@@ -81,6 +84,7 @@ def create_app(
         if app.state.bus is not None:
             await app.state.bus.close()
         await app.state.email.close()
+        await app.state.llm.close()
         await engine.dispose()
 
     app = FastAPI(
@@ -102,6 +106,7 @@ def create_app(
     app.state.meta_api = meta_api or create_meta_api(settings)
     app.state.gmail_api = gmail_api or create_gmail_api(settings)
     app.state.bus = message_bus or create_message_bus(settings)
+    app.state.llm = llm or create_llm(settings)
     if tracing and service == "simplecatch-api":
         instrument_api(app)
 
@@ -168,6 +173,7 @@ def create_app(
     app.include_router(lead_routes.tenant)
     app.include_router(lead_field_routes.tenant)
     app.include_router(knowledge_routes.tenant)
+    app.include_router(ai_routes.tenant)
     app.include_router(quote_routes.public)
     app.include_router(quote_routes.tenant)
     app.include_router(report_routes.tenant)

@@ -18,6 +18,7 @@ from app.core.constants import CSRF_HEADER_NAME, CSRF_HEADER_VALUE, SESSION_COOK
 from app.core.crypto import sha256_hex
 from app.db import models
 from app.integrations.email import MemoryEmailSender
+from app.integrations.llm import MemoryLlmClient
 from app.integrations.storage import LocalDiskStorage
 from app.main import create_app
 
@@ -88,7 +89,12 @@ async def clean_db(settings: Settings):
 
 @pytest_asyncio.fixture
 async def app(settings: Settings, tmp_path):
-    app = create_app(settings, email=MemoryEmailSender(), storage=LocalDiskStorage(str(tmp_path / "media")))
+    app = create_app(
+        settings,
+        email=MemoryEmailSender(),
+        storage=LocalDiskStorage(str(tmp_path / "media")),
+        llm=MemoryLlmClient(),
+    )
     yield app
     await app.state.engine.dispose()
 
@@ -96,6 +102,12 @@ async def app(settings: Settings, tmp_path):
 @pytest.fixture
 def email(app) -> MemoryEmailSender:
     return app.state.email
+
+
+@pytest.fixture
+def llm(app) -> MemoryLlmClient:
+    """The AI adapter the app uses (F16): `calls` holds every request, `fail_with` fails them."""
+    return app.state.llm
 
 
 @pytest_asyncio.fixture

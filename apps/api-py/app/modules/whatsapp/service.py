@@ -134,6 +134,12 @@ def to_dto(row: WhatsAppMessage, channel: str | None = None) -> s.MessageOut:
     )
 
 
+def thread_conditions(business_id: uuid.UUID, contact_id: uuid.UUID | None) -> list[Any]:
+    """The messages of a lead's conversation: this business, this lead's contact. Shared by the
+    thread view and the AI suggested reply (F16)."""
+    return [WhatsAppMessage.business_id == business_id, WhatsAppMessage.contact_id == contact_id]
+
+
 @dataclass
 class InboundMessage:
     """A customer message from Meta's webhook (or mail), already normalised."""
@@ -1050,10 +1056,7 @@ class WhatsAppService:
                 await self.db.execute(
                     select(WhatsAppMessage)
                     .options(selectinload(WhatsAppMessage.sender), selectinload(WhatsAppMessage.number))
-                    .where(
-                        WhatsAppMessage.business_id == ctx.business_id,
-                        WhatsAppMessage.contact_id == lead.contact_id,
-                    )
+                    .where(*thread_conditions(ctx.business_id, lead.contact_id))
                     .order_by(WhatsAppMessage.created_at.asc())
                     .limit(500)
                 )

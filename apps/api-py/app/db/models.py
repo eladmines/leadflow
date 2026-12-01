@@ -196,6 +196,8 @@ class Business(Base):
     )
     # D-225: what the business tells the coming AI ({description, faq, policies}).
     knowledge: Mapped[dict] = mapped_column(JSONB, nullable=False, server_default=text("'{}'::jsonb"))
+    # F16 (D-227..D-232): the AI switch and tone ({enabled, tone}; `{}` = off, friendly).
+    ai_settings: Mapped[dict] = mapped_column(JSONB, nullable=False, server_default=text("'{}'::jsonb"))
 
     sites: Mapped[list["Site"]] = relationship("Site", back_populates="business")
     assets: Mapped[list["Asset"]] = relationship("Asset", back_populates="business")
@@ -205,6 +207,7 @@ class Business(Base):
     )
     contacts: Mapped[list["Contact"]] = relationship("Contact", back_populates="business")
     event_counts: Mapped[list["EventCount"]] = relationship("EventCount", back_populates="business")
+    ai_usage: Mapped[list["AiUsage"]] = relationship("AiUsage", back_populates="business")
     invitations: Mapped[list["Invitation"]] = relationship("Invitation", back_populates="business")
     memberships: Mapped[list["Membership"]] = relationship("Membership", back_populates="business")
     notifications: Mapped[list["Notification"]] = relationship("Notification", back_populates="business")
@@ -580,6 +583,36 @@ class EventCount(Base):
     count: Mapped[int] = mapped_column(Integer, nullable=False, server_default=text("0"))
 
     business: Mapped["Business"] = relationship("Business", back_populates="event_counts")
+
+
+class AiUsage(Base):
+    """F16 (D-229): AI suggestions and tokens per business per UTC month. Counts only (D-230)."""
+
+    __tablename__ = "ai_usage"
+    __table_args__ = (
+        ForeignKeyConstraint(
+            ["business_id"],
+            ["businesses.id"],
+            ondelete="CASCADE",
+            onupdate="CASCADE",
+            name="ai_usage_business_id_fkey",
+        ),
+        PrimaryKeyConstraint("business_id", "period", name="ai_usage_pkey"),
+        CheckConstraint("extract(day FROM period) = 1", name="ai_usage_period_check"),
+        CheckConstraint(
+            "suggestions >= 0 AND input_tokens >= 0 AND output_tokens >= 0",
+            name="ai_usage_counts_check",
+        ),
+    )
+
+    business_id: Mapped[uuid.UUID] = mapped_column(Uuid, primary_key=True)
+    # The first day of the UTC month.
+    period: Mapped[datetime.date] = mapped_column(Date, primary_key=True)
+    suggestions: Mapped[int] = mapped_column(Integer, nullable=False, server_default=text("0"))
+    input_tokens: Mapped[int] = mapped_column(BigInteger, nullable=False, server_default=text("0"))
+    output_tokens: Mapped[int] = mapped_column(BigInteger, nullable=False, server_default=text("0"))
+
+    business: Mapped["Business"] = relationship("Business", back_populates="ai_usage")
 
 
 class Invitation(Base):

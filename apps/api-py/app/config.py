@@ -98,6 +98,15 @@ class Settings(BaseSettings):
     AUTH_RATE_LIMIT_MAX: int = 10
     AUTH_RATE_LIMIT_WINDOW: int = 900_000  # milliseconds
 
+    # F16 (D-227, D-229, D-233): AI suggested replies. `local` answers with a canned draft (dev,
+    # tests, e2e); `ollama` calls a self-hosted model; `off` hides the assistant. Production refuses
+    # `local`; left unset there it is `off`.
+    AI_PROVIDER: Literal["off", "local", "ollama"] = "local"
+    OLLAMA_URL: str | None = "http://localhost:11434"
+    OLLAMA_MODEL: str = "gemma3:12b"
+    # Per business per UTC month (F13 will set it per plan). 0 = no suggestions.
+    AI_MONTHLY_SUGGESTIONS: int = Field(default=300, ge=0)
+
     @field_validator("WEB_ORIGINS", mode="before")
     @classmethod
     def _split_origins(cls, v: object) -> object:
@@ -141,6 +150,7 @@ class Settings(BaseSettings):
         "GOOGLE_CLIENT_SECRET",
         "EMAIL_INBOUND_DOMAIN",
         "EMAIL_INBOUND_SECRET",
+        "OLLAMA_URL",
         mode="before",
     )
     @classmethod
@@ -152,6 +162,8 @@ class Settings(BaseSettings):
         """Fails fast on a misconfigured deployment (same rules as the Node API)."""
         if self.EMAIL_TRANSPORT == "brevo" and not self.BREVO_API_KEY:
             raise ValueError("BREVO_API_KEY is required when EMAIL_TRANSPORT is 'brevo'")
+        if self.AI_PROVIDER == "ollama" and not self.OLLAMA_URL:
+            raise ValueError("OLLAMA_URL is required when AI_PROVIDER is 'ollama'")
         if self.NODE_ENV != "production":
             return self
         if not (self.APP_URL or self.RENDER_EXTERNAL_URL):
@@ -162,6 +174,14 @@ class Settings(BaseSettings):
             raise ValueError("FORM_TOKEN_SECRET is required in production")
         if self.EMAIL_TRANSPORT == "memory":
             raise ValueError("EMAIL_TRANSPORT 'memory' is not allowed in production")
+        if "AI_PROVIDER" not in self.model_fields_set:
+            # The canned local drafts must never reach real customers; unset = the assistant is off.
+            self.AI_PROVIDER = "off"
+        elif self.AI_PROVIDER == "local":
+            raise ValueError("AI_PROVIDER 'local' is not allowed in production")
+        elif self.AI_PROVIDER == "ollama" and "OLLAMA_URL" not in self.model_fields_set:
+            # The localhost default is a development convenience, never a production server.
+            raise ValueError("OLLAMA_URL is required when AI_PROVIDER is 'ollama' in production")
         return self
 
     @model_validator(mode="after")

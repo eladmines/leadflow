@@ -12,6 +12,12 @@ export const errorCodeSchema = z.enum([
   'CONFLICT',
   'RATE_LIMITED',
   'INTERNAL_ERROR',
+  /** F16: AI is switched off for this business (409). */
+  'AI_DISABLED',
+  /** F16: the business used its monthly suggestions (429). No AI call was made. */
+  'AI_QUOTA_EXCEEDED',
+  /** F16: AI is off for the platform or the provider failed (503). No unit is charged. */
+  'AI_UNAVAILABLE',
 ]);
 export type ErrorCode = z.infer<typeof errorCodeSchema>;
 
@@ -35,4 +41,7 @@ export const defaultErrorMessages: Record<ErrorCode, string> = {
   CONFLICT: 'הפעולה מתנגשת בנתונים קיימים',
   RATE_LIMITED: 'יותר מדי ניסיונות. נסו שוב בעוד מספר דקות',
   INTERNAL_ERROR: 'אירעה שגיאה בלתי צפויה. נסו שוב מאוחר יותר',
+  AI_DISABLED: 'העוזר החכם כבוי בעסק הזה. אפשר להפעיל אותו בעמוד "עוזר AI"',
+  AI_QUOTA_EXCEEDED: 'נוצלו כל הצעות התשובה של החודש. אפשר להמשיך לענות בעצמכם',
+  AI_UNAVAILABLE: 'העוזר החכם לא זמין כרגע. נסו שוב מאוחר יותר או ענו בעצמכם',
 };
