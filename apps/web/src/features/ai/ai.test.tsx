@@ -254,7 +254,7 @@ describe('The "עוזר AI" page settings card (F16)', () => {
       },
     });
     const { user } = renderApp(aiPage);
-    const toggle = await screen.findByRole('switch', { name: 'הצעות תשובה מהעוזר' });
+    const toggle = await screen.findByRole('switch', { name: 'הפעלת העוזר החכם' });
     expect(toggle).toHaveAttribute('aria-checked', 'false');
     expect(screen.getByText('העוזר כבוי')).toBeInTheDocument();
     expect(screen.getByText('12 מתוך 300 הצעות החודש')).toBeInTheDocument();
@@ -285,7 +285,7 @@ describe('The "עוזר AI" page settings card (F16)', () => {
       [`GET ${overviewPath}`]: () => json(200, overview()),
     });
     const { user } = renderApp(aiPage);
-    const toggle = await screen.findByRole('switch', { name: 'הצעות תשובה מהעוזר' });
+    const toggle = await screen.findByRole('switch', { name: 'הפעלת העוזר החכם' });
     expect(toggle).toBeDisabled();
     expect(toggle).toHaveAttribute('aria-checked', 'true');
     expect(screen.getByRole('combobox', { name: /סגנון הכתיבה/ })).toBeDisabled();
@@ -304,7 +304,7 @@ describe('The "עוזר AI" page settings card (F16)', () => {
     });
     renderApp(aiPage);
     expect(
-      await screen.findByText('העוזר החכם לא זמין בשרת הזה כרגע, ולכן הכפתור לא יופיע בשיחות.'),
+      await screen.findByText('העוזר החכם לא זמין בשרת הזה כרגע, ולכן ההצעות והשאלות לא זמינות.'),
     ).toBeInTheDocument();
   });
 
@@ -318,5 +318,168 @@ describe('The "עוזר AI" page settings card (F16)', () => {
     expect(await screen.findByText('אירעה שגיאה בלתי צפויה')).toBeInTheDocument();
     // The knowledge still loads.
     expect(await screen.findByLabelText('תיאור העסק')).toBeInTheDocument();
+  });
+});
+
+describe('"שאל את העסק" on the AI page (F16 slice 2)', () => {
+  const askPath = apiPaths.ai.ask(id);
+  const knowledgeRoute = {
+    [`GET ${apiPaths.knowledge.detail(id)}`]: () =>
+      json(200, {
+        knowledge: { description: '', faq: [], policies: '' },
+        context: {
+          name: testBusiness.name,
+          phone: null,
+          address: null,
+          serviceAreas: [],
+          openingHours: null,
+          services: [],
+        },
+      }),
+  };
+  const withQuestions = (patch: Partial<AiOverviewResponse> = {}) =>
+    overview({
+      usage: { used: 12, limit: 300, period: '2026-12', questions: { used: 7, limit: 200 } },
+      ...patch,
+    });
+
+  function askRoutes(ai: AiOverviewResponse, extra = {}) {
+    let n = 0;
+    return {
+      [`GET ${apiPaths.auth.me}`]: me(testUser),
+      ...knowledgeRoute,
+      [`GET ${overviewPath}`]: () => json(200, ai),
+      [`POST ${askPath}`]: () => json(200, { answer: `תשובה ${++n}` }),
+      ...extra,
+    };
+  }
+
+  it('is not shown to an employee', async () => {
+    const fetchMock = mockApi(askRoutes(withQuestions(), asRole('EMPLOYEE')));
+    renderApp(aiPage);
+    await screen.findByRole('switch', { name: 'הפעלת העוזר החכם' });
+    expect(screen.queryByRole('heading', { name: 'שאל את העסק' })).not.toBeInTheDocument();
+    expect(screen.queryByLabelText('השאלה שלך')).not.toBeInTheDocument();
+    expect(callsTo(fetchMock, 'POST', askPath)).toHaveLength(0);
+  });
+
+  it('asks the owner to turn AI on when it is off, and shows the questions usage', async () => {
+    let saved = withQuestions({ settings: { enabled: false, tone: 'formal' } });
+    const fetchMock = mockApi(
+      askRoutes(saved, {
+        [`GET ${overviewPath}`]: () => json(200, saved),
+        [`PUT ${settingsPath}`]: (body: unknown) => {
+          saved = { ...saved, settings: body as AiOverviewResponse['settings'] };
+          return json(200, { settings: body });
+        },
+      }),
+    );
+    const { user } = renderApp(aiPage);
+    expect(await screen.findByRole('heading', { name: 'שאל את העסק' })).toBeInTheDocument();
+    expect(screen.getByText('7 מתוך 200 שאלות החודש')).toBeInTheDocument();
+    expect(screen.queryByLabelText('השאלה שלך')).not.toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'הפעלת העוזר' }));
+    await waitFor(() =>
+      expect(callsTo(fetchMock, 'PUT', settingsPath)).toEqual([{ enabled: true, tone: 'formal' }]),
+    );
+    expect(await screen.findByLabelText('השאלה שלך')).toBeInTheDocument();
+  });
+
+  it('a manager sees that AI is off without a way to turn it on', async () => {
+    mockApi(
+      askRoutes(
+        withQuestions({ settings: { enabled: false, tone: 'friendly' } }),
+        asRole('MANAGER'),
+      ),
+    );
+    renderApp(aiPage);
+    expect(
+      await screen.findByText('העוזר כבוי בעסק הזה. בעל/ת העסק יכול/ה להפעיל אותו.'),
+    ).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'הפעלת העוזר' })).not.toBeInTheDocument();
+  });
+
+  it('a suggested question fills and sends; follow-ups carry the last 6 turns', async () => {
+    const fetchMock = mockApi(askRoutes(withQuestions(), asRole('MANAGER')));
+    const { user } = renderApp(aiPage);
+    await user.click(
+      await screen.findByRole('button', { name: 'כמה לידים היו ב-30 הימים האחרונים?' }),
+    );
+    expect(await screen.findByText('תשובה 1')).toBeInTheDocument();
+    expect(callsTo(fetchMock, 'POST', askPath)).toEqual([
+      { question: 'כמה לידים היו ב-30 הימים האחרונים?', history: [] },
+    ]);
+    const list = screen.getByRole('list', { name: 'השיחה עם העוזר' });
+    expect(list).toHaveAttribute('aria-live', 'polite');
+
+    const box = screen.getByLabelText('השאלה שלך');
+    for (const q of ['שאלה 2', 'שאלה 3', 'שאלה 4']) {
+      await waitFor(() => expect(box).not.toBeDisabled());
+      await user.type(box, q);
+      await user.keyboard('{Enter}');
+    }
+    expect(await screen.findByText('תשובה 4')).toBeInTheDocument();
+    // Shift+Enter is a new line, not a send.
+    await waitFor(() => expect(box).not.toBeDisabled());
+    await user.type(box, 'שאלה{Shift>}{Enter}{/Shift}חמישית');
+    expect(callsTo(fetchMock, 'POST', askPath)).toHaveLength(4);
+    await user.click(screen.getByRole('button', { name: 'שליחת השאלה' }));
+    expect(await screen.findByText('תשובה 5')).toBeInTheDocument();
+
+    const last = callsTo(fetchMock, 'POST', askPath).at(-1);
+    expect(last).toEqual({
+      question: 'שאלה\nחמישית',
+      history: [
+        { role: 'user', text: 'שאלה 2' },
+        { role: 'assistant', text: 'תשובה 2' },
+        { role: 'user', text: 'שאלה 3' },
+        { role: 'assistant', text: 'תשובה 3' },
+        { role: 'user', text: 'שאלה 4' },
+        { role: 'assistant', text: 'תשובה 4' },
+      ],
+    });
+  });
+
+  it('"שיחה חדשה" clears the conversation and its history', async () => {
+    const fetchMock = mockApi(askRoutes(withQuestions()));
+    const { user } = renderApp(aiPage);
+    await user.click(await screen.findByRole('button', { name: 'מה מחכה לי השבוע?' }));
+    expect(await screen.findByText('תשובה 1')).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'שיחה חדשה' }));
+    expect(screen.queryByText('תשובה 1')).not.toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'מה מחכה לי השבוע?' }));
+    await waitFor(() => expect(callsTo(fetchMock, 'POST', askPath)).toHaveLength(2));
+    expect(callsTo(fetchMock, 'POST', askPath)[1]).toEqual({
+      question: 'מה מחכה לי השבוע?',
+      history: [],
+    });
+  });
+
+  it('shows the busy state, then the quota error, and puts the question back', async () => {
+    const pending = deferred();
+    mockApi(askRoutes(withQuestions(), { [`POST ${askPath}`]: () => pending.promise }));
+    const { user } = renderApp(aiPage);
+    const box = await screen.findByLabelText('השאלה שלך');
+    await user.type(box, 'כמה הכנסתי?');
+    await user.keyboard('{Enter}');
+    expect(await screen.findByText('העוזר כותב…')).toBeInTheDocument();
+    expect(box).toBeDisabled();
+    expect(screen.getByRole('region', { name: 'שאל את העסק' })).toHaveAttribute(
+      'aria-busy',
+      'true',
+    );
+    pending.resolve(apiError(429, 'AI_QUOTA_EXCEEDED', defaultErrorMessages.AI_QUOTA_EXCEEDED));
+    expect(await screen.findByText(aiMessages.questionsQuotaExceeded)).toBeInTheDocument();
+    expect(box).toHaveValue('כמה הכנסתי?');
+    expect(box).not.toBeDisabled();
+  });
+
+  it('validates an empty question on the client', async () => {
+    const fetchMock = mockApi(askRoutes(withQuestions()));
+    const { user } = renderApp(aiPage);
+    await screen.findByLabelText('השאלה שלך');
+    await user.click(screen.getByRole('button', { name: 'שליחת השאלה' }));
+    expect(await screen.findByText(aiMessages.questionRequired)).toBeInTheDocument();
+    expect(callsTo(fetchMock, 'POST', askPath)).toHaveLength(0);
   });
 });

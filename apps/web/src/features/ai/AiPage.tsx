@@ -15,6 +15,7 @@ import { KnowledgeSection } from '../settings/KnowledgeSection';
 import { useCurrentBusiness } from '../shell/CurrentBusiness';
 import { PageHeader } from '../shell/PageHeader';
 import { useAiOverview, useUpdateAiSettings } from './api';
+import { AskBusiness } from './AskBusiness';
 
 /**
  * "עוזר AI" (D-226): the assistant's on/off switch, tone and this month's suggestions (F16), and
@@ -35,6 +36,7 @@ export function AiPage() {
         </Alert>
       )}
       <AiStatusCard canEdit={canEdit} />
+      <AskBusiness />
       <KnowledgeSection canEdit={canEdit} />
     </>
   );
@@ -49,7 +51,7 @@ function StatusShell({ children }: { children: ReactNode }) {
       <Sparkles aria-hidden className="mt-0.5 h-5 w-5 shrink-0 text-violet-500" />
       <div className="flex min-w-0 flex-1 flex-col gap-3 text-sm">
         <h2 id="ai-status-title" className="font-semibold text-ink">
-          {tr('הצעות תשובה בוואטסאפ')}
+          {tr('העוזר החכם')}
         </h2>
         {children}
       </div>
@@ -88,29 +90,27 @@ function AiSettingsForm({ data, canEdit }: { data: AiOverviewResponse; canEdit: 
     if (!canEdit) return;
     update.mutate({ ...settings, ...next });
   };
-  const { used, limit } = data.usage;
+  const { used, limit, questions } = data.usage;
   const fmt = new Intl.NumberFormat(intlLocale());
-  const percent = limit > 0 ? Math.min(100, Math.round((used / limit) * 100)) : 100;
-  const full = used >= limit;
   const toneOptions = AI_TONES.map((t) => ({ value: t, label: tr(aiToneLabels[t]) }));
 
   return (
     <StatusShell>
       <p className="text-ink-muted">
         {tr(
-          'כשהעוזר פעיל, בשיחת וואטסאפ עם ליד יופיע הכפתור "הצע תשובה". העוזר רק מנסח טיוטה מהידע שכאן — אתם עורכים ושולחים.',
+          'כשהעוזר פעיל, בשיחת וואטסאפ עם ליד יופיע הכפתור "הצע תשובה", ובעמוד הזה אפשר לשאול על נתוני העסק. העוזר רק מנסח טיוטה מהידע שכאן — אתם עורכים ושולחים.',
         )}
       </p>
       {!data.available && (
         <Alert tone="warning">
-          {tr('העוזר החכם לא זמין בשרת הזה כרגע, ולכן הכפתור לא יופיע בשיחות.')}
+          {tr('העוזר החכם לא זמין בשרת הזה כרגע, ולכן ההצעות והשאלות לא זמינות.')}
         </Alert>
       )}
       <div className="flex items-center gap-3">
         <Switch
           checked={settings.enabled}
           onChange={(enabled) => save({ enabled })}
-          label={tr('הצעות תשובה מהעוזר')}
+          label={tr('הפעלת העוזר החכם')}
           disabled={!canEdit || update.isPending}
         />
         {/* The state in words too, not only the switch's colour. */}
@@ -128,23 +128,52 @@ function AiSettingsForm({ data, canEdit }: { data: AiOverviewResponse; canEdit: 
         />
       </div>
       {update.isError && <Alert tone="danger">{errorMessage(update.error)}</Alert>}
-      <div className="flex flex-col gap-1.5">
-        <p className="text-ink">
-          {tr('{0} מתוך {1} הצעות החודש', fmt.format(used), fmt.format(limit))}
-        </p>
-        {/* The text above is what's read out; the bar only shows it. */}
-        <div aria-hidden className="h-2 w-full overflow-hidden rounded-full bg-surface-sunken">
-          <div
-            className={cn('h-full rounded-full', full ? 'bg-warning-600' : 'bg-violet-500')}
-            style={{ width: `${percent}%` }}
-          />
-        </div>
-        {full && (
-          <p className="text-warning-600">
-            {tr('נוצלו כל ההצעות של החודש. בחודש הבא המונה מתאפס.')}
-          </p>
-        )}
-      </div>
+      <UsageMeter
+        text={tr('{0} מתוך {1} הצעות החודש', fmt.format(used), fmt.format(limit))}
+        used={used}
+        limit={limit}
+        fullText={tr('נוצלו כל ההצעות של החודש. בחודש הבא המונה מתאפס.')}
+      />
+      {questions && (
+        <UsageMeter
+          text={tr(
+            '{0} מתוך {1} שאלות החודש',
+            fmt.format(questions.used),
+            fmt.format(questions.limit),
+          )}
+          used={questions.used}
+          limit={questions.limit}
+          fullText={tr('נוצלו כל השאלות של החודש. בחודש הבא המונה מתאפס.')}
+        />
+      )}
     </StatusShell>
+  );
+}
+
+/** A monthly count as text (what's read out) and a bar that only shows it; the colour is never the only signal. */
+function UsageMeter({
+  text,
+  used,
+  limit,
+  fullText,
+}: {
+  text: string;
+  used: number;
+  limit: number;
+  fullText: string;
+}) {
+  const percent = limit > 0 ? Math.min(100, Math.round((used / limit) * 100)) : 100;
+  const full = used >= limit;
+  return (
+    <div className="flex flex-col gap-1.5">
+      <p className="text-ink">{text}</p>
+      <div aria-hidden className="h-2 w-full overflow-hidden rounded-full bg-surface-sunken">
+        <div
+          className={cn('h-full rounded-full', full ? 'bg-warning-600' : 'bg-violet-500')}
+          style={{ width: `${percent}%` }}
+        />
+      </div>
+      {full && <p className="text-warning-600">{fullText}</p>}
+    </div>
   );
 }

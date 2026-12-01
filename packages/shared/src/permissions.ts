@@ -71,6 +71,12 @@ export const PERMISSIONS = {
    * The AI settings are edited with `business.update`.
    */
   'ai.suggest': ['OWNER', 'MANAGER', 'EMPLOYEE'],
+  /**
+   * F16 slice 2 (D-234, Proposed): ask the AI about the business ("שאל את העסק"). The answer comes
+   * from business-wide aggregates (leads, money, quotes, appointments, tasks), so it follows
+   * `reports.view`: owners and managers, never employees.
+   */
+  'ai.ask': ['OWNER', 'MANAGER'],
 } as const satisfies Record<string, readonly Role[]>;
 
 export type Permission = keyof typeof PERMISSIONS;

@@ -9,18 +9,40 @@ import httpx
 
 from app.config import Settings
 from app.integrations.llm.prompt import (
+    ASK_OUTPUT_SCHEMA,
     MAX_TOKENS,
     OUTPUT_SCHEMA,
+    ask_messages,
     conversation_message,
+    parse_ask_output,
     parse_output,
     system_prompt,
 )
-from app.integrations.llm.types import LlmClient, LlmError, SuggestRequest, SuggestResult, TokenUsage
+from app.integrations.llm.types import (
+    AskRequest,
+    AskResult,
+    LlmClient,
+    LlmError,
+    SuggestRequest,
+    SuggestResult,
+    TokenUsage,
+)
 
 # What the local adapter drafts, in the business's language (D-142).
 LOCAL_REPLY = {
     "he": "תודה על הפנייה! נשמח לעזור. נחזור אליכם בהקדם עם כל הפרטים.",
     "en": "Thanks for reaching out! We'd be happy to help and will get back to you shortly with the details.",
+}
+# What the local adapter answers to a question about the business (slice 2).
+LOCAL_ANSWER = {
+    "he": (
+        "זו תשובה לדוגמה של העוזר המקומי. "
+        "עם מודל אמיתי התשובה תתבסס על נתוני העסק מ-7, 30 ו-90 הימים האחרונים."
+    ),
+    "en": (
+        "This is a sample answer from the local assistant. "
+        "With a real model it is based on the business's figures for the last 7, 30 and 90 days."
+    ),
 }
 
 
@@ -33,8 +55,10 @@ class MemoryLlmClient:
     def __init__(
         self, reply: str | None = None, needs_human: bool = False, usage: TokenUsage | None = None
     ) -> None:
-        self.calls: list[SuggestRequest] = []
+        # Suggestions and questions alike, in order (tests assert "no model call" on this list).
+        self.calls: list[SuggestRequest | AskRequest] = []
         self.fail_with: Exception | None = None
+        self.answer: str | None = None  # `None` answers in the request's language
         self.reply = reply
         self.needs_human = needs_human
         self.usage = usage or TokenUsage(input_tokens=200, output_tokens=40)
@@ -45,6 +69,17 @@ class MemoryLlmClient:
             raise self.fail_with
         reply = self.reply if self.reply is not None else LOCAL_REPLY[req.language]
         return SuggestResult(reply=reply, needs_human=self.needs_human, usage=self.usage)
+
+    async def ask(self, req: AskRequest) -> AskResult:
+        self.calls.append(req)
+        if self.fail_with:
+            raise self.fail_with
+        answer = self.answer if self.answer is not None else LOCAL_ANSWER[req.language]
+        return AskResult(answer=answer, usage=self.usage)
+
+    @property
+    def asks(self) -> list[AskRequest]:
+        return [c for c in self.calls if isinstance(c, AskRequest)]
 
     def clear(self) -> None:
         self.calls.clear()
@@ -58,6 +93,9 @@ class DisabledLlmClient:
     """AI_PROVIDER=off: the service refuses before getting here; a call is a failure."""
 
     async def suggest_reply(self, req: SuggestRequest) -> SuggestResult:
+        raise LlmError("disabled")
+
+    async def ask(self, req: AskRequest) -> AskResult:
         raise LlmError("disabled")
 
     async def close(self) -> None:
@@ -83,6 +121,17 @@ def ollama_body(req: SuggestRequest, model: str) -> dict[str, Any]:
     }
 
 
+def ollama_ask_body(req: AskRequest, model: str) -> dict[str, Any]:
+    """The JSON body of `POST /api/chat` for a question about the business (slice 2)."""
+    return {
+        "model": model,
+        "stream": False,
+        "format": ASK_OUTPUT_SCHEMA,
+        "messages": ask_messages(req),
+        "options": {"num_predict": MAX_TOKENS},
+    }
+
+
 def _count(value: Any) -> int:
     return value if isinstance(value, int) and value >= 0 else 0
 
@@ -96,9 +145,10 @@ class OllamaLlmClient:
             base_url=base_url.rstrip("/"), timeout=OLLAMA_TIMEOUT_S, transport=transport
         )
 
-    async def suggest_reply(self, req: SuggestRequest) -> SuggestResult:
+    async def _chat(self, body: dict[str, Any]) -> tuple[str, TokenUsage]:
+        """The assistant message's content and the tokens, or `LlmError` (never the server's text)."""
         try:
-            res = await self.client.post("/api/chat", json=ollama_body(req, self.model))
+            res = await self.client.post("/api/chat", json=body)
         # `from None`: no provider text in any traceback we might log.
         except httpx.TimeoutException:
             raise LlmError("timeout") from None
@@ -125,7 +175,13 @@ class OllamaLlmClient:
         content = message.get("content") if isinstance(message, dict) else None
         if not isinstance(content, str):
             raise LlmError("bad_output", usage)
-        return parse_output(content, usage)
+        return content, usage
+
+    async def suggest_reply(self, req: SuggestRequest) -> SuggestResult:
+        return parse_output(*await self._chat(ollama_body(req, self.model)))
+
+    async def ask(self, req: AskRequest) -> AskResult:
+        return parse_ask_output(*await self._chat(ollama_ask_body(req, self.model)))
 
     async def close(self) -> None:
         await self.client.aclose()

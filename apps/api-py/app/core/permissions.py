@@ -40,6 +40,9 @@ PERMISSIONS: dict[str, tuple[Role, ...]] = {
     "whatsapp.inbox": _OM,
     # F16 (D-231): ask the AI to draft a reply, only on leads the member can see (`find_visible`).
     "ai.suggest": _ALL,
+    # F16 slice 2 (D-234): ask about the business; the answer uses business-wide numbers, so it
+    # follows `reports.view`.
+    "ai.ask": _OM,
 }
 
 

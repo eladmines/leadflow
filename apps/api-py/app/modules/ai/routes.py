@@ -5,7 +5,7 @@ from fastapi import Request
 from app.core.ratelimit import RateLimiter
 from app.deps import Db, Tenant, require_permission, tenant_router
 from app.modules.ai import schemas as s
-from app.modules.ai.service import RATE_LIMIT_MAX, RATE_LIMIT_WINDOW_S, AiService
+from app.modules.ai.service import ASK_RATE_LIMIT_MAX, RATE_LIMIT_MAX, RATE_LIMIT_WINDOW_S, AiService
 
 tenant = tenant_router()
 
@@ -37,3 +37,11 @@ async def suggest_reply(lead_id: str, ctx: Tenant, request: Request, db: Db):
     limiter: RateLimiter = request.app.state.rate_limiter
     limiter.hit("ai.suggest-reply", f"user:{ctx.user_id}", RATE_LIMIT_MAX, RATE_LIMIT_WINDOW_S)
     return await _service(request, db).suggest_reply(ctx, lead_id)
+
+
+@tenant.post("/ai/ask", response_model=s.AiAskResponse, dependencies=[require_permission("ai.ask")])
+async def ask(body: s.AiAskRequest, ctx: Tenant, request: Request, db: Db):
+    # Per user, after the permission and the body (F16 slice 2 check order, step 1).
+    limiter: RateLimiter = request.app.state.rate_limiter
+    limiter.hit("ai.ask", f"user:{ctx.user_id}", ASK_RATE_LIMIT_MAX, RATE_LIMIT_WINDOW_S)
+    return await _service(request, db).ask(ctx, body)

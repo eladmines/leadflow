@@ -603,6 +603,7 @@ class AiUsage(Base):
             "suggestions >= 0 AND input_tokens >= 0 AND output_tokens >= 0",
             name="ai_usage_counts_check",
         ),
+        CheckConstraint("questions >= 0", name="ai_usage_questions_check"),
     )
 
     business_id: Mapped[uuid.UUID] = mapped_column(Uuid, primary_key=True)
@@ -611,6 +612,8 @@ class AiUsage(Base):
     suggestions: Mapped[int] = mapped_column(Integer, nullable=False, server_default=text("0"))
     input_tokens: Mapped[int] = mapped_column(BigInteger, nullable=False, server_default=text("0"))
     output_tokens: Mapped[int] = mapped_column(BigInteger, nullable=False, server_default=text("0"))
+    # F16 slice 2 (D-235): "ask your business" questions reserved this month.
+    questions: Mapped[int] = mapped_column(Integer, nullable=False, server_default=text("0"))
 
     business: Mapped["Business"] = relationship("Business", back_populates="ai_usage")
 

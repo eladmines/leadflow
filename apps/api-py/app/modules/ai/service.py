@@ -8,7 +8,7 @@ ids, the error kind and token counts only.
 import datetime as dt
 import logging
 import uuid
-from typing import Any
+from typing import Any, Literal
 
 from sqlalchemy import select, text
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -18,8 +18,17 @@ from app.core.timeutil import now_ms
 from app.db.models import AiUsage, Business, WhatsAppDirection, WhatsAppMessage
 from app.deps import TenantContext
 from app.errors import AppError
-from app.integrations.llm import LlmClient, LlmError, SuggestRequest, ThreadMessage, TokenUsage
+from app.integrations.llm import (
+    AskRequest,
+    AskTurn,
+    LlmClient,
+    LlmError,
+    SuggestRequest,
+    ThreadMessage,
+    TokenUsage,
+)
 from app.modules.ai import schemas as s
+from app.modules.ai.snapshot import SnapshotBuilder
 from app.modules.audit import record_audit_safe
 from app.modules.knowledge.service import KnowledgeService
 from app.modules.knowledge.service import _stored as stored_knowledge
@@ -34,6 +43,8 @@ THREAD_LIMIT = 20
 # D-229 (5): suggestions per user per window (failed and refused requests count too).
 RATE_LIMIT_MAX = 10
 RATE_LIMIT_WINDOW_S = 60
+# Slice 2: questions per user per window.
+ASK_RATE_LIMIT_MAX = 10
 
 
 def month_start(now: dt.datetime | None = None) -> dt.date:
@@ -108,6 +119,27 @@ _RECORD = text(
 )
 
 
+# Slice 2 (D-235): the same reservation and release, on the questions counter.
+_RESERVE_QUESTION = text(
+    """
+    INSERT INTO ai_usage (business_id, period, questions) VALUES (:b, :p, 1)
+    ON CONFLICT (business_id, period) DO UPDATE SET questions = ai_usage.questions + 1
+    WHERE ai_usage.questions < :cap
+    RETURNING questions
+    """
+)
+
+_RELEASE_QUESTION = text(
+    """
+    UPDATE ai_usage SET
+        questions = GREATEST(questions - 1, 0),
+        input_tokens = input_tokens + :i,
+        output_tokens = output_tokens + :o
+    WHERE business_id = :b AND period = :p
+    """
+)
+
+
 class AiService:
     def __init__(self, db: AsyncSession, settings: Settings, llm: LlmClient | None = None) -> None:
         self.db = db
@@ -117,27 +149,30 @@ class AiService:
     async def _business(self, ctx: TenantContext) -> Business:
         return (await self.db.execute(select(Business).where(Business.id == ctx.business_id))).scalar_one()
 
-    async def _used(self, ctx: TenantContext, period: dt.date) -> int:
-        used = (
+    async def _used(self, ctx: TenantContext, period: dt.date) -> tuple[int, int]:
+        """(suggestions, questions) reserved this month."""
+        row = (
             await self.db.execute(
-                select(AiUsage.suggestions).where(
+                select(AiUsage.suggestions, AiUsage.questions).where(
                     AiUsage.business_id == ctx.business_id, AiUsage.period == period
                 )
             )
-        ).scalar_one_or_none()
-        return used or 0
+        ).one_or_none()
+        return (row[0], row[1]) if row else (0, 0)
 
     # -- settings ---------------------------------------------------------------------------------
 
     async def overview(self, ctx: TenantContext) -> s.AiOverviewResponse:
         business = await self._business(ctx)
         period = month_start()
+        suggestions, questions = await self._used(ctx, period)
         return s.AiOverviewResponse(
             settings=s.stored_settings(business.ai_settings),
             usage=s.AiUsageOut(
-                used=await self._used(ctx, period),
+                used=suggestions,
                 limit=self.settings.AI_MONTHLY_SUGGESTIONS,
                 period=period_label(period),
+                questions=s.AiQuestionsUsageOut(used=questions, limit=self.settings.AI_MONTHLY_QUESTIONS),
             ),
             available=self.settings.AI_PROVIDER != "off",
         )
@@ -266,3 +301,78 @@ class AiService:
         # With needsHuman the model's text is discarded: the person answers (F16 contract).
         reply = "" if result.needs_human else cut_reply(result.reply)
         return s.SuggestReplyResponse(reply=reply, needsHuman=result.needs_human)
+
+    # -- ask your business (slice 2) --------------------------------------------------------------
+
+    async def _knowledge(self, ctx: TenantContext, business: Business) -> dict[str, Any]:
+        """The business's knowledge and context (D-225), as for suggestions."""
+        return {
+            **await KnowledgeService(self.db)._context(business, ctx),
+            "knowledge": stored_knowledge(business.knowledge),
+        }
+
+    async def ask(self, ctx: TenantContext, data: s.AiAskRequest) -> s.AiAskResponse:
+        # Step 1 (permission, body, rate limit) runs in the route.
+        business = await self._business(ctx)
+        # 2. Off for this business (one switch for both slices).
+        if not s.stored_settings(business.ai_settings).enabled:
+            raise AppError("AI_DISABLED")
+        # 3. Off for the platform.
+        if self.settings.AI_PROVIDER == "off" or self.llm is None:
+            raise AppError("AI_UNAVAILABLE")
+        language: Literal["he", "en"] = "en" if business.language == "en" else "he"
+        # 4. Reserve one question atomically and commit it before anything else.
+        period = month_start()
+        cap = self.settings.AI_MONTHLY_QUESTIONS
+        reserved = None
+        if cap > 0:
+            reserved = (
+                await self.db.execute(_RESERVE_QUESTION, {"b": ctx.business_id, "p": period, "cap": cap})
+            ).scalar_one_or_none()
+        await self.db.commit()
+        if reserved is None:
+            log.info("ai questions quota reached", extra={"businessId": str(ctx.business_id)})
+            raise AppError("AI_QUOTA_EXCEEDED")
+        # 5. The snapshot and the knowledge: on any failure, give the unit back, then the normal 500.
+        try:
+            req = AskRequest(
+                language=language,
+                business=await self._knowledge(ctx, business),
+                snapshot=await SnapshotBuilder(self.db).build(ctx),
+                question=data.question,
+                history=[AskTurn(role=t.role, text=t.text) for t in data.history],
+            )
+        except Exception:
+            await self.db.rollback()
+            await self._settle(_RELEASE_QUESTION, ctx, period, TokenUsage())
+            raise
+        # 6. The call.
+        try:
+            result = await self.llm.ask(req)
+        except Exception as err:
+            usage = err.usage if isinstance(err, LlmError) else TokenUsage()
+            await self._settle(_RELEASE_QUESTION, ctx, period, usage)
+            log.warning(
+                "ai question failed",
+                extra={
+                    "businessId": str(ctx.business_id),
+                    "userId": str(ctx.user_id),
+                    "kind": err.kind if isinstance(err, LlmError) else "unexpected",
+                    "errName": type(err).__name__,
+                    "providerStatus": err.status if isinstance(err, LlmError) else None,
+                    "inputTokens": usage.input_tokens,
+                    "outputTokens": usage.output_tokens,
+                },
+            )
+            raise AppError("AI_UNAVAILABLE") from None
+        await self._settle(_RECORD, ctx, period, result.usage)
+        log.info(
+            "ai question",
+            extra={
+                "businessId": str(ctx.business_id),
+                "userId": str(ctx.user_id),
+                "inputTokens": result.usage.input_tokens,
+                "outputTokens": result.usage.output_tokens,
+            },
+        )
+        return s.AiAskResponse(answer=cut_reply(result.answer, s.AI_ANSWER_MAX))

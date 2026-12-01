@@ -5,6 +5,9 @@ from app.integrations.llm.adapters import (
     create_llm,
 )
 from app.integrations.llm.types import (
+    AskRequest,
+    AskResult,
+    AskTurn,
     LlmClient,
     LlmError,
     SuggestRequest,
@@ -14,6 +17,9 @@ from app.integrations.llm.types import (
 )
 
 __all__ = [
+    "AskRequest",
+    "AskResult",
+    "AskTurn",
     "DisabledLlmClient",
     "LlmClient",
     "LlmError",

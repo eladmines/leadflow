@@ -42,5 +42,6 @@ async def test_a_member_of_another_business_gets_404_on_every_tenant_route(app, 
         ("GET", f"{TENANT_PREFIX}/ai"),
         ("PUT", f"{TENANT_PREFIX}/ai/settings"),
         ("POST", f"{TENANT_PREFIX}/leads/{{lead_id}}/ai/suggest-reply"),
+        ("POST", f"{TENANT_PREFIX}/ai/ask"),
     } <= seen
     assert len(seen) > 40

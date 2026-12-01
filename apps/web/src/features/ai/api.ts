@@ -1,8 +1,11 @@
 import {
+  aiAskResponseSchema,
   aiOverviewResponseSchema,
   aiSettingsResponseSchema,
   apiPaths,
   suggestReplyResponseSchema,
+  type AiAskRequest,
+  type AiAskResponse,
   type AiOverviewResponse,
   type AiSettingsResponse,
   type SuggestReplyResponse,
@@ -53,6 +56,24 @@ export function useSuggestReply(businessId: string, leadId: string) {
     mutationFn: async (): Promise<SuggestReplyResponse> =>
       suggestReplyResponseSchema.parse(
         await apiFetch<unknown>(apiPaths.ai.suggestReply(businessId, leadId), { method: 'POST' }),
+      ),
+    onSettled: () => queryClient.invalidateQueries({ queryKey: aiOverviewKey(businessId) }),
+  });
+}
+
+/**
+ * "שאל את העסק" (F16 slice 2): one question with the earlier turns as history. Nothing is kept on
+ * the server; the overview is refetched afterwards for the questions usage.
+ */
+export function useAskBusiness(businessId: string) {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: async (body: AiAskRequest): Promise<AiAskResponse> =>
+      aiAskResponseSchema.parse(
+        await apiFetch<unknown>(apiPaths.ai.ask(businessId), {
+          method: 'POST',
+          body: JSON.stringify(body),
+        }),
       ),
     onSettled: () => queryClient.invalidateQueries({ queryKey: aiOverviewKey(businessId) }),
   });

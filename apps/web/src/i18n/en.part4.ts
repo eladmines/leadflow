@@ -434,13 +434,13 @@ export const enPart4: Record<string, string> = {
   'מה העוזר ידע על העסק כדי לענות ללקוחות.':
     'What the assistant will know about the business to answer customers.',
   // F16: the assistant's card and the composer's "suggest a reply".
-  'הצעות תשובה בוואטסאפ': 'Reply suggestions on WhatsApp',
+  'העוזר החכם': 'The AI assistant',
   'טוענים את הגדרות העוזר…': 'Loading the assistant settings…',
-  'כשהעוזר פעיל, בשיחת וואטסאפ עם ליד יופיע הכפתור "הצע תשובה". העוזר רק מנסח טיוטה מהידע שכאן — אתם עורכים ושולחים.':
-    'When the assistant is on, a lead\'s WhatsApp conversation shows a "Suggest a reply" button. The assistant only drafts from the knowledge here — you edit and send.',
-  'העוזר החכם לא זמין בשרת הזה כרגע, ולכן הכפתור לא יופיע בשיחות.':
-    "The AI assistant isn't available on this server right now, so the button won't appear in conversations.",
-  'הצעות תשובה מהעוזר': 'Reply suggestions from the assistant',
+  'כשהעוזר פעיל, בשיחת וואטסאפ עם ליד יופיע הכפתור "הצע תשובה", ובעמוד הזה אפשר לשאול על נתוני העסק. העוזר רק מנסח טיוטה מהידע שכאן — אתם עורכים ושולחים.':
+    'When the assistant is on, a lead\'s WhatsApp conversation shows a "Suggest a reply" button, and you can ask about the business\'s figures on this page. The assistant only drafts from the knowledge here — you edit and send.',
+  'העוזר החכם לא זמין בשרת הזה כרגע, ולכן ההצעות והשאלות לא זמינות.':
+    "The AI assistant isn't available on this server right now, so suggestions and questions are unavailable.",
+  'הפעלת העוזר החכם': 'Turn on the AI assistant',
   'העוזר פעיל': 'The assistant is on',
   'העוזר כבוי': 'The assistant is off',
   'סגנון הכתיבה': 'Writing tone',
@@ -451,6 +451,35 @@ export const enPart4: Record<string, string> = {
   'אין לי מספיק מידע לענות — כדאי לענות בעצמכם או להוסיף את זה לידע':
     "I don't have enough information to answer — reply yourself or add it to the knowledge",
   'הוספה לידע של העוזר': "Add to the assistant's knowledge",
+  // F16 slice 2: "ask your business".
+  '{0} מתוך {1} שאלות החודש': '{0} of {1} questions this month',
+  'נוצלו כל השאלות של החודש. בחודש הבא המונה מתאפס.':
+    "This month's questions are used up. The count resets next month.",
+  'שאל את העסק': 'Ask your business',
+  'כדי לשאול שאלות על הלידים, ההכנסות והפגישות של העסק, צריך להפעיל את העוזר.':
+    "To ask about the business's leads, revenue and appointments, turn the assistant on.",
+  'העוזר כבוי בעסק הזה. בעל/ת העסק יכול/ה להפעיל אותו.':
+    'The assistant is off for this business. The business owner can turn it on.',
+  'הפעלת העוזר': 'Turn on the assistant',
+  'שאלו על הלידים, ההכנסות, הפגישות והמשימות של העסק, ותקבלו תשובה קצרה.':
+    "Ask about the business's leads, revenue, appointments and tasks, and get a short answer.",
+  'אפשר להתחיל משאלה כזו:': 'You can start with a question like:',
+  'כמה לידים היו ב-30 הימים האחרונים?': 'How many leads came in the last 30 days?',
+  'מאיזה מקור מגיעים הכי הרבה לידים?': 'Which source brings the most leads?',
+  'כמה הכנסתי ב-90 הימים האחרונים?': 'How much did I earn in the last 90 days?',
+  'מה מחכה לי השבוע?': "What's ahead of me this week?",
+  'השיחה עם העוזר': 'The conversation with the assistant',
+  'שאלת:': 'You asked:',
+  'העוזר ענה:': 'The assistant answered:',
+  'העוזר כותב…': 'The assistant is writing…',
+  'השאלה שלך': 'Your question',
+  '{0} מתוך {1} תווים · Enter לשליחה, Shift+Enter לשורה חדשה':
+    '{0} of {1} characters · Enter to send, Shift+Enter for a new line',
+  'שיחה חדשה': 'New conversation',
+  'שליחת השאלה': 'Send the question',
+  'התשובות מבוססות על 7, 30 ו־90 הימים האחרונים בלבד.':
+    'Answers are based on the last 7, 30 and 90 days only.',
+  'הדוחות המלאים בעמוד הדוחות': 'Full reports are on the Reports page',
   'רק בעל/ת העסק יכול/ה לשנות את הגדרות העוזר ואת הידע. אפשר לצפות בהם.':
     "Only the business owner can change the assistant's settings and knowledge. You can view them.",
   'כתבו כאן בשפה חופשית את המדיניות שלכם. אפשר להיעזר בשאלות שמתחת.':

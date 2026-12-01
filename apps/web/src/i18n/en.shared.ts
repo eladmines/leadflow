@@ -16,6 +16,15 @@ export const enShared: Record<string, string> = {
   'אין עדיין הודעה מהלקוח לענות עליה': "There's no message from the customer to reply to yet",
   'יש לבחור אם העוזר פעיל': 'Choose whether the assistant is on',
   'יש לבחור סגנון כתיבה': 'Choose a writing tone',
+  'השאלה יכולה להכיל עד 500 תווים': 'The question can be up to 500 characters',
+  'היסטוריית השיחה אינה תקינה': 'The conversation history is invalid',
+  'אפשר לשלוח עד 6 הודעות קודמות': 'You can send up to 6 earlier messages',
+  'הודעה קודמת ריקה': 'An earlier message is empty',
+  'נוצלו כל השאלות של החודש. הנתונים המלאים נמצאים בעמוד הדוחות':
+    "This month's questions are used up. The full figures are on the Reports page",
+  'העוזר החכם לא זמין כרגע. נסו שוב מאוחר יותר או היכנסו לעמוד הדוחות':
+    "The AI assistant isn't available right now. Try again later or go to the Reports page",
+  'הודעה קודמת יכולה להכיל עד 1,000 תווים': 'An earlier message can be up to 1,000 characters',
   // Appointments
   'ממתינה לאישור': 'Awaiting approval',
   מאושרת: 'Confirmed',

@@ -227,6 +227,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/businesses/{business_id}/ai/ask": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Ask */
+        post: operations["ask_api_v1_businesses__business_id__ai_ask_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/businesses/{business_id}/ai/settings": {
         parameters: {
             query?: never;
@@ -1901,12 +1918,47 @@ export interface components {
              */
             text?: string;
         };
+        /**
+         * AiAskRequest
+         * @description POST /ai/ask body: the question and the last ≤ 6 turns before it, oldest first.
+         */
+        AiAskRequest: {
+            /**
+             * History
+             * @default []
+             */
+            history?: components["schemas"]["AiAskTurn"][];
+            /** Question */
+            question?: string;
+        };
+        /** AiAskResponse */
+        AiAskResponse: {
+            /** Answer */
+            answer: string;
+        };
+        /** AiAskTurn */
+        AiAskTurn: {
+            /**
+             * Role
+             * @enum {string}
+             */
+            role?: "user" | "assistant";
+            /** Text */
+            text?: string;
+        };
         /** AiOverviewResponse */
         AiOverviewResponse: {
             /** Available */
             available: boolean;
             settings: components["schemas"]["AiSettingsOut"];
             usage: components["schemas"]["AiUsageOut"];
+        };
+        /** AiQuestionsUsageOut */
+        AiQuestionsUsageOut: {
+            /** Limit */
+            limit: number;
+            /** Used */
+            used: number;
         };
         /** AiSettingsOut */
         AiSettingsOut: {
@@ -1928,6 +1980,7 @@ export interface components {
             limit: number;
             /** Period */
             period: string;
+            questions: components["schemas"]["AiQuestionsUsageOut"];
             /** Used */
             used: number;
         };
@@ -5318,6 +5371,41 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["AiOverviewResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    ask_api_v1_businesses__business_id__ai_ask_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                business_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AiAskRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AiAskResponse"];
                 };
             };
             /** @description Validation Error */

@@ -106,6 +106,8 @@ class Settings(BaseSettings):
     OLLAMA_MODEL: str = "gemma3:12b"
     # Per business per UTC month (F13 will set it per plan). 0 = no suggestions.
     AI_MONTHLY_SUGGESTIONS: int = Field(default=300, ge=0)
+    # Slice 2 (D-235): "ask your business" questions per business per UTC month. 0 = none.
+    AI_MONTHLY_QUESTIONS: int = Field(default=200, ge=0)
 
     @field_validator("WEB_ORIGINS", mode="before")
     @classmethod

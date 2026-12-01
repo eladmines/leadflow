@@ -37,6 +37,27 @@ class SuggestRequest:
     thread: list[ThreadMessage] = field(default_factory=list)
 
 
+AskRole = Literal["user", "assistant"]
+
+
+@dataclass(frozen=True)
+class AskTurn:
+    role: AskRole
+    text: str
+
+
+@dataclass(frozen=True)
+class AskRequest:
+    """Slice 2 (D-233): a question about the business. `snapshot` holds aggregates only (no PII);
+    `business` is the knowledge and context, as for suggestions. Only this business's data."""
+
+    language: Literal["he", "en"]
+    business: dict[str, Any]
+    snapshot: dict[str, Any]
+    question: str
+    history: list[AskTurn] = field(default_factory=list)
+
+
 @dataclass(frozen=True)
 class TokenUsage:
     input_tokens: int = 0
@@ -47,6 +68,12 @@ class TokenUsage:
 class SuggestResult:
     reply: str
     needs_human: bool
+    usage: TokenUsage = field(default_factory=TokenUsage)
+
+
+@dataclass(frozen=True)
+class AskResult:
+    answer: str
     usage: TokenUsage = field(default_factory=TokenUsage)
 
 
@@ -64,5 +91,7 @@ class LlmError(Exception):
 
 class LlmClient(Protocol):
     async def suggest_reply(self, req: SuggestRequest) -> SuggestResult: ...
+
+    async def ask(self, req: AskRequest) -> AskResult: ...
 
     async def close(self) -> None: ...

@@ -233,6 +233,57 @@
     "title": "AddNoteRequest",
     "type": "object"
    },
+   "AiAskRequest": {
+    "description": "POST /ai/ask body: the question and the last ≤ 6 turns before it, oldest first.",
+    "properties": {
+     "history": {
+      "default": [],
+      "items": {
+       "$ref": "#/components/schemas/AiAskTurn"
+      },
+      "title": "History",
+      "type": "array"
+     },
+     "question": {
+      "title": "Question",
+      "type": "string"
+     }
+    },
+    "title": "AiAskRequest",
+    "type": "object"
+   },
+   "AiAskResponse": {
+    "properties": {
+     "answer": {
+      "maxLength": 1500,
+      "title": "Answer",
+      "type": "string"
+     }
+    },
+    "required": [
+     "answer"
+    ],
+    "title": "AiAskResponse",
+    "type": "object"
+   },
+   "AiAskTurn": {
+    "properties": {
+     "role": {
+      "enum": [
+       "user",
+       "assistant"
+      ],
+      "title": "Role",
+      "type": "string"
+     },
+     "text": {
+      "title": "Text",
+      "type": "string"
+     }
+    },
+    "title": "AiAskTurn",
+    "type": "object"
+   },
    "AiOverviewResponse": {
     "properties": {
      "available": {
@@ -252,6 +303,26 @@
      "available"
     ],
     "title": "AiOverviewResponse",
+    "type": "object"
+   },
+   "AiQuestionsUsageOut": {
+    "properties": {
+     "limit": {
+      "minimum": 0.0,
+      "title": "Limit",
+      "type": "integer"
+     },
+     "used": {
+      "minimum": 0.0,
+      "title": "Used",
+      "type": "integer"
+     }
+    },
+    "required": [
+     "used",
+     "limit"
+    ],
+    "title": "AiQuestionsUsageOut",
     "type": "object"
    },
    "AiSettingsOut": {
@@ -299,6 +370,9 @@
       "title": "Period",
       "type": "string"
      },
+     "questions": {
+      "$ref": "#/components/schemas/AiQuestionsUsageOut"
+     },
      "used": {
       "minimum": 0.0,
       "title": "Used",
@@ -308,7 +382,8 @@
     "required": [
      "used",
      "limit",
-     "period"
+     "period",
+     "questions"
     ],
     "title": "AiUsageOut",
     "type": "object"
@@ -9118,6 +9193,55 @@
      }
     },
     "summary": "Overview"
+   }
+  },
+  "/api/v1/businesses/{business_id}/ai/ask": {
+   "post": {
+    "operationId": "ask_api_v1_businesses__business_id__ai_ask_post",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "business_id",
+      "required": true,
+      "schema": {
+       "title": "Business Id",
+       "type": "string"
+      }
+     }
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/AiAskRequest"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/AiAskResponse"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Ask"
    }
   },
   "/api/v1/businesses/{business_id}/ai/settings": {
