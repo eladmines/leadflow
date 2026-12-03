@@ -19,14 +19,14 @@ export function PageHeader({
   /** A "refresh" button for the whole page, after the actions. */
   refresh?: boolean;
 }) {
-  // The section's icon in its colour beside the title (D-137), so each page is easy to recognise.
+  // The section's icon beside the title, neutral (D-236).
   const item = navItemOf(useLocation().pathname);
   const Icon = item?.icon;
   return (
     <div
       className={cn(
-        'flex flex-wrap items-end justify-between gap-4 border-b border-surface-border',
-        inPanel ? 'p-4 sm:px-5' : 'pb-5',
+        'flex flex-wrap items-center justify-between gap-4 border-b border-surface-border',
+        inPanel ? 'p-3 sm:px-4' : 'pb-4',
       )}
     >
       <div className="flex items-start gap-3">
@@ -34,15 +34,14 @@ export function PageHeader({
           <span
             aria-hidden
             className={cn(
-              'flex h-10 w-10 shrink-0 items-center justify-center rounded-xl text-white shadow-sm',
-              item.color.tile,
+              'flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-surface-border text-ink-muted shadow-card',
             )}
           >
-            <Icon className="h-5 w-5" />
+            <Icon className="h-4 w-4" />
           </span>
         )}
         <div className="flex flex-col gap-1">
-          <h1 className="text-xl font-semibold tracking-tight text-ink sm:text-2xl">{title}</h1>
+          <h1 className="text-lg font-semibold tracking-tight text-ink">{title}</h1>
           {description && <p className="text-sm text-ink-muted">{description}</p>}
         </div>
       </div>

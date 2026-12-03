@@ -102,11 +102,11 @@ export function usePublicDecision(token: string) {
 export const displayStatus = (q: Pick<Quote, 'status' | 'expired'>): QuoteDisplayStatus =>
   q.expired ? 'EXPIRED' : q.status;
 export const quoteStatusTone: Record<QuoteDisplayStatus, string> = {
-  DRAFT: 'bg-surface-sunken text-ink-muted',
-  SENT: 'bg-brand-50 text-brand-800',
-  ACCEPTED: 'bg-success-50 text-success-600',
-  REJECTED: 'bg-danger-50 text-danger-700',
-  EXPIRED: 'bg-warning-50 text-warning-600',
+  DRAFT: 'border-surface-border bg-surface-sunken text-ink-muted',
+  SENT: 'border-brand-200 bg-brand-50 text-brand-800',
+  ACCEPTED: 'border-success-600/20 bg-success-50 text-success-600',
+  REJECTED: 'border-danger-600/20 bg-danger-50 text-danger-700',
+  EXPIRED: 'border-warning-600/20 bg-warning-50 text-warning-600',
 };
 
 /** "120.5" → 12050 agorot; invalid → null. */

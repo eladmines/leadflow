@@ -29,6 +29,26 @@
 }
 
 @layer components {
+  /* Dense record tables (D-236): hairlines between rows and columns, quiet header. */
+  .grid-table {
+    @apply w-full border-collapse text-sm;
+  }
+  .grid-table :is(th, td) {
+    @apply h-10 border-b border-e border-surface-border px-3 text-start align-middle;
+  }
+  .grid-table :is(th, td):last-child {
+    @apply border-e-0;
+  }
+  .grid-table th {
+    @apply whitespace-nowrap font-medium text-ink-muted;
+  }
+  .grid-table tbody tr {
+    @apply hover:bg-surface-muted;
+  }
+  /* A record's name as a link: dark text over a soft underline. */
+  .record-link {
+    @apply font-medium text-ink underline decoration-surface-border decoration-1 underline-offset-4 hover:decoration-ink-muted;
+  }
   /* A scrollbar that stays visible (macOS hides overlay scrollbars until you scroll), so wide
      boards show there is more to the side. */
   /* Chrome and Safari draw a classic, always-on bar from these rules; the standard properties

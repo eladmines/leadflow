@@ -220,6 +220,8 @@ export const enPart2: Record<string, string> = {
   'סגירת התפריט': 'Close menu',
   'העסק הנוכחי': 'Current business',
   'בפיתוח — יתווסף בקרוב': 'In development — coming soon',
+  פעילות: 'Activity',
+  'קשור ל': 'Related to',
   'משימה חדשה': 'New task',
   'מעבר לעמוד': 'Go to page',
   לידים: 'Leads',

@@ -34,7 +34,16 @@ export function SitePage() {
     if (business.websiteUrl) {
       return (
         <>
-          <PageHeader title={tr('האתר שלי')} description={tr('האתר הקיים של העסק, לצפייה בלבד.')} />
+          <section
+            aria-label={tr('האתר שלי')}
+            className="overflow-hidden rounded-2xl border border-surface-border bg-surface shadow-card"
+          >
+            <PageHeader
+              inPanel
+              title={tr('האתר שלי')}
+              description={tr('האתר הקיים של העסק, לצפייה בלבד.')}
+            />
+          </section>
           <ExistingWebsite business={business} canEdit={canEdit} />
         </>
       );
@@ -43,7 +52,7 @@ export function SitePage() {
     return (
       <>
         <PageHeader title={tr('האתר שלי')} />
-        <section className="flex flex-col items-center gap-3 rounded-3xl border border-surface-border bg-surface px-6 py-16 text-center shadow-card">
+        <section className="flex flex-col items-center gap-3 rounded-2xl border border-surface-border bg-surface px-6 py-16 text-center shadow-card">
           <Globe aria-hidden className="h-8 w-8 text-ink-subtle" />
           <h2 className="text-lg font-semibold text-ink">{tr('האתר עדיין לא נבנה')}</h2>
           <p className="text-sm text-ink-muted">

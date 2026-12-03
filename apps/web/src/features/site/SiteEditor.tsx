@@ -17,6 +17,7 @@ import {
   type Site,
 } from '@simplecatch/shared';
 import {
+  Globe,
   ArrowDown,
   ArrowRight,
   ArrowUp,
@@ -494,45 +495,51 @@ export function SiteEditor({
 
   return (
     <div className="flex flex-col gap-4">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div className="flex flex-col gap-1.5">
-          <div className="flex flex-wrap items-center gap-3">
-            <h1 className="text-2xl font-semibold tracking-tight text-ink sm:text-3xl">
-              {tr('האתר שלי')}
-            </h1>
-            <span
-              className={cn(
-                'rounded-full px-2.5 py-1 text-xs font-medium',
-                !live && 'bg-surface-sunken text-ink-muted',
-                live && !unpublishedChanges && 'bg-success-50 text-success-600',
-                live && unpublishedChanges && 'bg-accent-50 text-accent-700',
-              )}
-            >
-              {!live
-                ? tr('טיוטה · לא פורסם')
-                : unpublishedChanges
-                  ? tr('באוויר · יש שינויים שלא פורסמו')
-                  : tr('באוויר')}
-            </span>
+      <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-surface-border bg-surface p-3 shadow-card sm:px-4">
+        <div className="flex items-start gap-3">
+          <span
+            aria-hidden
+            className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-surface-border text-ink-muted shadow-card"
+          >
+            <Globe className="h-4 w-4" />
+          </span>
+          <div className="flex flex-col gap-1">
+            <div className="flex flex-wrap items-center gap-3">
+              <h1 className="text-lg font-semibold tracking-tight text-ink">{tr('האתר שלי')}</h1>
+              <span
+                className={cn(
+                  'rounded-md border border-surface-border px-1.5 py-0.5 text-xs font-medium',
+                  !live && 'bg-surface-sunken text-ink-muted',
+                  live && !unpublishedChanges && 'bg-success-50 text-success-600',
+                  live && unpublishedChanges && 'bg-accent-50 text-accent-700',
+                )}
+              >
+                {!live
+                  ? tr('טיוטה · לא פורסם')
+                  : unpublishedChanges
+                    ? tr('באוויר · יש שינויים שלא פורסמו')
+                    : tr('באוויר')}
+              </span>
+            </div>
+            {live && site.publicUrl ? (
+              <a
+                href={site.publicUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-1.5 self-start text-sm font-medium text-brand-700 hover:underline"
+              >
+                <bdi dir="ltr">{site.publicUrl.replace(/^https?:\/\//, '')}</bdi>
+                <ExternalLink aria-hidden className="h-3.5 w-3.5" />
+                <span className="sr-only">{tr('(נפתח בחלון חדש)')}</span>
+              </a>
+            ) : (
+              <p className="text-sm text-ink-muted">
+                {tr('עורכים את הטיוטה. האתר יעלה לאוויר רק אחרי פרסום.')}
+              </p>
+            )}
           </div>
-          {live && site.publicUrl ? (
-            <a
-              href={site.publicUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex items-center gap-1.5 self-start text-sm font-medium text-brand-700 hover:underline"
-            >
-              <bdi dir="ltr">{site.publicUrl.replace(/^https?:\/\//, '')}</bdi>
-              <ExternalLink aria-hidden className="h-3.5 w-3.5" />
-              <span className="sr-only">{tr('(נפתח בחלון חדש)')}</span>
-            </a>
-          ) : (
-            <p className="text-sm text-ink-muted">
-              {tr('עורכים את הטיוטה. האתר יעלה לאוויר רק אחרי פרסום.')}
-            </p>
-          )}
         </div>
-        <div className="flex flex-wrap items-center gap-3">
+        <div className="flex flex-wrap items-center gap-2">
           {editable && <SaveIndicator state={state} onRetry={retry} />}
           {live !== null || canPublish ? (
             <Button variant="ghost" onClick={() => setHistoryOpen(true)}>

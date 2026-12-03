@@ -74,7 +74,7 @@ export function TemplatePicker({
           <li key={key}>
             <article
               className={cn(
-                'flex h-full flex-col overflow-hidden rounded-3xl border bg-surface shadow-card transition-shadow hover:shadow-lift',
+                'flex h-full flex-col overflow-hidden rounded-2xl border bg-surface shadow-card transition-shadow hover:shadow-lift',
                 key === suggested ? 'border-brand-200' : 'border-surface-border',
               )}
             >

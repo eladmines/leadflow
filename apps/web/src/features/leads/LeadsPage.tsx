@@ -143,18 +143,18 @@ function LeadCard({
 }) {
   const phone = lead.contact.phone;
   return (
-    <article className="flex flex-col gap-3 rounded-2xl border border-surface-border bg-surface p-4 shadow-card sm:p-5">
-      <header className="flex flex-wrap items-start justify-between gap-2">
+    <article className="flex flex-col gap-2 px-4 py-2.5 hover:bg-surface-muted lg:grid lg:grid-cols-[minmax(0,1.2fr)_minmax(0,1.3fr)_minmax(0,1.5fr)_9rem] lg:items-center lg:gap-3">
+      <header className="flex flex-wrap items-center justify-between gap-2 lg:contents">
         <div className="flex items-center gap-3">
           <span
             aria-hidden
-            className="flex h-10 w-10 items-center justify-center rounded-full bg-accent-100 font-semibold text-accent-700"
+            className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-surface-sunken text-xs font-semibold text-ink-muted"
           >
             {lead.contact.name.trim().charAt(0)}
           </span>
           <div className="flex flex-col">
-            <h2 className="font-semibold text-ink">
-              <Link to={leadPath(businessId, lead.id)} className="hover:underline">
+            <h2 className="text-sm text-ink">
+              <Link to={leadPath(businessId, lead.id)} className="record-link">
                 {lead.contact.name}
               </Link>
             </h2>
@@ -172,20 +172,22 @@ function LeadCard({
         </div>
         <span
           className={cn(
-            'rounded-full px-2.5 py-1 text-xs font-medium ring-1 ring-inset',
+            'rounded-md px-1.5 py-0.5 text-xs font-medium ring-1 ring-inset lg:order-last lg:justify-self-start',
             stageColor(lead.stage, stages).tag,
           )}
         >
           {tr(lead.stage.name)}
         </span>
       </header>
-      <LeadPreview lead={lead} />
-      <CardFieldValues fields={cardFields} values={lead.customFields} />
+      <div className="min-w-0">
+        <LeadPreview lead={lead} />
+        <CardFieldValues fields={cardFields} values={lead.customFields} />
+      </div>
       <div className="flex flex-wrap gap-2">
         {phone && (
           <a
             href={`tel:${phone}`}
-            className="inline-flex items-center gap-1.5 rounded-xl bg-brand-50 px-3 py-1.5 text-sm font-medium text-brand-800 hover:bg-brand-100"
+            className="inline-flex items-center gap-1.5 rounded-lg border border-surface-border bg-surface px-2 py-1 text-sm text-ink hover:bg-surface-sunken"
           >
             <Phone aria-hidden className="h-4 w-4" />
             <bdi dir="ltr">{formatIsraeliPhone(phone)}</bdi>
@@ -194,7 +196,7 @@ function LeadCard({
         {lead.contact.email && (
           <a
             href={`mailto:${lead.contact.email}`}
-            className="inline-flex items-center gap-1.5 rounded-xl bg-surface-muted px-3 py-1.5 text-sm text-ink hover:bg-surface-sunken"
+            className="inline-flex items-center gap-1.5 rounded-lg border border-surface-border bg-surface px-2 py-1 text-sm text-ink hover:bg-surface-sunken"
           >
             <Mail aria-hidden className="h-4 w-4" />
             <bdi dir="ltr">{lead.contact.email}</bdi>
@@ -229,7 +231,7 @@ function BoardCard({
         e.dataTransfer.setData('text/lead-id', lead.id);
         e.dataTransfer.effectAllowed = 'move';
       }}
-      className="flex cursor-grab flex-col gap-3 rounded-2xl border border-surface-border bg-surface p-4 shadow-sm transition-colors hover:border-brand-300 active:cursor-grabbing"
+      className="flex cursor-grab flex-col gap-3 rounded-xl border border-surface-border bg-surface p-4 shadow-sm transition-colors hover:border-brand-300 active:cursor-grabbing"
     >
       {/* One fact per row, each with its icon (owner, 2026-11-29). */}
       <CardRow icon={Handshake} label={tr('שם')}>
@@ -517,7 +519,7 @@ function Board({
                   onDragLeave={() => setOver((o) => (o === stage.id ? null : o))}
                   onDrop={(e) => onDrop(e, stage)}
                   className={cn(
-                    'relative flex w-72 shrink-0 flex-col gap-3 rounded-2xl bg-surface-muted p-3 transition-colors',
+                    'relative flex w-72 shrink-0 flex-col gap-3 rounded-xl bg-surface-muted p-3 transition-colors',
                     over === stage.id && 'bg-brand-50 ring-2 ring-brand-300',
                   )}
                 >
@@ -1041,7 +1043,10 @@ export function LeadsPage() {
               <p className="text-sm text-ink-muted" aria-live="polite">
                 {leads.data.length} {tr('פניות')}
               </p>
-              <ul aria-label={tr('פניות')} className="grid gap-4 lg:grid-cols-2">
+              <ul
+                aria-label={tr('פניות')}
+                className="divide-y divide-surface-border overflow-hidden rounded-xl border border-surface-border"
+              >
                 {leads.data.map((lead) => (
                   <li key={lead.id}>
                     <LeadCard

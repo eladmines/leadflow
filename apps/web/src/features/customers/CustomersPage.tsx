@@ -80,7 +80,7 @@ export function CustomersPage() {
           />
         </div>
       </div>
-      <div className="flex flex-col gap-3 p-4">
+      <div className="flex flex-col">
         {customers.isPending ? (
           <Spinner label={tr('טוענים לקוחות…')} />
         ) : customers.isError ? (
@@ -111,13 +111,26 @@ export function CustomersPage() {
           />
         ) : (
           <>
-            <p className="text-sm text-ink-muted">
+            <p className="border-b border-surface-border px-4 py-2 text-sm text-ink-muted">
               {total > 0
                 ? tr('{0} לקוחות · סך הכול {1}', customers.data.length, shekel.format(total))
                 : tr('{0} לקוחות', customers.data.length)}
             </p>
             {/* One list with dividers instead of separate boxes (owner, 2026-11-28). */}
-            <ul className="flex flex-col divide-y divide-surface-border overflow-hidden rounded-xl border border-surface-border">
+            <div
+              aria-hidden
+              className={cn(
+                'hidden gap-3 border-b border-surface-border px-4 text-sm font-medium text-ink-muted',
+                ROW,
+              )}
+            >
+              <span />
+              <span className="py-2.5">{tr('לקוח')}</span>
+              <span className="px-3">{tr('פעילות')}</span>
+              <span className="px-3">{tr('מקור')}</span>
+              <span className="px-3">{tr('סה״כ')}</span>
+            </div>
+            <ul className="flex flex-col divide-y divide-surface-border border-b border-surface-border">
               {customers.data.map((c) => (
                 <CustomerRow key={c.contactId} customer={c} businessId={business.id} />
               ))}
@@ -128,6 +141,10 @@ export function CustomersPage() {
     </section>
   );
 }
+
+/** Table-like columns on wide screens (D-236). */
+const ROW = 'lg:grid lg:grid-cols-[1.5rem_minmax(0,1fr)_14rem_12rem_8rem_1.25rem] lg:items-center';
+const CELL = 'lg:flex lg:min-h-11 lg:items-center lg:border-s lg:border-surface-border lg:px-3';
 
 /** "2 purchases · one booking": what this person has with the business. */
 function summary(c: Customer) {
@@ -160,16 +177,20 @@ function CustomerRow({ customer: c, businessId }: { customer: Customer; business
         aria-expanded={open}
         aria-controls={panelId}
         onClick={() => setOpen((o) => !o)}
-        className="flex w-full flex-wrap items-center gap-x-4 gap-y-1 px-3 py-2.5 text-start hover:bg-surface-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-brand-400"
+        className={cn(
+          'flex w-full flex-wrap items-center gap-x-3 gap-y-1 px-4 py-2 text-start lg:py-0',
+          ROW,
+          'hover:bg-surface-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-brand-400',
+        )}
       >
         <span
           aria-hidden
-          className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-amber-100 text-sm font-semibold text-amber-800"
+          className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-surface-sunken text-xs font-semibold text-ink-muted"
         >
           {c.name.trim().charAt(0)}
         </span>
         <span className="flex min-w-0 flex-1 flex-col leading-tight">
-          <span className="font-medium text-ink">{c.name}</span>
+          <span className="text-sm font-medium text-ink">{c.name}</span>
           <span className="text-xs text-ink-muted">
             {c.phone ? (
               <bdi dir="ltr">{formatIsraeliPhone(c.phone)}</bdi>
@@ -179,11 +200,11 @@ function CustomerRow({ customer: c, businessId }: { customer: Customer; business
           </span>
         </span>
         {/* Fixed-width columns so rows line up; nothing shown when there's nothing to say. */}
-        <span className="w-32 text-sm text-ink-muted">{summary(c)}</span>
-        <span className="flex w-36 justify-start">
+        <span className={cn(CELL, 'w-32 text-sm text-ink-muted lg:w-auto')}>{summary(c)}</span>
+        <span className={cn(CELL, 'flex w-36 justify-start lg:w-auto')}>
           {c.attribution && <SourceBadge source={c.attribution.source} name={named} />}
         </span>
-        <span className="w-20 text-end text-sm font-semibold tabular-nums text-ink">
+        <span className={cn(CELL, 'w-20 text-sm font-medium tabular-nums text-ink lg:w-auto')}>
           {c.totalValue > 0 && <bdi>{shekel.format(c.totalValue)}</bdi>}
         </span>
         <ChevronDown

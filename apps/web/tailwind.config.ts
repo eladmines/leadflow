@@ -9,23 +9,23 @@ export default {
   theme: {
     extend: {
       fontFamily: {
-        // Heebo: clean, neutral, full Hebrew support (admin redesign, D-073).
-        sans: ['Heebo', 'system-ui', 'Arial', 'sans-serif'],
+        // Inter for Latin text and digits, Heebo for Hebrew (D-236).
+        sans: ['Inter', 'Heebo', 'system-ui', 'Arial', 'sans-serif'],
       },
       colors: {
-        // Primary: a clear, bright blue (D-114). 600 carries white text (5.2:1 on white);
-        // 300/400/500 are for decoration, bars and dots, never for small text.
+        // Primary: a crisp blue (D-236). 600 carries white text; 300/400/500 are for
+        // decoration, bars and dots, never for small text.
         brand: {
-          50: '#eff6ff',
-          100: '#dbeafe',
-          200: '#bfdbfe',
-          300: '#93c5fd',
-          400: '#60a5fa',
-          500: '#3b82f6',
-          600: '#2563eb',
-          700: '#1d4ed8',
-          800: '#1e40af',
-          900: '#1e3a8a',
+          50: '#f0f5ff',
+          100: '#e0eaff',
+          200: '#c7d7fe',
+          300: '#9dbafb',
+          400: '#6694f6',
+          500: '#3b7bf2',
+          600: '#1f62e0',
+          700: '#1a52bd',
+          800: '#17449b',
+          900: '#16397d',
         },
         // Coral, from the logo's dot: highlights and decoration (active menu icon, progress).
         coral: { 50: '#fff4ef', 100: '#ffe4d9', 400: '#f99a79', 500: '#f77f57', 700: '#b4472a' },
@@ -41,19 +41,17 @@ export default {
           700: '#334155',
         },
         ink: {
-          DEFAULT: '#0f172a',
-          muted: '#64748b',
-          subtle: '#94a3b8',
+          DEFAULT: '#1c1d1f',
+          muted: '#62656b',
+          subtle: '#8f9399',
         },
         surface: {
           DEFAULT: '#ffffff',
-          // Cool, near-white panels inside cards.
-          muted: '#f8fafc',
-          // The grey canvas behind the app's pages (D-114).
-          canvas: '#f3f5f9',
-          sunken: '#f1f5f9',
-          // A touch stronger than slate-200 so cards keep their edge on the grey canvas (D-114).
-          border: '#dbe1ea',
+          muted: '#fafafb',
+          // Pages sit on white; hairline borders separate things (D-236).
+          canvas: '#ffffff',
+          sunken: '#f3f3f5',
+          border: '#e8e8eb',
         },
         /** Data mark color for single-series charts (passes the dataviz lightness, chroma and
          *  contrast checks on the light surface). */
@@ -62,9 +60,9 @@ export default {
         success: { 50: '#ecf7f0', 600: '#2e7d4f' },
         warning: { 50: '#fff7e6', 600: '#946200' },
       },
-      borderRadius: { xl: '0.625rem', '2xl': '0.75rem', '3xl': '1rem' },
+      borderRadius: { lg: '0.5rem', xl: '0.625rem', '2xl': '0.75rem', '3xl': '1rem' },
       boxShadow: {
-        card: '0 1px 2px 0 rgba(15, 23, 42, 0.04)',
+        card: '0 1px 2px 0 rgba(28, 29, 31, 0.03)',
         lift: '0 12px 32px -12px rgba(15, 23, 42, 0.22), 0 2px 6px -2px rgba(15, 23, 42, 0.06)',
       },
       // The help character (D-105): a slow float, a blink every few seconds, a wave on hover.

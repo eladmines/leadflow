@@ -8,7 +8,7 @@ interface EmptyStateProps {
   action?: ReactNode;
   /** A friendly icon on a coloured tile (D-139), usually the section's own. */
   icon?: LucideIcon;
-  /** Tile colour classes, e.g. `bg-amber-500`. */
+  /** Kept for callers; tiles are neutral since D-236. */
   tone?: string;
   /** Inside a panel: no frame of its own. */
   bare?: boolean;
@@ -19,7 +19,6 @@ export function EmptyState({
   description,
   action,
   icon: Icon,
-  tone = 'bg-brand-600',
   bare = false,
 }: EmptyStateProps) {
   return (
@@ -33,14 +32,13 @@ export function EmptyState({
         <span
           aria-hidden
           className={cn(
-            'flex h-14 w-14 items-center justify-center rounded-2xl text-white shadow-sm',
-            tone,
+            'flex h-10 w-10 items-center justify-center rounded-lg border border-surface-border text-ink-muted shadow-card',
           )}
         >
-          <Icon className="h-7 w-7" />
+          <Icon className="h-5 w-5" />
         </span>
       )}
-      <h2 className="text-lg font-semibold text-ink">{title}</h2>
+      <h2 className="text-base font-semibold text-ink">{title}</h2>
       {description && <p className="max-w-md text-sm text-ink-muted">{description}</p>}
       {action}
     </div>

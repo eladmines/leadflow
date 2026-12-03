@@ -13,13 +13,13 @@ import { useForm } from 'react-hook-form';
 import {
   Alert,
   Button,
-  Card,
   DialogShell,
   Field,
   Select,
   SelectMenu,
   Spinner,
 } from '../../components/ui';
+import { cn } from '../../lib/cn';
 import { applyServerErrors, errorMessage } from '../auth/serverErrors';
 import { useMe } from '../auth/api';
 import { useMembers } from '../businesses/api';
@@ -36,6 +36,10 @@ import {
   useRevokeInvite,
 } from './api';
 import { tr } from '../../i18n';
+
+/** Table-like columns on wide screens (D-236). */
+const ROW = 'lg:grid lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_12rem_14rem] lg:items-center';
+const CELL = 'lg:flex lg:min-h-11 lg:items-center lg:border-s lg:border-surface-border lg:px-3';
 
 const roleOptions = INVITABLE_ROLES.map((r) => ({ value: r, label: tr(roleLabels[r]) }));
 
@@ -128,25 +132,29 @@ function MemberRow({
   const error = changeRole.error ?? remove.error;
 
   return (
-    <li className="flex flex-col gap-1.5 px-4 py-2.5">
-      <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
-        <span
-          aria-hidden
-          className="flex h-8 w-8 items-center justify-center rounded-full bg-accent-100 text-sm font-semibold text-accent-700"
-        >
-          {m.fullName.trim().charAt(0)}
-        </span>
-        <div className="min-w-0 flex-1">
-          <p className="font-medium text-ink">
+    <li className="flex flex-col px-4 hover:bg-surface-muted">
+      <div
+        className={cn('flex flex-wrap items-center gap-x-3 gap-y-2 py-2 lg:gap-x-0 lg:py-0', ROW)}
+      >
+        <div className="flex min-w-0 flex-1 items-center gap-2.5">
+          <span
+            aria-hidden
+            className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-surface-sunken text-xs font-semibold text-ink-muted"
+          >
+            {m.fullName.trim().charAt(0)}
+          </span>
+          <p className="truncate text-sm font-medium text-ink">
             {m.fullName}
             {isMe && <span className="ms-2 text-xs text-ink-muted">{tr('(את/ה)')}</span>}
           </p>
-          <p className="truncate text-xs text-ink-muted">
-            <bdi dir="ltr">{m.email}</bdi>
-          </p>
         </div>
-        {editable ? (
-          <>
+        <div className={cn(CELL, 'w-full min-w-0 text-sm text-ink-muted lg:w-auto')}>
+          <bdi dir="ltr" className="truncate">
+            {m.email}
+          </bdi>
+        </div>
+        <div className={CELL}>
+          {editable ? (
             <SelectMenu
               id={`role-${m.userId}`}
               compact
@@ -160,7 +168,15 @@ function MemberRow({
               }
               options={roleOptions}
             />
-            {confirm ? (
+          ) : (
+            <span className="rounded-md border border-surface-border bg-surface-sunken px-1.5 py-0.5 text-xs font-medium text-ink">
+              {tr(roleLabels[m.role])}
+            </span>
+          )}
+        </div>
+        <div className={cn(CELL, 'gap-2')}>
+          {editable &&
+            (confirm ? (
               <span
                 role="group"
                 aria-label={tr('אישור הסרת {0}', m.fullName)}
@@ -187,16 +203,11 @@ function MemberRow({
               >
                 {tr('הסרה')}
               </Button>
-            )}
-          </>
-        ) : (
-          <span className="rounded-full bg-surface-muted px-2.5 py-1 text-xs font-medium text-ink">
-            {tr(roleLabels[m.role])}
-          </span>
-        )}
+            ))}
+        </div>
       </div>
       {confirm && (
-        <p className="text-xs text-ink-muted">
+        <p className="py-1.5 text-xs text-ink-muted">
           {tr('הגישה לעסק תיחסם מיד. הלידים וההיסטוריה יישמרו.')}
         </p>
       )}
@@ -218,92 +229,120 @@ export function TeamPage() {
 
   return (
     <>
-      <PageHeader
-        title={tr('צוות')}
-        description={tr('האנשים שיש להם גישה לעסק ותפקידם.')}
-        actions={
-          allowed &&
-          manage && (
-            <Button onClick={() => setInviteOpen(true)}>
-              <Plus aria-hidden className="h-4 w-4" />
-              {tr('הזמנת חבר/ת צוות')}
-            </Button>
-          )
-        }
-      />
-      {!allowed ? (
-        <NoPermission what={tr('רשימת הצוות')} />
-      ) : (
-        <>
-          {manage && (
-            <InviteDialog businessId={business.id} open={inviteOpen} onOpenChange={setInviteOpen} />
-          )}
-          {members.isPending ? (
-            <Spinner label={tr('טוענים את הצוות…')} />
-          ) : members.isError ? (
-            <Alert tone="danger" title={tr('לא הצלחנו לטעון את הצוות')}>
-              {errorMessage(members.error)}
-            </Alert>
-          ) : (
-            <Card className="p-0">
-              <ul aria-label={tr('חברי הצוות')} className="divide-y divide-surface-border">
-                {members.data.map((m) => (
-                  <MemberRow
-                    key={m.userId}
-                    m={m}
-                    manage={manage}
-                    businessId={business.id}
-                    isMe={m.userId === meId}
-                  />
-                ))}
-              </ul>
-            </Card>
-          )}
-          {manage && invitations.data && invitations.data.length > 0 && (
-            <Card className="flex flex-col gap-2 p-4">
-              <h2 className="text-base font-semibold text-ink">{tr('הזמנות שממתינות לאישור')}</h2>
-              {(resend.error ?? revoke.error) && (
-                <Alert tone="danger">{errorMessage(resend.error ?? revoke.error)}</Alert>
-              )}
-              <ul
-                aria-label={tr('הזמנות ממתינות')}
-                className="flex flex-col divide-y divide-surface-border"
-              >
-                {invitations.data.map((inv) => (
-                  <li key={inv.id} className="flex flex-wrap items-center gap-3 py-2">
-                    <Mail aria-hidden className="h-4 w-4 text-ink-subtle" />
-                    <div className="min-w-0 flex-1">
-                      <p className="truncate text-sm font-medium text-ink">
-                        <bdi dir="ltr">{inv.email}</bdi> · {tr(roleLabels[inv.role])}
-                      </p>
-                      <p className="text-xs text-ink-muted">
-                        {tr('בתוקף עד')} {formatDateTime(inv.expiresAt)}
-                      </p>
-                    </div>
-                    <Button
-                      variant="secondary"
-                      size="sm"
-                      loading={resend.isPending && resend.variables === inv.id}
-                      onClick={() => resend.mutate(inv.id)}
+      <section
+        aria-label={tr('צוות')}
+        className="overflow-hidden rounded-2xl border border-surface-border bg-surface shadow-card"
+      >
+        <PageHeader
+          inPanel
+          title={tr('צוות')}
+          description={tr('האנשים שיש להם גישה לעסק ותפקידם.')}
+          actions={
+            allowed &&
+            manage && (
+              <Button onClick={() => setInviteOpen(true)}>
+                <Plus aria-hidden className="h-4 w-4" />
+                {tr('הזמנת חבר/ת צוות')}
+              </Button>
+            )
+          }
+        />
+        {!allowed ? (
+          <div className="p-4">
+            <NoPermission what={tr('רשימת הצוות')} />
+          </div>
+        ) : (
+          <>
+            {manage && (
+              <InviteDialog
+                businessId={business.id}
+                open={inviteOpen}
+                onOpenChange={setInviteOpen}
+              />
+            )}
+            {members.isPending ? (
+              <Spinner label={tr('טוענים את הצוות…')} />
+            ) : members.isError ? (
+              <Alert tone="danger" title={tr('לא הצלחנו לטעון את הצוות')}>
+                {errorMessage(members.error)}
+              </Alert>
+            ) : (
+              <div>
+                <div
+                  aria-hidden
+                  className={cn(
+                    'hidden border-b border-surface-border px-4 text-sm font-medium text-ink-muted',
+                    ROW,
+                  )}
+                >
+                  <span className="py-2.5">{tr('שם')}</span>
+                  <span className="px-3">{tr('אימייל')}</span>
+                  <span className="px-3">{tr('תפקיד')}</span>
+                </div>
+                <ul aria-label={tr('חברי הצוות')} className="divide-y divide-surface-border">
+                  {members.data.map((m) => (
+                    <MemberRow
+                      key={m.userId}
+                      m={m}
+                      manage={manage}
+                      businessId={business.id}
+                      isMe={m.userId === meId}
+                    />
+                  ))}
+                </ul>
+              </div>
+            )}
+            {manage && invitations.data && invitations.data.length > 0 && (
+              <div className="flex flex-col border-t border-surface-border">
+                <h2 className="border-b border-surface-border bg-surface-muted px-4 py-2 text-sm font-semibold text-ink">
+                  {tr('הזמנות שממתינות לאישור')}
+                </h2>
+                {(resend.error ?? revoke.error) && (
+                  <Alert tone="danger">{errorMessage(resend.error ?? revoke.error)}</Alert>
+                )}
+                <ul
+                  aria-label={tr('הזמנות ממתינות')}
+                  className="flex flex-col divide-y divide-surface-border"
+                >
+                  {invitations.data.map((inv) => (
+                    <li
+                      key={inv.id}
+                      className="flex flex-wrap items-center gap-3 px-4 py-2 hover:bg-surface-muted"
                     >
-                      {tr('שליחה שוב')}
-                    </Button>
-                    <Button
-                      variant="ghost"
-                      size="sm"
-                      loading={revoke.isPending && revoke.variables === inv.id}
-                      onClick={() => revoke.mutate(inv.id)}
-                      aria-label={tr('ביטול ההזמנה של {0}', inv.email)}
-                    >
-                      {tr('ביטול')}
-                    </Button>
-                  </li>
-                ))}
-              </ul>
-            </Card>
-          )}
-        </>
-      )}
+                      <Mail aria-hidden className="h-4 w-4 text-ink-subtle" />
+                      <div className="min-w-0 flex-1">
+                        <p className="truncate text-sm font-medium text-ink">
+                          <bdi dir="ltr">{inv.email}</bdi> · {tr(roleLabels[inv.role])}
+                        </p>
+                        <p className="text-xs text-ink-muted">
+                          {tr('בתוקף עד')} {formatDateTime(inv.expiresAt)}
+                        </p>
+                      </div>
+                      <Button
+                        variant="secondary"
+                        size="sm"
+                        loading={resend.isPending && resend.variables === inv.id}
+                        onClick={() => resend.mutate(inv.id)}
+                      >
+                        {tr('שליחה שוב')}
+                      </Button>
+                      <Button
+                        variant="ghost"
+                        size="sm"
+                        loading={revoke.isPending && revoke.variables === inv.id}
+                        onClick={() => revoke.mutate(inv.id)}
+                        aria-label={tr('ביטול ההזמנה של {0}', inv.email)}
+                      >
+                        {tr('ביטול')}
+                      </Button>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            )}
+          </>
+        )}
+      </section>
     </>
   );
 }

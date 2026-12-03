@@ -86,7 +86,7 @@ export function BusinessLayout() {
         {tr('דילוג לתוכן הראשי')}
       </a>
 
-      <aside className="sticky top-0 hidden h-screen w-60 shrink-0 overflow-y-auto border-e border-surface-border bg-surface lg:block">
+      <aside className="sticky top-0 hidden h-screen w-60 shrink-0 overflow-y-auto border-e border-surface-border bg-surface-muted lg:block">
         <Sidebar business={b} />
       </aside>
       <CommandPalette business={b} open={paletteOpen} onOpenChange={setPaletteOpen} />
@@ -161,7 +161,7 @@ export function BusinessLayout() {
         {/* Desktop top bar (D-114): search at the start; flags, bell and the user at the end. */}
         <header
           aria-label={tr('סרגל עליון')}
-          className="sticky top-0 z-30 hidden h-16 items-center gap-4 border-b border-surface-border bg-surface px-6 lg:flex"
+          className="sticky top-0 z-30 hidden h-14 items-center gap-4 border-b border-surface-border bg-surface px-6 lg:flex"
         >
           <SearchButton onSearch={openPalette} className="w-full max-w-xs" />
           <div className="ms-auto flex items-center gap-2">

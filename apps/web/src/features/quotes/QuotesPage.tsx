@@ -5,7 +5,21 @@ import {
   QUOTE_STATUSES,
   type QuoteStatus,
 } from '@simplecatch/shared';
-import { CircleCheck, CircleX, FileText, Pencil, Plus, Send, type LucideIcon } from 'lucide-react';
+import {
+  Banknote,
+  CalendarDays,
+  CircleCheck,
+  CircleDot,
+  CircleX,
+  FileText,
+  Hash,
+  Pencil,
+  Plus,
+  Send,
+  Type,
+  UserRound,
+  type LucideIcon,
+} from 'lucide-react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { Alert, buttonClasses, EmptyState, Spinner } from '../../components/ui';
 import { cn } from '../../lib/cn';
@@ -120,49 +134,71 @@ export function QuotesPage() {
           />
         ) : (
           <div className="scrollbar-visible overflow-x-auto">
-            <table className="w-full min-w-[40rem] text-sm">
-              <thead className="bg-surface-muted text-xs text-ink-muted">
+            <table className="grid-table min-w-[40rem]">
+              <thead>
                 <tr>
-                  <th className="px-4 py-2.5 text-start font-medium">{tr('מס׳')}</th>
-                  <th className="px-4 py-2.5 text-start font-medium">{tr('לקוח')}</th>
-                  <th className="px-4 py-2.5 text-start font-medium">{tr('כותרת')}</th>
-                  <th className="px-4 py-2.5 text-start font-medium">{tr('סטטוס')}</th>
-                  <th className="px-4 py-2.5 text-end font-medium">{tr('סה״כ')}</th>
-                  <th className="px-4 py-2.5 text-end font-medium">{tr('תאריך')}</th>
+                  <th>
+                    <span className="inline-flex items-center gap-2">
+                      <Hash aria-hidden className="h-4 w-4" />
+                      {tr('מס׳')}
+                    </span>
+                  </th>
+                  <th>
+                    <span className="inline-flex items-center gap-2">
+                      <UserRound aria-hidden className="h-4 w-4" />
+                      {tr('לקוח')}
+                    </span>
+                  </th>
+                  <th>
+                    <span className="inline-flex items-center gap-2">
+                      <Type aria-hidden className="h-4 w-4" />
+                      {tr('כותרת')}
+                    </span>
+                  </th>
+                  <th>
+                    <span className="inline-flex items-center gap-2">
+                      <CircleDot aria-hidden className="h-4 w-4" />
+                      {tr('סטטוס')}
+                    </span>
+                  </th>
+                  <th>
+                    <span className="inline-flex items-center gap-2">
+                      <Banknote aria-hidden className="h-4 w-4" />
+                      {tr('סה״כ')}
+                    </span>
+                  </th>
+                  <th>
+                    <span className="inline-flex items-center gap-2">
+                      <CalendarDays aria-hidden className="h-4 w-4" />
+                      {tr('תאריך')}
+                    </span>
+                  </th>
                 </tr>
               </thead>
               <tbody>
                 {quotes.data.map((q) => {
                   const s = displayStatus(q);
                   return (
-                    <tr
-                      key={q.id}
-                      className="border-t border-surface-border first:border-t-0 hover:bg-surface-muted/60"
-                    >
-                      <td className="px-4 py-3 tabular-nums">
-                        <Link
-                          to={`${base}/${q.id}`}
-                          className="font-medium text-brand-700 hover:underline"
-                        >
+                    <tr key={q.id}>
+                      <td className="tabular-nums">
+                        <Link to={`${base}/${q.id}`} className="record-link">
                           {q.number}
                         </Link>
                       </td>
-                      <td className="px-4 py-3 text-ink">{q.customer.name}</td>
-                      <td className="px-4 py-3 text-ink-muted">{q.title || '—'}</td>
-                      <td className="px-4 py-3">
+                      <td className="text-ink">{q.customer.name}</td>
+                      <td className="text-ink-muted">{q.title || '—'}</td>
+                      <td>
                         <span
                           className={cn(
-                            'rounded-full px-2 py-0.5 text-xs font-medium',
+                            'rounded-md border px-1.5 py-0.5 text-xs font-medium',
                             quoteStatusTone[s],
                           )}
                         >
                           {tr(quoteStatusLabels[s])}
                         </span>
                       </td>
-                      <td className="px-4 py-3 text-end tabular-nums text-ink">
-                        {formatAgorot(q.totals.total)}
-                      </td>
-                      <td className="px-4 py-3 text-end text-ink-muted">
+                      <td className="tabular-nums text-ink">{formatAgorot(q.totals.total)}</td>
+                      <td className="text-ink-muted">
                         {dateFmt.format(new Date(q.sentAt ?? q.createdAt))}
                       </td>
                     </tr>

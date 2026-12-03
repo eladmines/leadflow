@@ -232,8 +232,8 @@ export function UserCard({
 
 /**
  * Sidebar content, shared by the desktop column and the mobile drawer (D-114): the business,
- * then the menu under small topic labels; each icon in its section's colour (D-137), the current
- * page on a light blue row (D-131). Sections not built yet stay out of the menu. On desktop search, the bell,
+ * then the menu under small topic labels; neutral icons, the current
+ * page on a grey row (D-236). Sections not built yet stay out of the menu. On desktop search, the bell,
  * the flags and the user live in the top bar; the drawer carries them itself.
  */
 /** Unread conversations next to "Conversations" (F24); owners and managers only. */
@@ -243,7 +243,7 @@ function UnreadBadge({ business }: { business: Business }) {
     0;
   if (!count) return null;
   return (
-    <span className="rounded-full bg-emerald-500 px-1.5 text-xs font-semibold text-white">
+    <span className="rounded-full bg-brand-600 px-1.5 text-xs font-semibold text-white">
       {count > 99 ? '99+' : count}
       <span className="sr-only"> {tr('לא נקראו')}</span>
     </span>
@@ -275,7 +275,7 @@ export function Sidebar({
   }
 
   return (
-    <div className="flex min-h-full flex-col gap-4 bg-surface px-3 py-4">
+    <div className="flex min-h-full flex-col gap-3 bg-surface-muted px-2.5 py-3">
       <div className={cn('flex items-center justify-between gap-2 ps-2 pt-1', inDrawer && 'pe-10')}>
         <Logo to="/" />
         {inDrawer && (
@@ -294,7 +294,7 @@ export function Sidebar({
             {group && (
               <h2
                 id={`${uid}-${group}`}
-                className="px-2 pb-1 pt-2 text-[11px] font-semibold uppercase tracking-wider text-ink-subtle"
+                className="px-2 pb-1 pt-2 text-xs font-medium text-ink-subtle"
               >
                 {navGroupLabels[group]}
               </h2>
@@ -303,7 +303,7 @@ export function Sidebar({
               aria-labelledby={group ? `${uid}-${group}` : undefined}
               className="flex flex-col gap-px"
             >
-              {sectionItems.map(({ segment, label, icon: Icon, color }) => (
+              {sectionItems.map(({ segment, label, icon: Icon }) => (
                 <li key={segment || 'dashboard'}>
                   <NavLink
                     to={
@@ -316,14 +316,14 @@ export function Sidebar({
                     data-tour={segment || 'dashboard'}
                     className={({ isActive }) =>
                       cn(
-                        'flex h-9 items-center gap-3 rounded-lg px-2 text-sm transition-colors',
+                        'flex h-8 items-center gap-2.5 rounded-lg px-2 text-sm font-medium transition-colors',
                         isActive
-                          ? 'bg-brand-50 font-semibold text-brand-700'
-                          : 'text-ink-muted hover:bg-surface-muted hover:text-ink',
+                          ? 'bg-surface-border/70 text-ink'
+                          : 'text-ink-muted hover:bg-surface-sunken hover:text-ink',
                       )
                     }
                   >
-                    <Icon aria-hidden className={cn('h-[18px] w-[18px] shrink-0', color.icon)} />
+                    <Icon aria-hidden className="h-4 w-4 shrink-0" />
                     <span className="flex-1">{label}</span>
                     {segment === 'conversations' && <UnreadBadge business={business} />}
                   </NavLink>

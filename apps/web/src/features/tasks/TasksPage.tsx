@@ -20,7 +20,7 @@ import { useCurrentBusiness } from '../shell/CurrentBusiness';
 import { PageHeader } from '../shell/PageHeader';
 import { groupTasks, useCompleteTasks, useTasks } from './api';
 import { NewTaskForm } from './NewTaskForm';
-import { TaskItem } from './TaskItem';
+import { TASK_ROW, TaskItem } from './TaskItem';
 import { tr } from '../../i18n';
 
 // Each group has its colour (D-139); the title says it too.
@@ -186,7 +186,23 @@ export function TasksPage() {
             )}
           </div>
         </div>
-        <div className="flex flex-col gap-4 p-4">
+        <div className="flex flex-col">
+          {all.length > 0 && countOf(view) > 0 && (
+            // Visual column titles only; every row's content reads on its own.
+            <div
+              aria-hidden
+              className={cn(
+                'hidden gap-3 border-b border-surface-border px-4 text-sm font-medium text-ink-muted',
+                TASK_ROW,
+              )}
+            >
+              <span />
+              <span className="py-2.5">{tr('משימה')}</span>
+              <span className="px-3">{tr('מועד')}</span>
+              <span className="px-3">{tr('קשור ל')}</span>
+              <span className="px-3">{tr('אחראי')}</span>
+            </div>
+          )}
           {tasks.isPending ? (
             <Spinner label={tr('טוענים משימות…')} />
           ) : tasks.isError ? (
@@ -212,9 +228,9 @@ export function TasksPage() {
               {view !== 'done' &&
                 shownSections.map(({ key, title, dot }) =>
                   groups[key].length > 0 ? (
-                    <div key={key} className="flex flex-col gap-1">
-                      <div className="flex flex-wrap items-center justify-between gap-2">
-                        <h2 className="flex items-center gap-2 text-base font-semibold text-ink">
+                    <div key={key} className="flex flex-col">
+                      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-surface-border bg-surface-muted px-4 py-1">
+                        <h2 className="flex items-center gap-2 text-sm font-semibold text-ink">
                           <span aria-hidden className={cn('h-2.5 w-2.5 rounded-full', dot)} />
                           {title}{' '}
                           <span className="text-sm font-normal text-ink-muted">
@@ -233,12 +249,16 @@ export function TasksPage() {
                           {tr('סימון הכול כבוצע')}
                         </Button>
                       </div>
-                      <ul aria-label={title} className="divide-y divide-surface-border">
+                      <ul
+                        aria-label={title}
+                        className="divide-y divide-surface-border border-b border-surface-border"
+                      >
                         {groups[key].map((t: Task) => (
                           <TaskItem
                             key={t.id}
                             task={t}
                             businessId={business.id}
+                            columns
                             showAssignee={scope === 'all'}
                           />
                         ))}
@@ -255,12 +275,16 @@ export function TasksPage() {
                     title={tr('אין משימות שבוצעו')}
                   />
                 ) : (
-                  <ul aria-label={tr('בוצעו')} className="divide-y divide-surface-border">
+                  <ul
+                    aria-label={tr('בוצעו')}
+                    className="divide-y divide-surface-border border-b border-surface-border"
+                  >
                     {groups.done.map((t) => (
                       <TaskItem
                         key={t.id}
                         task={t}
                         businessId={business.id}
+                        columns
                         showAssignee={scope === 'all'}
                       />
                     ))}
