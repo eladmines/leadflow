@@ -156,6 +156,13 @@ const ROW =
   'xl:grid xl:grid-cols-[1.5rem_minmax(0,1.2fr)_minmax(0,1fr)_minmax(0,1.5fr)_minmax(0,1.2fr)_minmax(0,1fr)_minmax(0,1.2fr)_minmax(0,0.9fr)_minmax(0,0.8fr)_1.25rem] xl:items-center';
 const CELL = 'xl:flex xl:min-h-11 xl:items-center xl:border-s xl:border-surface-border xl:px-3';
 
+/** The opened purchases and bookings sit on the same columns as the customer's row. */
+const SUB_ROW = cn(
+  'flex flex-wrap items-center justify-between gap-2 px-4 py-3 text-sm hover:bg-surface-muted',
+  ROW,
+);
+const UNDER_ACTIVITY = 'xl:col-start-5 xl:px-3';
+
 /** "2 purchases · one booking": what this person has with the business. */
 function summary(c: Customer) {
   const parts = [
@@ -270,13 +277,13 @@ function CustomerRow({ customer: c, businessId }: { customer: Customer; business
                 <li key={p.leadId} className="border-b border-surface-border last:border-b-0">
                   <Link
                     to={`${businessWebPaths.section(businessId, 'leads')}/${p.leadId}`}
-                    className="flex flex-wrap items-center justify-between gap-2 px-4 py-3 text-sm hover:bg-surface-muted"
+                    className={SUB_ROW}
                   >
-                    <span className="text-ink">{formatDateTime(p.at)}</span>
-                    <span className="text-ink-muted">
+                    <span className="text-ink xl:col-start-2">{formatDateTime(p.at)}</span>
+                    <span className={cn(UNDER_ACTIVITY, 'text-ink-muted')}>
                       {p.via === 'quote' ? tr('הצעת מחיר שאושרה') : tr('נסגר')}
                     </span>
-                    <span className="tabular-nums text-ink">
+                    <span className="tabular-nums text-ink xl:col-start-9 xl:px-3">
                       <bdi>{p.value === null ? '—' : shekel.format(p.value)}</bdi>
                     </span>
                   </Link>
@@ -303,13 +310,15 @@ function CustomerRow({ customer: c, businessId }: { customer: Customer; business
                         ? `${businessWebPaths.section(businessId, 'leads')}/${b.leadId}`
                         : `${businessWebPaths.section(businessId, 'appointments')}?date=${new Date(b.startsAt).toLocaleDateString('en-CA')}`
                     }
-                    className="flex flex-wrap items-center justify-between gap-2 px-4 py-3 text-sm hover:bg-surface-muted"
+                    className={SUB_ROW}
                   >
-                    <span className="text-ink">{formatDateTime(b.startsAt)}</span>
-                    <span className="text-ink-muted">{b.serviceName ?? tr('פגישה')}</span>
+                    <span className="text-ink xl:col-start-2">{formatDateTime(b.startsAt)}</span>
+                    <span className={cn(UNDER_ACTIVITY, 'text-ink-muted')}>
+                      {b.serviceName ?? tr('פגישה')}
+                    </span>
                     <span
                       className={cn(
-                        'rounded-full px-2 py-0.5 text-xs font-medium',
+                        'rounded-full px-2 py-0.5 text-xs font-medium xl:col-start-9 xl:ms-3 xl:justify-self-start',
                         b.status === 'CANCELLED' || b.status === 'NO_SHOW'
                           ? 'bg-rose-50 text-rose-700'
                           : 'bg-emerald-50 text-emerald-700',
