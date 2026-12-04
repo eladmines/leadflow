@@ -21,6 +21,7 @@ import {
 import { useState, type ReactNode } from 'react';
 import { useForm } from 'react-hook-form';
 import { useSearchParams } from 'react-router-dom';
+import { BackgroundIcon } from '../../components/ui/BackgroundIcon';
 import { Alert, Button, DialogShell, Field, PasswordField, Spinner } from '../../components/ui';
 import { cn } from '../../lib/cn';
 import { tr } from '../../i18n';
@@ -268,17 +269,9 @@ function ChannelBox({
   children?: ReactNode;
 }) {
   return (
-    <div className="flex flex-col gap-3 rounded-xl border border-surface-border p-4">
-      <div className="flex flex-wrap items-start gap-3">
-        <span
-          aria-hidden
-          className={cn(
-            'flex h-10 w-10 shrink-0 items-center justify-center rounded-xl text-white',
-            tone,
-          )}
-        >
-          <Icon className="h-5 w-5" />
-        </span>
+    <div className="relative flex flex-col gap-3 rounded-xl border border-surface-border p-4">
+      <BackgroundIcon icon={Icon} tone={tone} />
+      <div className="relative flex flex-wrap items-start gap-3">
         <div className="flex min-w-0 flex-1 flex-col gap-0.5">
           <h3 className="flex flex-wrap items-center gap-2 font-semibold text-ink">{title}</h3>
           <p className="text-sm text-ink-muted">{description}</p>

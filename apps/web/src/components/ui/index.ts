@@ -21,3 +21,4 @@ export { PhoneField, browserCountry } from './PhoneField';
 export { Switch } from './Switch';
 export { EmojiTextarea } from './EmojiTextarea';
 export { ScrollTabs } from './ScrollTabs';
+export * from './BackgroundIcon';
