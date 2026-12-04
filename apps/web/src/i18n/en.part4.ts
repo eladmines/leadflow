@@ -496,4 +496,7 @@ export const enPart4: Record<string, string> = {
   // Customer list columns.
   'פעילות אחרונה': 'Last activity',
   'הפגישה הבאה': 'Next appointment',
+  // Lead quotes table.
+  הצעה: 'Quote',
+  סכום: 'Amount',
 };

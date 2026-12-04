@@ -8,7 +8,7 @@ import {
   type Quote,
   type Task,
 } from '@simplecatch/shared';
-import { useRef, useState } from 'react';
+import { useRef, useState, type ReactNode } from 'react';
 import { Link } from 'react-router-dom';
 import { Alert, Button, buttonClasses, Spinner } from '../../components/ui';
 import { cn } from '../../lib/cn';
@@ -17,7 +17,7 @@ import { intlLocale, tr } from '../../i18n';
 import { errorMessage } from '../auth/serverErrors';
 import { useCurrentBusiness } from '../shell/CurrentBusiness';
 import { NewTaskForm } from '../tasks/NewTaskForm';
-import { TaskItem } from '../tasks/TaskItem';
+import { TASK_ROW, TaskItem } from '../tasks/TaskItem';
 import { useTasks } from '../tasks/api';
 import { useAppointments } from '../appointments/api';
 import { displayStatus, useQuotes } from '../quotes/api';
@@ -119,15 +119,65 @@ export function LeadTasks({
       />
       {tasks.query.isSuccess &&
         (tasks.open.length > 0 ? (
-          <ul aria-label={tr('משימות הליד')} className="divide-y divide-surface-border">
-            {tasks.open.map((t) => (
-              <TaskItem key={t.id} task={t} businessId={business.id} showLead={false} />
-            ))}
-          </ul>
+          <div className="overflow-hidden rounded-xl border border-surface-border">
+            <div
+              aria-hidden
+              className={cn(
+                'hidden gap-3 border-b border-surface-border bg-surface-muted px-4 py-2 text-sm font-medium text-ink-muted',
+                TASK_ROW,
+              )}
+            >
+              <span />
+              <span>{tr('משימה')}</span>
+              <span className="px-3">{tr('מועד')}</span>
+              <span className="px-3">{tr('קשור ל')}</span>
+              <span className="px-3">{tr('אחראי')}</span>
+            </div>
+            <ul aria-label={tr('משימות הליד')} className="divide-y divide-surface-border">
+              {tasks.open.map((t) => (
+                <TaskItem key={t.id} task={t} businessId={business.id} showLead={false} columns />
+              ))}
+            </ul>
+          </div>
         ) : (
           <p className="text-sm text-ink-muted">{tr('אין משימות פתוחות לליד הזה.')}</p>
         ))}
     </>
+  );
+}
+
+const APPT_ROW = 'grid grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)_6rem] items-center gap-3 px-4';
+const QUOTE_ROW = 'grid grid-cols-[4rem_minmax(0,1fr)_minmax(0,1fr)_5rem] items-center gap-3 px-4';
+
+/** A bordered list with column headers; the header is visual only. */
+function ListTable({
+  row,
+  columns,
+  label,
+  children,
+}: {
+  row: string;
+  columns: string[];
+  label: string;
+  children: ReactNode;
+}) {
+  return (
+    <div className="overflow-hidden rounded-xl border border-surface-border">
+      <div
+        aria-hidden
+        className={cn(
+          row,
+          'border-b border-surface-border bg-surface-muted py-2 text-sm font-medium text-ink-muted',
+        )}
+      >
+        {columns.map((c) => (
+          <span key={c}>{c}</span>
+        ))}
+      </div>
+      <ul aria-label={label} className="divide-y divide-surface-border">
+        {children}
+      </ul>
+    </div>
   );
 }
 
@@ -182,22 +232,26 @@ export function LeadAppointments({
       />
       {query.isSuccess &&
         (ordered.length > 0 ? (
-          <ul aria-label={tr('הפגישות של הליד')} className="flex flex-col gap-1.5">
+          <ListTable
+            row={APPT_ROW}
+            columns={[tr('מועד'), tr('שירות'), tr('סטטוס')]}
+            label={tr('הפגישות של הליד')}
+          >
             {ordered.map((a) => {
               const past = new Date(a.startsAt).getTime() < now;
               return (
-                <li key={a.id} className="flex items-center justify-between gap-2 text-sm">
-                  <span className={cn('min-w-0', past ? 'text-ink-muted' : 'text-ink')}>
-                    <time dateTime={a.startsAt}>{apptWhenFmt.format(new Date(a.startsAt))}</time>
-                    {a.service && <span className="text-ink-muted"> · {a.service.name}</span>}
-                  </span>
-                  <span className="shrink-0 text-xs text-ink-muted">
+                <li key={a.id} className={cn(APPT_ROW, 'py-2.5 text-sm')}>
+                  <time dateTime={a.startsAt} className={past ? 'text-ink-muted' : 'text-ink'}>
+                    {apptWhenFmt.format(new Date(a.startsAt))}
+                  </time>
+                  <span className="min-w-0 truncate text-ink-muted">{a.service?.name}</span>
+                  <span className="text-xs text-ink-muted">
                     {tr(appointmentStatusLabels[a.status])}
                   </span>
                 </li>
               );
             })}
-          </ul>
+          </ListTable>
         ) : (
           <p className="text-sm text-ink-muted">{tr('אין פגישות קרובות.')}</p>
         ))}
@@ -255,17 +309,26 @@ export function LeadQuotes({
       />
       {query.isSuccess &&
         (list.length > 0 ? (
-          <ul aria-label={tr('הצעות המחיר של הליד')} className="flex flex-col gap-1.5">
+          <ListTable
+            row={QUOTE_ROW}
+            columns={[tr('הצעה'), tr('תאריך'), tr('סכום'), tr('סטטוס')]}
+            label={tr('הצעות המחיר של הליד')}
+          >
             {list.map((q) => {
               const status = displayStatus(q);
+              const at = q.sentAt ?? q.createdAt;
               return (
-                <li key={q.id} className="flex items-center justify-between gap-2 text-sm">
-                  <Link to={`${base}/${q.id}`} className="min-w-0 text-brand-700 hover:underline">
-                    {tr('מס׳')} {q.number} · {formatAgorot(q.totals.total)}
+                <li key={q.id} className={cn(QUOTE_ROW, 'py-2.5 text-sm')}>
+                  <Link to={`${base}/${q.id}`} className="text-brand-700 hover:underline">
+                    {tr('מס׳')} {q.number}
                   </Link>
+                  <time dateTime={at} className="text-ink-muted">
+                    {new Date(at).toLocaleDateString(intlLocale())}
+                  </time>
+                  <bdi className="tabular-nums text-ink">{formatAgorot(q.totals.total)}</bdi>
                   <span
                     className={cn(
-                      'shrink-0 rounded-full px-2 py-0.5 text-xs font-medium ring-1 ring-inset',
+                      'justify-self-start rounded-full px-2 py-0.5 text-xs font-medium ring-1 ring-inset',
                       statusTone[status],
                     )}
                   >
@@ -274,7 +337,7 @@ export function LeadQuotes({
                 </li>
               );
             })}
-          </ul>
+          </ListTable>
         ) : (
           <p className="text-sm text-ink-muted">
             {tr('אין עדיין הצעות. ערך הליד נקבע לפי הצעות המחיר שלו.')}
