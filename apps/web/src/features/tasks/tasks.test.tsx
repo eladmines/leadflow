@@ -191,6 +191,19 @@ describe('tasks page', () => {
     );
   });
 
+  it('folds a group away with the arrow in its heading, and back', async () => {
+    const t = task({ title: 'להחזיר טלפון', dueAt: '2020-01-01T10:00:00.000Z' });
+    mockApi({
+      [meKey]: me(testUser),
+      [`GET ${tp.list(id)}`]: () => json(200, { tasks: [t] }),
+    });
+    const { user } = renderApp(tasksPath);
+    await user.click(await screen.findByRole('button', { name: 'הסתרה: באיחור' }));
+    expect(screen.getByText('להחזיר טלפון')).not.toBeVisible();
+    await user.click(screen.getByRole('button', { name: 'הצגה: באיחור' }));
+    expect(screen.getByText('להחזיר טלפון')).toBeVisible();
+  });
+
   it('managers switch between "mine" and the whole team', async () => {
     const fetchMock = mockApi({
       [meKey]: me(testUser),

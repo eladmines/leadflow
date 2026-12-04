@@ -1,8 +1,15 @@
 import { businessWebPaths, isOverdue, type Task } from '@simplecatch/shared';
-import { AlarmClock, Check, Pencil, RotateCcw, Trash2, UserRound } from 'lucide-react';
+import {
+  AlarmClock,
+  Check,
+  Pencil,
+  RotateCcw,
+  Trash2,
+  TriangleAlert,
+  UserRound,
+} from 'lucide-react';
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { Button } from '../../components/ui';
 import { cn } from '../../lib/cn';
 import { dueLabel, useDeleteTask, useUpdateTask } from './api';
 import { EditTaskDialog } from './EditTaskDialog';
@@ -12,7 +19,7 @@ import { useConfirm } from '../../components/ui/ConfirmDialog';
 
 /** Column widths shared by the header and the rows of the Tasks page. */
 export const TASK_ROW =
-  'lg:grid lg:grid-cols-[minmax(0,1fr)_12rem_14rem_10rem_13rem] lg:items-stretch';
+  'lg:grid lg:grid-cols-[minmax(0,1fr)_12rem_14rem_10rem_9rem] lg:items-stretch';
 const CELL =
   'lg:flex lg:min-h-10 lg:items-center lg:border-s lg:border-surface-border lg:px-3 lg:ps-9';
 
@@ -52,9 +59,13 @@ export function TaskItem({
   const notes = task.notes && <p className="text-xs text-ink-muted">{task.notes}</p>;
   const due = (
     <span className={cn('inline-flex items-center gap-1', late && 'font-medium text-danger-600')}>
-      <AlarmClock aria-hidden className="h-3.5 w-3.5" />
+      {late ? (
+        <TriangleAlert aria-hidden className="h-3.5 w-3.5" />
+      ) : (
+        <AlarmClock aria-hidden className="h-3.5 w-3.5" />
+      )}
       <time dateTime={task.dueAt}>{dueLabel(task.dueAt)}</time>
-      {late && <span>{tr('· באיחור')}</span>}
+      {late && <span className="sr-only">{tr('באיחור')}</span>}
     </span>
   );
   const lead = showLead && task.lead && (
@@ -80,20 +91,19 @@ export function TaskItem({
   );
 
   const toggle = (
-    <Button
-      size="sm"
-      className="shrink-0"
+    <button
+      type="button"
       onClick={() => update.mutate({ id: task.id, body: { status: done ? 'OPEN' : 'DONE' } })}
       aria-label={`${done ? tr('החזרה לפתוחה') : tr('סימון כבוצעה')}: ${task.title}`}
       title={done ? tr('החזרה לפתוחה') : tr('סימון כבוצעה')}
+      className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-ink-subtle hover:bg-surface-sunken hover:text-success-600"
     >
       {done ? (
-        <RotateCcw aria-hidden className="h-3.5 w-3.5" />
+        <RotateCcw aria-hidden className="h-4 w-4" />
       ) : (
-        <Check aria-hidden className="h-3.5 w-3.5" />
+        <Check aria-hidden className="h-4 w-4" />
       )}
-      {done ? tr('החזרה') : tr('בוצע')}
-    </Button>
+    </button>
   );
 
   const actions = (

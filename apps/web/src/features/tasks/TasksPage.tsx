@@ -16,7 +16,7 @@ import {
 } from 'lucide-react';
 import { useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
-import { Alert, Button, EmptyState, Spinner } from '../../components/ui';
+import { Alert, Button, CollapseButton, EmptyState, Spinner } from '../../components/ui';
 import { inputClasses } from '../../components/ui/Field';
 import { HeadCell } from '../../components/ui/tableHead';
 import { cn } from '../../lib/cn';
@@ -73,6 +73,8 @@ export function TasksPage() {
     );
   const tasks = useTasks(business.id, scope === 'mine' ? { assigneeId: 'me' } : {});
   const [adding, setAdding] = useState(false);
+  // Groups folded away with the arrow in their heading.
+  const [folded, setFolded] = useState<string[]>([]);
   // Search (owner, 2026-11-28): title, lead, assignee or quote number, inside the current tab.
   const q = params.get('q') ?? '';
   const needle = q.trim().toLowerCase();
@@ -246,15 +248,27 @@ export function TasksPage() {
                     <div key={key} className="flex flex-col">
                       <div
                         className={cn(
-                          'flex flex-wrap items-center justify-between gap-2 border-b border-surface-border px-4 py-1',
+                          'flex items-center gap-1 border-b border-surface-border px-2 py-0.5',
                           tone,
                         )}
                       >
+                        <CollapseButton
+                          collapsed={folded.includes(key)}
+                          onToggle={() =>
+                            setFolded((f) =>
+                              f.includes(key) ? f.filter((k) => k !== key) : [...f, key],
+                            )
+                          }
+                          controls={`tasks-${key}`}
+                          label={title}
+                        />
                         <h2 className="text-sm font-semibold">
                           {title} <span className="font-normal">({groups[key].length})</span>
                         </h2>
                       </div>
                       <ul
+                        id={`tasks-${key}`}
+                        hidden={folded.includes(key)}
                         aria-label={title}
                         className="divide-y divide-surface-border border-b border-surface-border"
                       >
