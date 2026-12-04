@@ -15,7 +15,6 @@ import {
   type PipelineStage,
 } from '@simplecatch/shared';
 import {
-  CalendarDays,
   ChevronLeft,
   ChevronRight,
   Clock,
@@ -242,11 +241,6 @@ function BoardCard({
           </Link>
         </h3>
       </CardRow>
-      <CardRow icon={CalendarDays} label={tr('נוצר')} iconClassName="text-amber-500">
-        <time dateTime={lead.createdAt} title={timeAgo(lead.createdAt)}>
-          {cardDate.format(new Date(lead.createdAt))}
-        </time>
-      </CardRow>
       {amount > 0 && (
         <CardRow icon={Coins} label={tr('לפי הצעות המחיר')} iconClassName="text-emerald-600">
           <span className="font-medium">{shekel.format(amount)}</span>
@@ -272,9 +266,8 @@ function BoardCard({
         </CardRow>
       )}
       <CardFieldValues fields={cardFields} values={lead.customFields} />
-      {/* Bottom line: the stage picker (the keyboard/touch way to move it) and its age. */}
-      {/* The picker keeps room for the stage's name; the age moves to its own line when needed. */}
-      <div className="flex flex-wrap items-center justify-between gap-2 pt-1">
+      {/* Bottom: the stage picker (the keyboard/touch way to move it), then when it arrived. */}
+      <div className="flex flex-col items-start gap-2 pt-1">
         <SelectMenu
           className="w-40 shrink-0"
           id={`move-${lead.id}`}
@@ -289,22 +282,16 @@ function BoardCard({
           options={stages.map((x) => ({ value: x.id, label: tr(x.name) }))}
         />
         <span
-          className="inline-flex shrink-0 items-center gap-1 text-sm text-ink-muted"
+          className="-mb-2.5 -me-2 inline-flex self-end shrink-0 items-center gap-1 text-[11px] italic text-ink-subtle"
           title={tr('הגיע')}
         >
-          <Clock aria-hidden strokeWidth={1.75} className="h-4 w-4" />
+          <Clock aria-hidden strokeWidth={1.75} className="h-3 w-3" />
           <time dateTime={lead.createdAt}>{timeAgo(lead.createdAt)}</time>
         </span>
       </div>
     </article>
   );
 }
-
-const cardDate = new Intl.DateTimeFormat(intlLocale(), {
-  day: 'numeric',
-  month: 'short',
-  year: 'numeric',
-});
 
 /** A board-card row: an outline icon (named by `label` for screen readers) and its value. */
 function CardRow({
@@ -323,7 +310,8 @@ function CardRow({
       <Icon
         aria-hidden
         strokeWidth={1.75}
-        className={cn('mt-0.5 h-4 w-4 shrink-0 text-ink-subtle', iconClassName)}
+        // cn doesn't merge classes: a default grey would override some colours.
+        className={cn('mt-0.5 h-4 w-4 shrink-0', iconClassName ?? 'text-ink-subtle')}
       />
       <span className="sr-only">{label}:</span>
       <div className="min-w-0 flex-1">{children}</div>
@@ -434,7 +422,6 @@ function Board({
   cardFields,
   hidden = [],
   onHide,
-  onAdd,
 }: {
   leads: Lead[];
   stages: PipelineStage[];
@@ -443,8 +430,6 @@ function Board({
   cardFields: LeadFieldDefinition[];
   hidden?: string[];
   onHide?: (stageId: string) => void;
-  /** The column's "+": a new lead in that stage. */
-  onAdd?: (stageId: string) => void;
 }) {
   const visibleCount = stages.filter((st) => !hidden.includes(st.id)).length;
   const update = useUpdateLead(businessId);
@@ -518,34 +503,19 @@ function Board({
                   {/* The stage's soft colour behind its name; the name still says which it is. */}
                   <div
                     className={cn(
-                      'flex items-center justify-between rounded-lg px-2 py-1.5 ring-1 ring-inset',
+                      '-mx-3 -mt-3 flex items-center justify-between rounded-t-xl px-3 py-2.5',
                       color.tag,
                     )}
                   >
                     <h2 className="flex items-center gap-2 font-semibold">
-                      {/* Each stage in its colour (D-138). */}
-                      <span aria-hidden className={cn('h-3 w-3 rounded-full', color.dot)} />
                       {tr(stage.name)}
-                      <span className="rounded-md bg-surface px-1.5 py-0.5 text-xs font-medium text-ink-muted ring-1 ring-surface-border">
-                        {items.length}
-                      </span>
+                      <span className="text-sm font-medium">({items.length})</span>
                     </h2>
                     <span className="flex items-center gap-1">
                       {total > 0 && (
                         <span className="text-xs text-ink-muted" title={tr('לפי הצעות המחיר')}>
                           {shekel.format(total)}
                         </span>
-                      )}
-                      {onAdd && (
-                        <button
-                          type="button"
-                          onClick={() => onAdd(stage.id)}
-                          aria-label={tr('ליד חדש בשלב {0}', tr(stage.name))}
-                          title={tr('ליד חדש')}
-                          className="flex h-7 w-7 items-center justify-center rounded-md text-ink-muted hover:bg-surface hover:text-ink focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-400"
-                        >
-                          <Plus aria-hidden className="h-4 w-4" />
-                        </button>
                       )}
                       {/* Hide this column (owner, 2026-11-28); the last visible one stays. */}
                       {onHide && visibleCount > 1 && (
@@ -639,7 +609,6 @@ export function LeadsPage() {
   // `?new=1` (from quick search) opens the new-lead dialog.
   const [newOpen, setNewOpenState] = useState(params.get('new') === '1');
   // Set by a board column's "+", so the new lead starts in that stage.
-  const [newStageId, setNewStageId] = useState<string | undefined>();
   const setNewOpen = (open: boolean) => {
     setNewOpenState(open);
     if (!open && params.has('new')) {
@@ -726,14 +695,7 @@ export function LeadsPage() {
 
   return (
     <>
-      <NewLeadDialog
-        open={newOpen}
-        onOpenChange={(o) => {
-          setNewOpen(o);
-          if (!o) setNewStageId(undefined);
-        }}
-        defaultStageId={newStageId}
-      />
+      <NewLeadDialog open={newOpen} onOpenChange={setNewOpen} />
       {can(business.role, 'whatsapp.inbox') && <InboxNotice businessId={business.id} />}
 
       {/* One panel (D-116): the toolbar on top, the board or list under it. */}
@@ -1022,14 +984,6 @@ export function LeadsPage() {
                 cardFields={cardFields}
                 hidden={hiddenStages}
                 onHide={(sid) => setHiddenStages([...hiddenStages, sid])}
-                onAdd={
-                  can(business.role, 'leads.create')
-                    ? (sid) => {
-                        setNewStageId(sid);
-                        setNewOpen(true);
-                      }
-                    : undefined
-                }
               />
             </>
           ) : leads.data.length === 0 ? (
