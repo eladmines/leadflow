@@ -41,7 +41,8 @@ import { tr } from '../../i18n';
 /** Table-like columns on wide screens (D-236). */
 const ROW =
   'lg:grid lg:grid-cols-[minmax(0,16rem)_minmax(0,18rem)_12rem_minmax(14rem,1fr)] lg:items-center';
-const CELL = 'lg:flex lg:min-h-11 lg:items-center lg:border-s lg:border-surface-border lg:px-3';
+const CELL =
+  'lg:flex lg:min-h-11 lg:items-center lg:border-s lg:border-surface-border lg:px-3 lg:ps-9';
 
 const roleOptions = INVITABLE_ROLES.map((r) => ({ value: r, label: tr(roleLabels[r]) }));
 
@@ -138,13 +139,7 @@ function MemberRow({
       <div
         className={cn('flex flex-wrap items-center gap-x-3 gap-y-2 py-2 lg:gap-x-0 lg:py-0', ROW)}
       >
-        <div className="flex min-w-0 flex-1 items-center gap-2.5">
-          <span
-            aria-hidden
-            className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-surface-sunken text-xs font-semibold text-ink-muted"
-          >
-            {m.fullName.trim().charAt(0)}
-          </span>
+        <div className="flex min-w-0 flex-1 items-center gap-2.5 lg:ps-6">
           <p className="truncate text-sm font-medium text-ink">
             {m.fullName}
             {isMe && <span className="ms-2 text-xs text-ink-muted">{tr('(את/ה)')}</span>}

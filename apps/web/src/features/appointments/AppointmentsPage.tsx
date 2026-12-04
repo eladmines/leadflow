@@ -97,15 +97,15 @@ function RequestsTable({
               onClick={() => onOpen(a)}
               className="cursor-pointer border-t border-surface-border first:border-t-0 hover:bg-surface-muted/60"
             >
-              <td className="whitespace-nowrap border-e border-surface-border px-3 py-2.5 last:border-e-0 text-ink-muted">
+              <td className="whitespace-nowrap border-e border-surface-border px-3 py-2.5 ps-9 last:border-e-0 text-ink-muted">
                 {shortDayFmt.format(new Date(a.startsAt))}
               </td>
-              <td className="whitespace-nowrap border-e border-surface-border px-3 py-2.5 last:border-e-0">
+              <td className="whitespace-nowrap border-e border-surface-border px-3 py-2.5 ps-9 last:border-e-0">
                 <bdi dir="ltr" className="tabular-nums text-ink">
                   {timeFmt.format(new Date(a.startsAt))}–{timeFmt.format(new Date(a.endsAt))}
                 </bdi>
               </td>
-              <td className="whitespace-nowrap border-e border-surface-border px-3 py-2.5 last:border-e-0">
+              <td className="whitespace-nowrap border-e border-surface-border px-3 py-2.5 ps-9 last:border-e-0">
                 <button
                   type="button"
                   onClick={(e) => {
@@ -117,10 +117,10 @@ function RequestsTable({
                   {a.customer.name}
                 </button>
               </td>
-              <td className="whitespace-nowrap border-e border-surface-border px-3 py-2.5 last:border-e-0 text-ink-muted">
+              <td className="whitespace-nowrap border-e border-surface-border px-3 py-2.5 ps-9 last:border-e-0 text-ink-muted">
                 {[a.service?.name, a.staff?.name].filter(Boolean).join(' · ') || '—'}
               </td>
-              <td className="whitespace-nowrap border-e border-surface-border px-3 py-2.5 last:border-e-0">
+              <td className="whitespace-nowrap border-e border-surface-border px-3 py-2.5 ps-9 last:border-e-0">
                 <span
                   className={cn(
                     'rounded-full border px-2 py-0.5 text-xs font-medium',

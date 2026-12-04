@@ -135,6 +135,8 @@ function InboxNotice({ businessId }: { businessId: string }) {
 /** Table columns on wide screens; the header row and the leads share them. */
 const LIST_ROW =
   'xl:grid xl:grid-cols-[minmax(0,1fr)_8.5rem_minmax(0,1.6fr)_8.5rem_minmax(0,1.3fr)_minmax(0,0.7fr)_6.5rem] xl:items-stretch xl:gap-3 xl:py-0';
+/** The rows' values start under the header words, past their icons. */
+const LIST_VALUES = 'xl:[&>*+*]:ps-9 xl:[&>*:first-child]:ps-6';
 /** Full-height cells with a line between the columns. */
 const LIST_CELLS =
   'xl:[&>*]:flex xl:[&>*]:min-w-0 xl:[&>*]:flex-col xl:[&>*]:justify-center xl:[&>*]:py-2 xl:[&>*+*]:border-s xl:[&>*+*]:border-surface-border xl:[&>*+*]:ps-3';
@@ -193,6 +195,7 @@ function LeadCard({
         'flex flex-col items-start gap-1 px-4 py-2.5 hover:bg-surface-muted',
         LIST_ROW,
         LIST_CELLS,
+        LIST_VALUES,
       )}
     >
       <h2 className="min-w-0 max-w-full truncate text-sm text-ink">

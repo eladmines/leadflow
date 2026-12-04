@@ -140,8 +140,9 @@ export function LeadTasks({
                 TASK_ROW,
               )}
             >
-              <span />
-              <HeadCell icon={SquareCheck}>{tr('משימה')}</HeadCell>
+              <HeadCell icon={SquareCheck} className="col-span-2 gap-3 py-2.5">
+                {tr('משימה')}
+              </HeadCell>
               <HeadCell icon={AlarmClock} className="px-3">
                 {tr('מועד')}
               </HeadCell>
@@ -166,8 +167,10 @@ export function LeadTasks({
 }
 
 const CELL_LINES = '[&>*]:py-2.5 [&>*+*]:border-s [&>*+*]:border-surface-border [&>*+*]:ps-3';
-const APPT_ROW = 'grid grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)_6rem] items-center gap-3 px-4';
-const QUOTE_ROW = 'grid grid-cols-[4rem_minmax(0,1fr)_minmax(0,1fr)_5rem] items-center gap-3 px-4';
+/** The rows' values start under the header words, past their icons. */
+const ROW_VALUES = '[&>*+*]:ps-9 [&>*:first-child]:ps-6';
+const APPT_ROW = 'grid grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)_8rem] items-center gap-3 px-4';
+const QUOTE_ROW = 'grid grid-cols-[6rem_minmax(0,1fr)_minmax(0,1fr)_7rem] items-center gap-3 px-4';
 
 /** A bordered list with column headers; the header is visual only. */
 function ListTable({
@@ -267,7 +270,7 @@ export function LeadAppointments({
             {ordered.map((a) => {
               const past = new Date(a.startsAt).getTime() < now;
               return (
-                <li key={a.id} className={cn(APPT_ROW, CELL_LINES, 'text-sm')}>
+                <li key={a.id} className={cn(APPT_ROW, CELL_LINES, ROW_VALUES, 'text-sm')}>
                   <time dateTime={a.startsAt} className={past ? 'text-ink-muted' : 'text-ink'}>
                     {apptWhenFmt.format(new Date(a.startsAt))}
                   </time>
@@ -350,7 +353,7 @@ export function LeadQuotes({
               const status = displayStatus(q);
               const at = q.sentAt ?? q.createdAt;
               return (
-                <li key={q.id} className={cn(QUOTE_ROW, CELL_LINES, 'text-sm')}>
+                <li key={q.id} className={cn(QUOTE_ROW, CELL_LINES, ROW_VALUES, 'text-sm')}>
                   <Link to={`${base}/${q.id}`} className="text-brand-700 hover:underline">
                     {tr('מס׳')} {q.number}
                   </Link>
@@ -358,13 +361,15 @@ export function LeadQuotes({
                     {new Date(at).toLocaleDateString(intlLocale())}
                   </time>
                   <bdi className="tabular-nums text-ink">{formatAgorot(q.totals.total)}</bdi>
-                  <span
-                    className={cn(
-                      'justify-self-start rounded-full px-2 py-0.5 text-xs font-medium ring-1 ring-inset',
-                      statusTone[status],
-                    )}
-                  >
-                    {tr(quoteStatusLabels[status])}
+                  <span>
+                    <span
+                      className={cn(
+                        'justify-self-start rounded-full px-2 py-0.5 text-xs font-medium ring-1 ring-inset',
+                        statusTone[status],
+                      )}
+                    >
+                      {tr(quoteStatusLabels[status])}
+                    </span>
                   </span>
                 </li>
               );

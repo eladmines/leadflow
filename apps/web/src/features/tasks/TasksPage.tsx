@@ -201,8 +201,7 @@ export function TasksPage() {
                 TASK_ROW,
               )}
             >
-              <span />
-              <HeadCell icon={SquareCheck} className="py-2.5">
+              <HeadCell icon={SquareCheck} className="col-span-2 gap-3 py-2.5">
                 {tr('משימה')}
               </HeadCell>
               <HeadCell icon={AlarmClock} className="px-3">

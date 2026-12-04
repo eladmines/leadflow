@@ -11,7 +11,8 @@ import { tr } from '../../i18n';
 /** Column widths shared by the header and the rows of the Tasks page. */
 export const TASK_ROW =
   'lg:grid lg:grid-cols-[1rem_minmax(0,1fr)_12rem_14rem_10rem_2rem_2rem] lg:items-center';
-const CELL = 'lg:flex lg:min-h-10 lg:items-center lg:border-s lg:border-surface-border lg:px-3';
+const CELL =
+  'lg:flex lg:min-h-10 lg:items-center lg:border-s lg:border-surface-border lg:px-3 lg:ps-9';
 
 /**
  * One task row: tick to complete, due time (red when overdue), lead link, its quote or appointment

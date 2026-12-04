@@ -43,6 +43,10 @@
   .grid-table :is(th, td):not(:last-child) {
     @apply w-px whitespace-nowrap;
   }
+  /* Values start under the header's word, past its icon. */
+  .grid-table td {
+    @apply ps-9;
+  }
   .grid-table th {
     @apply whitespace-nowrap font-medium text-ink-muted;
   }
