@@ -481,8 +481,8 @@ export const enPart4: Record<string, string> = {
     "Pick a template and we'll do the boring part: your details and sample photos are already in. Then change texts, photos, colours and order to your heart's content.",
   'האנשים שכבר אמרו לכם "כן": מי שקנה (ליד שנסגר או הצעה שאושרה) ומי שקבע פגישה, גם אם בסוף ביטל. שווה לשמור עליהם קרוב.':
     'The people who already said yes: those who bought (a closed lead or an approved quote) and those who booked, even if they cancelled later. Keep them close.',
-  'תעודת הזהות של העסק. מה שכתוב כאן הוא מה שהלקוחות רואים, אז כדאי שהטלפון יהיה הנכון.':
-    "Your business's ID card. What's written here is what customers see, so make sure that phone number is the right one.",
+  'כאן מציגים את העסק במיטבו. הפרטים שתעדכנו הם מה שהלקוחות יראו, ובכמה דקות הכול מסודר.':
+    'This is where your business looks its best. The details you update are what customers see, and a few minutes sorts it all.',
   'כל ה"אני אחזור אליך" במקום אחד, כדי שבאמת תחזרו. כשמגיע המועד נשלח תזכורת באימייל.':
     'Every "I\'ll get back to you" in one place, so you actually do. When it\'s due, we email you a reminder.',
   'כאן המספרים הופכים לעסקאות. כל ההצעות שלכם, ואפשר להכין חדשה גם ישר מכרטיס הליד.':
