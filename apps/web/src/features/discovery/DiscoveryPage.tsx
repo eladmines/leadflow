@@ -17,6 +17,7 @@ import { NoPermission } from '../shell/NoPermission';
 import { PagePanel } from '../shell/PagePanel';
 import { useDiscoveryLeads, useDiscoveryOverview, useSetDiscoveryStatus } from './api';
 import { DiscoverySettingsForm } from './DiscoverySettingsForm';
+import { PostSourceIcon } from './PostSourceIcon';
 
 const TABS: { status: DiscoveryStatus; label: string }[] = [
   { status: 'new', label: tr('חדשים') },
@@ -135,7 +136,10 @@ function LeadItem({
       <p className="flex flex-wrap gap-x-3 text-xs text-ink-muted">
         <span>{category ? tr(category) : tr('לפי מילת חיפוש')}</span>
         <span>{city ? tr(city) : tr('לא צוינה עיר')}</span>
-        <span>{lead.sourceName}</span>
+        <span className="inline-flex items-center gap-1">
+          <PostSourceIcon url={lead.url} />
+          {lead.sourceName}
+        </span>
         <span>{when}</span>
       </p>
       {/* The post is in its writer's language, whatever the app's is. */}

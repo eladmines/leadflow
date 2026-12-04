@@ -57,6 +57,7 @@ describe('lead discovery page', () => {
     const link = await screen.findByRole('link', { name: 'לפוסט המקורי' });
     expect(link).toHaveAttribute('href', lead.url);
     expect(link).toHaveAttribute('rel', expect.stringContaining('noopener'));
+    expect(screen.getByText('פורום').querySelector('[data-source="web"]')).not.toBeNull();
     await userEvent.click(screen.getByRole('button', { name: 'שמירה' }));
     await waitFor(() =>
       expect(callsTo(api, 'PATCH', apiPaths.discovery.lead(id, leadId))).toHaveLength(1),
