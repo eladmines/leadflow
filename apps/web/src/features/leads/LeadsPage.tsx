@@ -143,7 +143,7 @@ function LeadCard({
 }) {
   const phone = lead.contact.phone;
   return (
-    <article className="flex flex-col gap-2 px-4 py-2.5 hover:bg-surface-muted lg:grid lg:grid-cols-[minmax(0,1.2fr)_minmax(0,1.3fr)_minmax(0,1.5fr)_9rem] lg:items-center lg:gap-3">
+    <article className="flex flex-col gap-2 px-4 py-2.5 hover:bg-surface-muted lg:grid lg:grid-cols-[minmax(0,16rem)_minmax(0,22rem)_minmax(0,1fr)_9rem] lg:items-center lg:gap-3">
       <header className="flex flex-wrap items-center justify-between gap-2 lg:contents">
         <div className="flex items-center gap-3">
           <span

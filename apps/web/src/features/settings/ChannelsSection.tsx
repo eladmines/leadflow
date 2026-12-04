@@ -11,6 +11,7 @@ import {
   ChevronLeft,
   ExternalLink,
   Facebook,
+  Globe,
   Inbox,
   Instagram,
   MessageCircle,
@@ -36,6 +37,9 @@ import {
   useGmailStart,
 } from './channelsApi';
 import { Section } from './SettingsPage';
+import { useSite } from '../site/api';
+import { EmbedGuide } from '../site/EmbedGuide';
+import { FormLeadsGuide } from '../site/FormLeadsGuide';
 import { PersonalNumbers } from '../whatsapp/PersonalNumbers';
 import { usePersonalNumbers } from '../whatsapp/api';
 
@@ -78,9 +82,7 @@ export function ChannelsSection({ canEdit }: { canEdit: boolean }) {
   return (
     <Section
       title={tr('ערוצים')}
-      description={tr(
-        'חברו את הוואטסאפ, דף הפייסבוק והאינסטגרם של העסק, וכל ההודעות יגיעו לתיבת השיחות.',
-      )}
+      description={tr('מאיפה מגיעות הפניות: טופס באתר, וואטסאפ, פייסבוק, אינסטגרם ו-Gmail.')}
       icon={Plug}
       tone="bg-emerald-500"
     >
@@ -101,6 +103,9 @@ export function ChannelsSection({ canEdit }: { canEdit: boolean }) {
         <Alert tone="danger">{errorMessage(channels.error)}</Alert>
       ) : (
         <ul className="flex flex-col gap-3">
+          <li>
+            <WebsiteFormRow canEdit={canEdit} />
+          </li>
           <li>
             <WhatsAppRow status={channels.data.whatsapp} canEdit={canEdit} />
           </li>
@@ -133,6 +138,43 @@ export function ChannelsSection({ canEdit }: { canEdit: boolean }) {
         <PickPage kind="instagram" pendingId={instagram!} onClose={clearFacebook} />
       )}
     </Section>
+  );
+}
+
+/**
+ * The website's contact form: its inquiries become leads directly, not conversations. There's no
+ * switch, because it's connected by a script pasted into that site (F30): "Connect" shows the steps.
+ */
+function WebsiteFormRow({ canEdit }: { canEdit: boolean }) {
+  const business = useCurrentBusiness();
+  const site = useSite(business.id);
+  // A site built here sends its form by itself, and its page is the editor, with no install steps.
+  const builtHere = Boolean(site.data);
+  const [open, setOpen] = useState(false);
+  return (
+    <ChannelBox
+      icon={Globe}
+      tone="bg-sky-500"
+      title={tr('טופס באתר')}
+      description={
+        builtHere
+          ? tr('פניות מהטופס באתר שבניתם כאן נכנסות ישר ללידים. אין צורך בחיבור נוסף.')
+          : tr('פניות מהטופס באתר שלכם נכנסות ישר ללידים, אחרי שמוסיפים לאתר שורת קוד אחת.')
+      }
+      state="off"
+      action={
+        canEdit && site.isSuccess && !builtHere ? (
+          <Button variant="secondary" size="sm" onClick={() => setOpen(true)}>
+            {tr('חיבור טופס')}
+          </Button>
+        ) : undefined
+      }
+    >
+      <DialogShell wide open={open} onOpenChange={setOpen} title={tr('חיבור טופס מהאתר')}>
+        <EmbedGuide businessId={business.id} />
+        <FormLeadsGuide businessId={business.id} />
+      </DialogShell>
+    </ChannelBox>
   );
 }
 

@@ -186,7 +186,10 @@ export function QuotesPage() {
                         </Link>
                       </td>
                       <td className="text-ink">{q.customer.name}</td>
-                      <td className="text-ink-muted">{q.title || '—'}</td>
+                      <td className="text-ink-muted">
+                        {/* A long title wraps instead of stretching the table. */}
+                        <div className="w-max max-w-xs whitespace-normal">{q.title || '—'}</div>
+                      </td>
                       <td>
                         <span
                           className={cn(

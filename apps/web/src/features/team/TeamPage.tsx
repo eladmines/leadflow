@@ -38,7 +38,8 @@ import {
 import { tr } from '../../i18n';
 
 /** Table-like columns on wide screens (D-236). */
-const ROW = 'lg:grid lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_12rem_14rem] lg:items-center';
+const ROW =
+  'lg:grid lg:grid-cols-[minmax(0,16rem)_minmax(0,18rem)_12rem_minmax(14rem,1fr)] lg:items-center';
 const CELL = 'lg:flex lg:min-h-11 lg:items-center lg:border-s lg:border-surface-border lg:px-3';
 
 const roleOptions = INVITABLE_ROLES.map((r) => ({ value: r, label: tr(roleLabels[r]) }));

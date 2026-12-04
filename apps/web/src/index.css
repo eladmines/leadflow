@@ -39,6 +39,10 @@
   .grid-table :is(th, td):last-child {
     @apply border-e-0;
   }
+  /* Columns hug their content; the last one takes the spare width, so there are no gaps between. */
+  .grid-table :is(th, td):not(:last-child) {
+    @apply w-px whitespace-nowrap;
+  }
   .grid-table th {
     @apply whitespace-nowrap font-medium text-ink-muted;
   }

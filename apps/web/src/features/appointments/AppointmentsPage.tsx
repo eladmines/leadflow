@@ -51,7 +51,8 @@ function RequestsTable({
   items: Appointment[];
   onOpen: (a: Appointment) => void;
 }) {
-  const th = 'px-3 py-2 text-start font-medium';
+  // Columns hug their content; the last one takes the spare width.
+  const th = 'w-px whitespace-nowrap px-3 py-2 text-start font-medium last:w-auto';
   return (
     <div
       id={id}
@@ -74,15 +75,15 @@ function RequestsTable({
               onClick={() => onOpen(a)}
               className="cursor-pointer border-t border-surface-border first:border-t-0 hover:bg-surface-muted/60"
             >
-              <td className="px-3 py-2.5 text-ink-muted">
+              <td className="whitespace-nowrap px-3 py-2.5 text-ink-muted">
                 {shortDayFmt.format(new Date(a.startsAt))}
               </td>
-              <td className="px-3 py-2.5">
+              <td className="whitespace-nowrap px-3 py-2.5">
                 <bdi dir="ltr" className="tabular-nums text-ink">
                   {timeFmt.format(new Date(a.startsAt))}–{timeFmt.format(new Date(a.endsAt))}
                 </bdi>
               </td>
-              <td className="px-3 py-2.5">
+              <td className="whitespace-nowrap px-3 py-2.5">
                 <button
                   type="button"
                   onClick={(e) => {
@@ -94,10 +95,10 @@ function RequestsTable({
                   {a.customer.name}
                 </button>
               </td>
-              <td className="px-3 py-2.5 text-ink-muted">
+              <td className="whitespace-nowrap px-3 py-2.5 text-ink-muted">
                 {[a.service?.name, a.staff?.name].filter(Boolean).join(' · ') || '—'}
               </td>
-              <td className="px-3 py-2.5">
+              <td className="whitespace-nowrap px-3 py-2.5">
                 <span
                   className={cn(
                     'rounded-full border px-2 py-0.5 text-xs font-medium',

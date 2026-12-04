@@ -143,7 +143,8 @@ export function CustomersPage() {
 }
 
 /** Table-like columns on wide screens (D-236). */
-const ROW = 'lg:grid lg:grid-cols-[1.5rem_minmax(0,1fr)_14rem_12rem_8rem_1.25rem] lg:items-center';
+const ROW =
+  'lg:grid lg:grid-cols-[1.5rem_minmax(0,16rem)_12rem_10rem_minmax(7rem,1fr)_1.25rem] lg:items-center';
 const CELL = 'lg:flex lg:min-h-11 lg:items-center lg:border-s lg:border-surface-border lg:px-3';
 
 /** "2 purchases · one booking": what this person has with the business. */
@@ -180,7 +181,9 @@ function CustomerRow({ customer: c, businessId }: { customer: Customer; business
         className={cn(
           'flex w-full flex-wrap items-center gap-x-3 gap-y-1 px-4 py-2 text-start lg:py-0',
           ROW,
-          'hover:bg-surface-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-brand-400',
+          'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-brand-400',
+          // The open customer's row stands out from the records listed under it.
+          open ? 'bg-brand-100' : 'hover:bg-surface-muted',
         )}
       >
         <span

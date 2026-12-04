@@ -882,8 +882,15 @@ export const enPart3: Record<string, string> = {
   'יש לכתוב את השאלה': 'Write the question',
   'השאלה ארוכה מדי (עד 300 תווים)': 'The question is too long (up to 300 characters)',
   'נשלחה מדף הפייסבוק': 'Sent from the Facebook Page',
-  'חברו את הוואטסאפ, דף הפייסבוק והאינסטגרם של העסק, וכל ההודעות יגיעו לתיבת השיחות.':
-    "Connect the business's WhatsApp, Facebook Page and Instagram, and all messages will arrive in the inbox.",
+  'מאיפה מגיעות הפניות: טופס באתר, וואטסאפ, פייסבוק, אינסטגרם ו-Gmail.':
+    'Where inquiries come from: your website form, WhatsApp, Facebook, Instagram and Gmail.',
+  'טופס באתר': 'Website form',
+  'פניות מהטופס באתר שבניתם כאן נכנסות ישר ללידים. אין צורך בחיבור נוסף.':
+    'Inquiries from the form on the site you built here go straight to your leads. Nothing else to connect.',
+  'פניות מהטופס באתר שלכם נכנסות ישר ללידים, אחרי שמוסיפים לאתר שורת קוד אחת.':
+    'Inquiries from the form on your website go straight to your leads, once you add one line of code to the site.',
+  'חיבור טופס': 'Connect form',
+  'חיבור טופס מהאתר': 'Connect your website form',
   'הודעות ישירות מאינסטגרם יגיעו לתיבת השיחות, ותוכלו לענות להן משם. נדרש חשבון עסקי או Creator שמקושר לדף הפייסבוק.':
     'Instagram direct messages will arrive in the inbox, and you can reply from there. Needs a business or Creator account linked to the Facebook Page.',
   'איזה חשבון אינסטגרם לחבר?': 'Which Instagram account to connect?',
