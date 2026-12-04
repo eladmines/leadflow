@@ -9,7 +9,7 @@ import {
   type LucideIcon,
 } from 'lucide-react';
 import { useId, type ReactNode } from 'react';
-import { BackgroundIcon, withBackgroundIcon } from '../../components/ui/BackgroundIcon';
+import { TitleIcon } from '../../components/ui/TitleIcon';
 import { Alert, Spinner, Switch } from '../../components/ui';
 import { cn } from '../../lib/cn';
 import { useCollapsed } from '../../lib/useCollapsed';
@@ -286,13 +286,12 @@ function FlowStep({
       <section
         aria-labelledby={`${uid}-title`}
         className={cn(
-          withBackgroundIcon,
           'flex flex-col gap-3 rounded-2xl border bg-surface p-4',
           on ? 'border-emerald-300' : 'border-surface-border',
         )}
       >
-        <BackgroundIcon icon={Icon} tone={live ? tone : 'bg-slate-400'} />
-        <div className="relative flex items-start gap-3">
+        <div className="flex items-start gap-3">
+          <TitleIcon icon={Icon} tone={live ? tone : 'bg-slate-400'} />
           <div className="min-w-0 flex-1">
             <h3 id={`${uid}-title`} className="font-semibold text-ink">
               {title}

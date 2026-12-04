@@ -1,7 +1,6 @@
 import { can, type TaskAutomations } from '@simplecatch/shared';
 import { ListTodo } from 'lucide-react';
-import { cn } from '../../lib/cn';
-import { BackgroundIcon, withBackgroundIcon } from '../../components/ui/BackgroundIcon';
+import { TitleIcon } from '../../components/ui/TitleIcon';
 import { Alert, Button, Spinner, Switch } from '../../components/ui';
 import { tr } from '../../i18n';
 import { errorMessage } from '../auth/serverErrors';
@@ -39,13 +38,10 @@ export function TaskAutomationsCard() {
   return (
     <section
       aria-labelledby="task-automations-title"
-      className={cn(
-        withBackgroundIcon,
-        'flex flex-col gap-4 rounded-2xl border border-surface-border bg-surface p-4 shadow-card sm:p-5',
-      )}
+      className="flex flex-col gap-4 rounded-2xl border border-surface-border bg-surface p-4 shadow-card sm:p-5"
     >
-      <BackgroundIcon icon={ListTodo} tone="bg-amber-500" />
-      <div className="relative flex items-start gap-3">
+      <div className="flex items-start gap-3">
+        <TitleIcon icon={ListTodo} tone="bg-amber-500" />
         <div className="flex flex-col gap-0.5">
           <h2 id="task-automations-title" className="text-base font-semibold text-ink">
             {tr('משימות אוטומטיות')}

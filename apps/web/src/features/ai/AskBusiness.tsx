@@ -19,7 +19,7 @@ import {
   type ReactNode,
 } from 'react';
 import { Alert, Button, Textarea, TextLink } from '../../components/ui';
-import { BackgroundIcon, withBackgroundIcon } from '../../components/ui/BackgroundIcon';
+import { TitleIcon } from '../../components/ui/TitleIcon';
 import { tr } from '../../i18n';
 import { ApiError } from '../../lib/api';
 import { cn } from '../../lib/cn';
@@ -89,13 +89,10 @@ function AskShell({ children, busy }: { children: ReactNode; busy?: boolean }) {
     <section
       aria-labelledby="ai-ask-title"
       aria-busy={busy || undefined}
-      className={cn(
-        withBackgroundIcon,
-        'flex flex-col gap-3 rounded-xl border border-surface-border bg-surface p-4 shadow-card sm:p-5',
-      )}
+      className="flex flex-col gap-3 rounded-xl border border-surface-border bg-surface p-4 shadow-card sm:p-5"
     >
-      <BackgroundIcon icon={MessageSquareText} tone="bg-violet-500" />
-      <h2 id="ai-ask-title" className="font-semibold text-ink">
+      <h2 id="ai-ask-title" className="flex items-center gap-2 font-semibold text-ink">
+        <TitleIcon icon={MessageSquareText} tone="bg-violet-500" />
         {tr('שאל את העסק')}
       </h2>
       {children}

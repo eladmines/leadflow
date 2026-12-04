@@ -8,7 +8,7 @@ import {
 import { Sparkles } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { Alert, Select, Spinner, Switch } from '../../components/ui';
-import { BackgroundIcon, withBackgroundIcon } from '../../components/ui/BackgroundIcon';
+import { TitleIcon } from '../../components/ui/TitleIcon';
 import { intlLocale, tr } from '../../i18n';
 import { cn } from '../../lib/cn';
 import { errorMessage } from '../auth/serverErrors';
@@ -43,12 +43,9 @@ function StatusShell({ children }: { children: ReactNode }) {
   return (
     <section
       aria-labelledby="ai-status-title"
-      className={cn(
-        withBackgroundIcon,
-        'flex rounded-xl border border-surface-border bg-surface p-4 shadow-card',
-      )}
+      className="flex items-start gap-3 rounded-xl border border-surface-border bg-surface p-4 shadow-card"
     >
-      <BackgroundIcon icon={Sparkles} tone="bg-violet-500" />
+      <TitleIcon icon={Sparkles} tone="bg-violet-500" />
       <div className="flex min-w-0 flex-1 flex-col gap-3 text-sm">
         <h2 id="ai-status-title" className="font-semibold text-ink">
           {tr('העוזר החכם')}
