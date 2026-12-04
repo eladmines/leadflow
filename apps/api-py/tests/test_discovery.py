@@ -135,6 +135,12 @@ async def test_scheduler_leases_caps_and_adapts(app, db):
     assert source.lease_until is None and source.next_run_at > datetime.now(UTC)
 
 
+async def test_paid_sources_are_never_scheduled(app, db):
+    await make_source(db, adapter="facebook_groups")
+    free = await make_source(db)
+    assert await pipeline.claim_due_sources(db, make_deps(app).settings) == [free]
+
+
 async def test_a_failing_source_backs_off(app, db):
     source_id = await make_source(db, adapter="facebook_groups")
     deps = make_deps(app)
@@ -303,6 +309,28 @@ async def test_collected_posts_move_to_another_database(app, client, db):
     assert await import_data(db, make_settings(), data) == (0, 0)
     assert len(await leads(client, owner)) == 1
     assert await count(db, models.Notification) == 0
+
+
+def test_event_planning_is_related_for_event_trades_only():
+    def post(text):
+        found = classify_by_rules(text)
+        return models.DiscoveryPost(
+            text=text, is_request=found.is_request, category=found.category, city=found.city
+        )
+
+    def dj(**extra):
+        return models.DiscoveryWatch(
+            categories=["events"], areas=[], keywords=[], exclude_keywords=[], **extra
+        )
+
+    manager = post("מחפשת המלצות למנהל אירוע עד 2500")
+    assert pipeline.match_kind(dj(), manager) == "related"
+    assert pipeline.match_kind(dj(include_related=False), manager) is None
+    assert pipeline.match_kind(dj(), post("מחפשת די ג'יי לבר מצווה")) == "direct"
+    assert pipeline.match_kind(dj(), post("מחפשת שמלה לחתונה")) is None
+    plumber = models.DiscoveryWatch(categories=["plumber"], areas=[], keywords=[], exclude_keywords=[])
+    assert pipeline.match_kind(plumber, manager) is None
+    assert pipeline.match_kind(dj(), post("(לא רלוונטי) מחפשת די ג'יי")) is None
 
 
 async def test_old_posts_are_purged_unless_saved(app, client, db):

@@ -55,6 +55,10 @@ def content_hash(text: str, source_id: uuid.UUID, external_id: str) -> str:
 # -- schedule ------------------------------------------------------------------------------------
 
 
+# Sources that cost money per read are never scheduled: the operator asks for each one (D-249).
+ON_DEMAND_ADAPTERS = ("facebook_groups",)
+
+
 async def claim_due_sources(db: AsyncSession, settings: Settings) -> list[uuid.UUID]:
     """Leases the due sources, never more than `DISCOVERY_MAX_INFLIGHT` running at once."""
     now = datetime.now(UTC)
@@ -75,6 +79,7 @@ async def claim_due_sources(db: AsyncSession, settings: Settings) -> list[uuid.U
                 select(DiscoverySource)
                 .where(
                     DiscoverySource.enabled,
+                    DiscoverySource.adapter.not_in(ON_DEMAND_ADAPTERS),
                     DiscoverySource.next_run_at <= now,
                     or_(DiscoverySource.lease_until.is_(None), DiscoverySource.lease_until <= now),
                 )
@@ -299,16 +304,33 @@ def default_watch(business: Business) -> DiscoveryWatch:
     )
 
 
-def matches(watch: DiscoveryWatch, post: DiscoveryPost) -> bool:
+# D-250: someone planning an event will likely need the other event trades too.
+EVENT_TRADES = frozenset(
+    ("events", "photo", "catering", "weddings", "venue", "florist", "rentals", "bartender", "bakery", "nails")
+)
+EVENT_SIGNALS = frozenset(("weddings", "venue"))
+
+
+def match_kind(watch: DiscoveryWatch, post: DiscoveryPost) -> str | None:
+    """`direct`: asks for what the business offers. `related`: plans an event (D-250). Else None."""
     if not post.is_request:
-        return False
+        return None
     plain = normalize(post.text)
     if any(normalize(k) in plain for k in watch.exclude_keywords):
-        return False
+        return None
     # A post that names no city is shown (and says so) rather than lost.
     if watch.areas and post.city and post.city not in watch.areas:
-        return False
-    return post.category in watch.categories or any(normalize(k) in plain for k in watch.keywords)
+        return None
+    if post.category in watch.categories or any(normalize(k) in plain for k in watch.keywords):
+        return "direct"
+    # None is a watch not saved yet: the column's default is on.
+    if (
+        watch.include_related is not False
+        and post.category in EVENT_SIGNALS
+        and EVENT_TRADES.intersection(watch.categories)
+    ):
+        return "related"
+    return None
 
 
 async def _add_lead(db: AsyncSession, business_id: uuid.UUID, post_id: uuid.UUID) -> uuid.UUID | None:
@@ -338,7 +360,8 @@ async def match_post(db: AsyncSession, settings: Settings, post: DiscoveryPost) 
     day_ago = datetime.now(UTC) - timedelta(days=1)
     made = 0
     for watch in watches:
-        if not matches(watch, post):
+        kind = match_kind(watch, post)
+        if kind is None:
             continue
         today = (
             await db.execute(
@@ -352,6 +375,8 @@ async def match_post(db: AsyncSession, settings: Settings, post: DiscoveryPost) 
         if not await _add_lead(db, watch.business_id, post.id):
             continue
         made += 1
+        if kind == "related":
+            continue  # shown on the page, no alert (D-250)
         await notify(
             db,
             business_id=watch.business_id,
@@ -377,7 +402,7 @@ async def backfill(db: AsyncSession, settings: Settings, watch: DiscoveryWatch) 
     for post in posts:
         if left <= 0:
             break
-        if matches(watch, post) and await _add_lead(db, watch.business_id, post.id):
+        if match_kind(watch, post) and await _add_lead(db, watch.business_id, post.id):
             left -= 1
 
 

@@ -65,4 +65,7 @@ export const enDiscovery: Record<string, string> = {
     'Copying failed. Select the text and copy it yourself.',
   'שמירה כנוסח קבוע': 'Save as my default',
   'העתקה ופתיחת הפוסט': 'Copy and open the post',
+  'להציג גם הזדמנויות קשורות (למשל מי שמתכנן אירוע), בלי התראה':
+    'Also show related opportunities (e.g. someone planning an event), without an alert',
+  קשור: 'Related',
 };

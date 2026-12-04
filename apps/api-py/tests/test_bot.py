@@ -18,6 +18,7 @@ from app.integrations.whatsapp import sign_webhook_body
 from app.modules.whatsapp.bot import parse_event_date, with_hebrew_layout
 from app.modules.whatsapp.service import build_service
 from app.shared.business import WEEKDAYS
+from app.shared.tasks import appointment_confirm_due_at
 from tests.conftest import add_member, business_url, make_settings, new_user, req
 
 BUSINESS_ID = "11111111-2222-4333-8444-555555555555"
@@ -252,11 +253,18 @@ async def test_books_new_customer_end_to_end(setup, post, wa, db, client):
     assert sorted(n.type for n in notes) == ["appointment.booked", "lead.new"]
     task = (await db.execute(select(models.Task))).scalars().one()
     assert str(task.assignee_id) == owner["user_id"] and task.lead_id == lead.id
-    assert task.status.value == "OPEN" and task.remind is False
+    assert task.status.value == "OPEN"
     # D-216 (2): the D-152 notice is the confirm task, linked to the appointment.
     assert re.match(r"^לאשר את הפגישה: נועה לוי · תספורת נשים · ", task.title)
     assert task.auto_kind == "appointment_confirm" and task.appointment_id is not None
-    assert abs((task.due_at - datetime.now(UTC)).total_seconds()) < 60
+    # The day before the appointment, with a reminder; at once when that has already passed. Which
+    # one depends on when the test runs (the first free time can be days away).
+    ahead = appointment_confirm_due_at(appt.starts_at, task.created_at, TZ)
+    assert task.remind is (ahead is not None)
+    if ahead is None:
+        assert abs((task.due_at - datetime.now(UTC)).total_seconds()) < 60
+    else:
+        assert task.due_at == ahead
 
 
 async def test_english_business_books_in_english(setup, post, wa, db):

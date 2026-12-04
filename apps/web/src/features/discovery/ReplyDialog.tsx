@@ -8,8 +8,14 @@ import { tr } from '../../i18n';
 const storageKey = (businessId: string) => `simplecatch.discovery.reply.${businessId}`;
 
 /** What the writer reads, so it follows the business's language (D-142), not the app's. */
-function defaultReply({ name, phone, language }: Business) {
+function defaultReply({ name, phone, language }: Business, related: boolean) {
   const number = phone ? formatIsraeliPhone(phone) : null;
+  // The writer didn't ask for us: offer, don't pretend they did (D-250).
+  if (related) {
+    return language === 'en'
+      ? `Hi, congratulations on the event! We're ${name}, and if you haven't booked this yet we'd love to help.${number ? ` You can reach us at ${number}.` : ''}`
+      : `היי, בהצלחה בתכנון האירוע! אנחנו ${name}, ואם עוד לא סגרתם נשמח להציע.${number ? ` אפשר לדבר איתנו: ${number}` : ''}`;
+  }
   return language === 'en'
     ? `Hi! I saw your post. We're ${name} and we'd be happy to help.${number ? ` You can reach us at ${number}.` : ''}`
     : `היי! ראיתי את הפוסט שלך. אנחנו ${name} ונשמח לעזור.${number ? ` אפשר לדבר איתנו: ${number}` : ''}`;
@@ -36,7 +42,12 @@ export function ReplyDialog({
   lead: DiscoveryLead;
   onClose: () => void;
 }) {
-  const [text, setText] = useState(() => saved(business.id) ?? defaultReply(business));
+  // The saved wording answers a direct request; a related post gets its own.
+  const [text, setText] = useState(() =>
+    lead.related
+      ? defaultReply(business, true)
+      : (saved(business.id) ?? defaultReply(business, false)),
+  );
   const [result, setResult] = useState<'copied' | 'failed' | null>(null);
 
   const copy = () => {
@@ -74,9 +85,11 @@ export function ReplyDialog({
         <Alert tone="danger">{tr('ההעתקה נכשלה. סמנו את הטקסט והעתיקו ידנית.')}</Alert>
       )}
       <div className="flex flex-wrap justify-end gap-2">
-        <Button variant="secondary" onClick={remember}>
-          {tr('שמירה כנוסח קבוע')}
-        </Button>
+        {!lead.related && (
+          <Button variant="secondary" onClick={remember}>
+            {tr('שמירה כנוסח קבוע')}
+          </Button>
+        )}
         {/* A real link, so the browser doesn't block the new tab. */}
         <a
           href={lead.url}

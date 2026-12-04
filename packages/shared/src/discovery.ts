@@ -91,6 +91,8 @@ export const discoverySettingsSchema = z.object({
   areas: z.array(z.enum(DISCOVERY_CITIES)).max(DISCOVERY_MAX_AREAS),
   keywords,
   excludeKeywords: keywords,
+  /** Also show event planning to event trades (D-250). */
+  includeRelated: z.boolean(),
 });
 export type DiscoverySettings = z.infer<typeof discoverySettingsSchema>;
 
@@ -112,6 +114,8 @@ export type DiscoveryStatus = (typeof DISCOVERY_STATUSES)[number];
 export const discoveryLeadSchema = z.object({
   id: z.string().uuid(),
   status: z.enum(DISCOVERY_STATUSES),
+  /** Not asking for this trade, but planning an event (D-250). */
+  related: z.boolean(),
   /** The post's text, with phone numbers, emails and handles removed. */
   text: z.string(),
   url: z.string().url(),

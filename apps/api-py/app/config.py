@@ -123,7 +123,6 @@ class Settings(BaseSettings):
     APIFY_TOKEN: SecretStr | None = None
     APIFY_MAX_POSTS: int = Field(default=20, ge=1, le=200)  # per run
     APIFY_MAX_CHARGE_USD: float = Field(default=0.2, gt=0)  # per run
-    APIFY_MIN_INTERVAL_S: int = Field(default=6 * 3600, ge=3600)  # a group is read no more often
 
     @field_validator("WEB_ORIGINS", mode="before")
     @classmethod

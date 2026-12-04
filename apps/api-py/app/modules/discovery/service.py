@@ -11,7 +11,7 @@ from app.db.models import Business, DiscoveryLead, DiscoveryPost, DiscoverySourc
 from app.deps import TenantContext
 from app.errors import AppError
 from app.modules.discovery import schemas as s
-from app.modules.discovery.pipeline import backfill, default_watch
+from app.modules.discovery.pipeline import backfill, default_watch, match_kind
 
 LIST_SIZE = 100
 
@@ -43,6 +43,7 @@ class DiscoveryService:
         watch.areas = body.areas
         watch.keywords = body.keywords
         watch.exclude_keywords = body.excludeKeywords
+        watch.include_related = body.includeRelated
         watch.updated_at = now_ms()
         await self.db.flush()
         await backfill(self.db, self.settings, watch)
@@ -70,17 +71,17 @@ class DiscoveryService:
         )
 
     async def list_leads(self, ctx: TenantContext, status: s.Status) -> s.DiscoveryLeadListResponse:
-        await self._active_watch(ctx)
+        watch = await self._active_watch(ctx)
         rows = await self.db.execute(
             self._select(ctx)
             .where(DiscoveryLead.status == status)
             .order_by(DiscoveryPost.posted_at.desc(), DiscoveryLead.id)
             .limit(LIST_SIZE)
         )
-        return s.DiscoveryLeadListResponse(leads=[_lead_out(*row) for row in rows])
+        return s.DiscoveryLeadListResponse(leads=[_lead_out(watch, *row) for row in rows])
 
     async def set_status(self, ctx: TenantContext, lead_id: str, status: s.Status) -> s.DiscoveryLeadOut:
-        await self._active_watch(ctx)
+        watch = await self._active_watch(ctx)
         try:
             wanted = uuid.UUID(lead_id)
         except ValueError:
@@ -89,7 +90,7 @@ class DiscoveryService:
         if row is None:
             raise AppError("NOT_FOUND")
         row[0].status = status
-        out = _lead_out(*row)
+        out = _lead_out(watch, *row)
         await self.db.commit()
         return out
 
@@ -117,12 +118,16 @@ def _settings_out(watch: DiscoveryWatch) -> s.DiscoverySettings:
         areas=watch.areas,
         keywords=watch.keywords,
         excludeKeywords=watch.exclude_keywords,
+        includeRelated=watch.include_related is not False,
     )
 
 
-def _lead_out(lead: DiscoveryLead, post: DiscoveryPost, source_name: str) -> s.DiscoveryLeadOut:
+def _lead_out(
+    watch: DiscoveryWatch, lead: DiscoveryLead, post: DiscoveryPost, source_name: str
+) -> s.DiscoveryLeadOut:
     return s.DiscoveryLeadOut(
         id=str(lead.id),
+        related=match_kind(watch, post) == "related",
         status=lead.status,
         text=post.text,
         url=post.url,

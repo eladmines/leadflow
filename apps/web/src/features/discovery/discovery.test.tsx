@@ -22,6 +22,7 @@ const overview: DiscoveryOverviewResponse = {
     areas: [],
     keywords: [],
     excludeKeywords: [],
+    includeRelated: true,
   },
   activeSources: 1,
   lastCollectedAt: null,
@@ -30,6 +31,7 @@ const overview: DiscoveryOverviewResponse = {
 const lead: DiscoveryLead = {
   id: leadId,
   status: 'new',
+  related: false,
   text: 'מחפשים אינסטלטור בתל אביב',
   url: 'https://example.com/p/1',
   sourceName: 'פורום',
@@ -142,6 +144,22 @@ describe('lead discovery page', () => {
     await user.click(go);
     expect(await screen.findByText('הטקסט הועתק. הדביקו אותו בפוסט.')).toBeInTheDocument();
     expect(await navigator.clipboard.readText()).toBe('נשמח לעזור');
+  });
+
+  it('marks a related post and drafts an offer for it', async () => {
+    mockApi({
+      ...routes(),
+      [`GET ${apiPaths.discovery.leads(id)}`]: () =>
+        json(200, { leads: [{ ...lead, related: true }] }),
+    });
+    renderApp(page);
+    expect(await screen.findByText('קשור')).toBeInTheDocument();
+    await userEvent.click(screen.getByRole('button', { name: 'הגבה' }));
+    expect(
+      screen.getByRole('textbox', { name: 'התגובה שלכם' }).getAttribute('value') ??
+        screen.getByRole<HTMLTextAreaElement>('textbox', { name: 'התגובה שלכם' }).value,
+    ).toContain('אם עוד לא סגרתם');
+    expect(screen.queryByRole('button', { name: 'שמירה כנוסח קבוע' })).not.toBeInTheDocument();
   });
 
   it('is hidden until the operator turns it on', async () => {

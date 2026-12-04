@@ -3340,6 +3340,10 @@
       "title": "Postedat",
       "type": "string"
      },
+     "related": {
+      "title": "Related",
+      "type": "boolean"
+     },
      "sourceName": {
       "title": "Sourcename",
       "type": "string"
@@ -3365,6 +3369,7 @@
     "required": [
      "id",
      "status",
+     "related",
      "text",
      "url",
      "sourceName",
@@ -3436,6 +3441,10 @@
       "title": "Excludekeywords",
       "type": "array"
      },
+     "includeRelated": {
+      "title": "Includerelated",
+      "type": "boolean"
+     },
      "keywords": {
       "items": {
        "type": "string"
@@ -3450,7 +3459,8 @@
      "categories",
      "areas",
      "keywords",
-     "excludeKeywords"
+     "excludeKeywords",
+     "includeRelated"
     ],
     "title": "DiscoverySettings",
     "type": "object"
@@ -8423,6 +8433,11 @@
       "maxItems": 20,
       "title": "Excludekeywords",
       "type": "array"
+     },
+     "includeRelated": {
+      "default": true,
+      "title": "Includerelated",
+      "type": "boolean"
      },
      "keywords": {
       "items": {

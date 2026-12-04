@@ -34,6 +34,7 @@ export function DiscoverySettingsForm({
   const [areas, setAreas] = useState(initial.areas);
   const [keywords, setKeywords] = useState(initial.keywords.join(', '));
   const [excluded, setExcluded] = useState(initial.excludeKeywords.join(', '));
+  const [related, setRelated] = useState(initial.includeRelated);
   const [problem, setProblem] = useState<string>();
 
   const toggle = <T,>(list: T[], item: T) =>
@@ -46,6 +47,7 @@ export function DiscoverySettingsForm({
       areas,
       keywords: words(keywords),
       excludeKeywords: words(excluded),
+      includeRelated: related,
     };
     const parsed = updateDiscoverySettingsSchema.safeParse(body);
     if (!parsed.success) return setProblem(parsed.error.issues[0]!.message);
@@ -108,6 +110,11 @@ export function DiscoverySettingsForm({
         label={tr('מילים לסינון החוצה (מופרדות בפסיק)')}
         value={excluded}
         onChange={(e) => setExcluded(e.target.value)}
+      />
+      <Checkbox
+        label={tr('להציג גם הזדמנויות קשורות (למשל מי שמתכנן אירוע), בלי התראה')}
+        checked={related}
+        onChange={() => setRelated((v) => !v)}
       />
       {problem && <Alert tone="danger">{tr(problem)}</Alert>}
       {save.isError && <Alert tone="danger">{errorMessage(save.error)}</Alert>}

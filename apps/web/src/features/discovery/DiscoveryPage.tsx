@@ -404,6 +404,11 @@ function LeadRow({
   return (
     <tr className="flex flex-wrap items-center gap-x-3 gap-y-1 px-4 py-3 hover:bg-surface-muted lg:table-row lg:p-0">
       <td className={cn('w-full lg:ps-5', CELL)}>
+        {lead.related && (
+          <span className="mb-1 inline-block rounded-md bg-amber-50 px-1.5 py-0.5 text-xs font-medium text-amber-800">
+            {tr('קשור')}
+          </span>
+        )}
         {/* The post is in its writer's language, whatever the app's is. */}
         <p
           ref={ref}

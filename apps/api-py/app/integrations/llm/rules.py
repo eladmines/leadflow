@@ -8,13 +8,14 @@ from app.integrations.llm.types import Classification
 # Wording of someone looking for a provider.
 _INTENT = re.compile(
     r"(מחפש|מחפשת|מחפשים|צריך|צריכה|צריכים|דרוש|דרושה|מישהו מכיר|מישהי מכירה|מכירים|ממליצים על"
-    r"|המלצה ל|המלצות ל|מי יכול|מי מכיר|הצעת מחיר|looking for|need an?\b|can anyone recommend"
+    r"|המלצה ל|המלצות ל|המלצה על|המלצות על|אשמח להמלצ|מחפשות"
+    r"|מי יכול|מי מכיר|הצעת מחיר|looking for|need an?\b|can anyone recommend"
     r"|any recommendations?|recommendations? for|who can)",
     re.IGNORECASE,
 )
 # Adverts and job or second-hand posts, which use some of the same words.
 _NOT_A_REQUEST = re.compile(
-    r"(למכירה|מוסרים|אנחנו מציעים|אני מציע|מבצע|לפרטים התקשרו|דרושים עובדים|for sale|we offer)",
+    r"(לא רלוונטי|למכירה|מוסרים|אנחנו מציעים|אני מציע|מבצע|לפרטים התקשרו|דרושים עובדים|for sale|we offer)",
     re.IGNORECASE,
 )
 
@@ -46,6 +47,22 @@ CATEGORY_WORDS: dict[str, tuple[str, ...]] = {
     "photo": ("צלם", "צלמת", "photographer", "צלם וידאו", "videographer"),
     "events": ("די ג'יי", "די-ג'יי", "דיג'יי", "דיגיי", "תקליטן", " dj "),
     "catering": ("קייטרינג", "catering"),
+    "weddings": (
+        "מנהל אירוע",
+        "מנהלת אירוע",
+        "מפיק אירוע",
+        "מפיקת אירוע",
+        "הפקת אירוע",
+        "הפקת חינה",
+        "מפיק חינה",
+        "מסיבת רווקות",
+        "event planner",
+        "wedding planner",
+    ),
+    "venue": ("אולם אירועים", "גן אירועים", "אולם לאירוע", "מקום לאירוע", "מקום לחינה", "event venue"),
+    "florist": ("זר כלה", "עיצוב פרחים", "פרחים לאירוע", "florist"),
+    "rentals": ("השכרת ציוד", "השכרת כסאות", "השכרת שולחנות"),
+    "bartender": ("ברמן", "בר נייד", "bartender"),
     "nails": ("קוסמטיקאית", "לק ג׳ל", "מניקוריסטית", "nail tech", "מאפרת", "איפור כלה", "makeup artist"),
     "beauty": ("ספרית", "תספורת", "hairdresser", "ברבר", "ספר לגברים", "barber"),
     "tutoring": ("מורה פרטי", "מורה פרטית", "שיעורים פרטיים", "tutor"),

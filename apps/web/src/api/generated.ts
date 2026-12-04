@@ -3115,6 +3115,8 @@ export interface components {
             matchedAt: string;
             /** Postedat */
             postedAt: string;
+            /** Related */
+            related: boolean;
             /** Sourcename */
             sourceName: string;
             /**
@@ -3145,6 +3147,8 @@ export interface components {
             enabled: boolean;
             /** Excludekeywords */
             excludeKeywords: string[];
+            /** Includerelated */
+            includeRelated: boolean;
             /** Keywords */
             keywords: string[];
         };
@@ -4920,6 +4924,11 @@ export interface components {
             categories: string[];
             /** Excludekeywords */
             excludeKeywords: string[];
+            /**
+             * Includerelated
+             * @default true
+             */
+            includeRelated?: boolean;
             /** Keywords */
             keywords: string[];
         };

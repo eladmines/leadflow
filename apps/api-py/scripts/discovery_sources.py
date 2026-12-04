@@ -7,6 +7,7 @@ uv run python scripts/discovery_sources.py add facebook_groups "Name" \\
 uv run python scripts/discovery_sources.py add demo "Demo" --authorized "made-up data"
 uv run python scripts/discovery_sources.py add html "Name" --url https://… --item ".post" \\
     --text ".body" --authorized "why we may"
+uv run python scripts/discovery_sources.py collect <source id>|facebook [--posts 100] [--usd 1]  # read now
 uv run python scripts/discovery_sources.py enable|disable <source id>
 uv run python scripts/discovery_sources.py businesses
 uv run python scripts/discovery_sources.py activate|deactivate <business id>   # on for everyone unless deactivated
@@ -21,12 +22,42 @@ import uuid
 sys.path.insert(0, os.getcwd())
 
 from sqlalchemy import select  # noqa: E402
+from sqlalchemy.ext.asyncio import AsyncSession  # noqa: E402
 
-from app.config import get_settings  # noqa: E402
+from app.config import Settings, get_settings  # noqa: E402
 from app.db.models import Business, DiscoverySource, DiscoveryWatch  # noqa: E402
 from app.db.session import make_engine, make_sessionmaker  # noqa: E402
 from app.integrations.discovery import SourceError, create_adapters  # noqa: E402
+from app.integrations.llm import create_llm  # noqa: E402
+from app.modules.discovery import pipeline  # noqa: E402
 from app.modules.discovery.service import set_enabled  # noqa: E402
+
+
+async def collect_now(db: AsyncSession, settings: Settings, which: str) -> int:
+    """Reads one source, or every enabled Facebook group, once, and matches what is new."""
+    query = select(DiscoverySource.id, DiscoverySource.name).where(DiscoverySource.enabled)
+    if which == "facebook":
+        query = query.where(DiscoverySource.adapter.in_(pipeline.ON_DEMAND_ADAPTERS))
+    else:
+        query = query.where(DiscoverySource.id == uuid.UUID(which))
+    sources = (await db.execute(query)).all()
+    if not sources:
+        print("No such enabled source")
+        return 1
+    adapters, llm = create_adapters(settings), create_llm(settings)
+    failed = False
+    try:
+        for source_id, name in sources:
+            new = await pipeline.collect(db, settings, adapters, source_id)
+            for post_id in new:
+                await pipeline.classify(db, settings, llm, post_id)
+            source = await db.get(DiscoverySource, source_id, populate_existing=True)
+            error = source.last_error if source else None
+            failed = failed or error is not None
+            print(f"{name}: {len(new)} new posts, error={error or '-'}")
+    finally:
+        await llm.close()
+    return 1 if failed else 0
 
 
 async def run(args: argparse.Namespace) -> int:
@@ -49,6 +80,13 @@ async def run(args: argparse.Namespace) -> int:
                 )
                 for business_id, name, enabled in await db.execute(query):
                     print(f"{business_id}  {'off' if enabled is False else 'on '}  {name}")
+            elif args.command == "collect":
+                limits = {"APIFY_MAX_POSTS": args.posts, "APIFY_MAX_CHARGE_USD": args.usd}
+                asked = {k: v for k, v in limits.items() if v is not None}
+                # Validated like the environment's values (1-200 posts, a positive amount).
+                if asked:
+                    settings = Settings.model_validate({**settings.model_dump(), **asked})
+                return await collect_now(db, settings, args.id)
             elif args.command in ("activate", "deactivate"):
                 on = args.command == "activate"
                 if not await set_enabled(db, settings, uuid.UUID(args.id), on):
@@ -68,8 +106,6 @@ async def run(args: argparse.Namespace) -> int:
                     print(f"Can't add this source: {err.kind}")
                     return 1
                 floor = max(args.min_interval, settings.DISCOVERY_MIN_INTERVAL_S)
-                if args.adapter == "facebook_groups":
-                    floor = max(floor, settings.APIFY_MIN_INTERVAL_S)  # each run costs money
                 source = DiscoverySource(
                     id=uuid.uuid4(),
                     adapter=args.adapter,
@@ -113,6 +149,10 @@ def main() -> int:
     sub.add_parser("businesses")
     for name in ("enable", "disable", "activate", "deactivate"):
         sub.add_parser(name).add_argument("id")
+    collect = sub.add_parser("collect")
+    collect.add_argument("id", help="a source id, or 'facebook' for every enabled group")
+    collect.add_argument("--posts", type=int, help="Facebook: most posts per group (1-200)")
+    collect.add_argument("--usd", type=float, help="Facebook: most to spend per group")
     return asyncio.run(run(parser.parse_args()))
 
 

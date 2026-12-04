@@ -19,6 +19,7 @@ class DiscoverySettings(BaseModel):
     areas: Annotated[list[str], Field(max_length=25)]
     keywords: Keywords
     excludeKeywords: Keywords
+    includeRelated: bool
 
 
 class UpdateDiscoverySettingsRequest(BaseModel):
@@ -28,6 +29,7 @@ class UpdateDiscoverySettingsRequest(BaseModel):
     areas: Annotated[list[str], Field(max_length=25)]
     keywords: Keywords
     excludeKeywords: Keywords
+    includeRelated: bool = True
 
     @field_validator("categories")
     @classmethod
@@ -67,6 +69,7 @@ class DiscoveryOverviewResponse(BaseModel):
 class DiscoveryLeadOut(BaseModel):
     id: str
     status: Status
+    related: bool
     text: str
     url: str
     sourceName: str
