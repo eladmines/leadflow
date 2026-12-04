@@ -131,6 +131,7 @@ export function CustomersPage() {
             >
               <span />
               <span className="py-2.5">{tr('לקוח')}</span>
+              <span className="px-3">{tr('טלפון')}</span>
               <span className="px-3">{tr('פעילות')}</span>
               <span className="px-3">{tr('מקור')}</span>
               <span className="px-3">{tr('סה״כ')}</span>
@@ -149,7 +150,7 @@ export function CustomersPage() {
 
 /** Table-like columns on wide screens (D-236). */
 const ROW =
-  'lg:grid lg:grid-cols-[1.5rem_minmax(0,1.5fr)_minmax(0,1.2fr)_minmax(0,1fr)_minmax(0,1fr)_1.25rem] lg:items-center';
+  'lg:grid lg:grid-cols-[1.5rem_minmax(0,1.5fr)_minmax(0,1fr)_minmax(0,1.2fr)_minmax(0,1fr)_minmax(0,1fr)_1.25rem] lg:items-center';
 const CELL = 'lg:flex lg:min-h-11 lg:items-center lg:border-s lg:border-surface-border lg:px-3';
 
 /** "2 purchases · one booking": what this person has with the business. */
@@ -199,15 +200,16 @@ function CustomerRow({ customer: c, businessId }: { customer: Customer; business
         </span>
         <span className="flex min-w-0 flex-1 flex-col leading-tight">
           <span className="text-sm font-medium text-ink">{c.name}</span>
-          <span className="text-xs text-ink-muted">
-            {c.phone ? (
-              <bdi dir="ltr">{formatIsraeliPhone(c.phone)}</bdi>
-            ) : (
-              <bdi dir="ltr">{c.email}</bdi>
-            )}
-          </span>
+          {c.email && (
+            <bdi dir="ltr" className="truncate text-start text-xs text-ink-muted">
+              {c.email}
+            </bdi>
+          )}
         </span>
         {/* Fixed-width columns so rows line up; nothing shown when there's nothing to say. */}
+        <span className={cn(CELL, 'text-sm text-ink')}>
+          {c.phone && <bdi dir="ltr">{formatIsraeliPhone(c.phone)}</bdi>}
+        </span>
         <span className={cn(CELL, 'w-32 text-sm text-ink-muted lg:w-auto')}>{summary(c)}</span>
         <span className={cn(CELL, 'flex w-36 justify-start lg:w-auto')}>
           {c.attribution && <SourceBadge source={c.attribution.source} name={named} />}
