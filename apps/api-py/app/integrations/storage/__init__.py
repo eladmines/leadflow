@@ -1,4 +1,4 @@
-"""Object storage for uploaded media (apps/api/src/integrations/storage).
+"""Object storage for uploaded media.
 
 Cloudflare R2 is added at deployment behind this same interface.
 """

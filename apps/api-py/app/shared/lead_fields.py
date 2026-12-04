@@ -373,18 +373,3 @@ def diff_custom_fields(before: dict[str, Any], after: dict[str, Any]) -> list[di
 LEAD_FIELD_FILTER_PARAM_RE = re.compile(
     r"^cf\[([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})\](?:\[(from|to)\])?\Z", re.I
 )
-
-
-def parse_lead_field_filter_params(params: list[tuple[str, str]]) -> dict[str, dict[str, str]]:
-    """`parseLeadFieldFilterParams`: `cf[...]` pairs → `{fieldId: {value|from|to}}`; other params
-    and empty values are ignored."""
-    out: dict[str, dict[str, str]] = {}
-    for key, raw in params:
-        m = LEAD_FIELD_FILTER_PARAM_RE.match(key)
-        value = js_trim(raw)
-        if not m or not value:
-            continue
-        fid = m.group(1).lower()
-        part = m.group(2) or "value"
-        out.setdefault(fid, {})[part] = value
-    return out

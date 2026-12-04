@@ -1,6 +1,5 @@
 """In-app notifications (D-097): a bell with the unread count and a list, plus pop-ups.
-
-Port of apps/api/src/modules/notifications/service.ts. Each notification is for one user in one
+Each notification is for one user in one
 business; the server decides who gets it using the same visibility rules as the rest of the CRM.
 """
 

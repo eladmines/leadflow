@@ -62,8 +62,6 @@ export const connectWhatsAppRequestSchema = z.object({
   accessToken: z.string().trim().min(20, channelsMessages.tokenRequired).max(4000),
 });
 export type ConnectWhatsAppRequest = z.infer<typeof connectWhatsAppRequestSchema>;
-
-export const facebookStartResponseSchema = z.object({ url: z.string().url() });
 export const facebookPagesResponseSchema = z.object({
   /** `instagram`: the Page's linked Instagram account (@username), if it has one. */
   pages: z.array(
@@ -134,5 +132,4 @@ export const emailInboundSchema = z.object({
   receivedAt: z.string().datetime().optional(),
 });
 export type EmailInbound = z.infer<typeof emailInboundSchema>;
-export const emailInboundPath = '/api/v1/integrations/email/inbound';
 export const EMAIL_SIGNATURE_HEADER = 'x-leadflow-signature';

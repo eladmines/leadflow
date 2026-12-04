@@ -1,6 +1,5 @@
 """Services and appointments (F17), plus the booking paths used by the WhatsApp bot and the website.
-
-Port of apps/api/src/modules/appointments/service.ts. Appointments never overlap for one staff
+Appointments never overlap for one staff
 member: a per-staff advisory lock makes two simultaneous bookings for the same slot impossible.
 """
 

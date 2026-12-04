@@ -11,13 +11,6 @@ from app.modules.auth.schemas import _Request
 
 QUOTE_STATUSES = ("DRAFT", "SENT", "ACCEPTED", "REJECTED")
 QuoteStatus = Literal["DRAFT", "SENT", "ACCEPTED", "REJECTED"]
-QUOTE_STATUS_LABELS = {
-    "DRAFT": "טיוטה",
-    "SENT": "נשלחה",
-    "ACCEPTED": "אושרה",
-    "REJECTED": "נדחתה",
-    "EXPIRED": "פג תוקף",
-}
 DEFAULT_VAT_RATE = 18  # Israeli VAT (18% since 1/2025); 0 = no VAT
 QUOTE_TOKEN_PATTERN = re.compile(r"^[A-Za-z0-9_-]{43}$")
 QUOTE_WEB_PATH = "/q"

@@ -1,4 +1,4 @@
-"""Businesses (F02), ported from apps/api/src/modules/businesses/businesses.test.ts."""
+"""Businesses (F02)."""
 
 import re
 

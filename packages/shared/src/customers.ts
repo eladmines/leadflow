@@ -50,8 +50,6 @@ export const customerSchema = z.object({
   bookings: z.array(customerBookingSchema),
 });
 export type Customer = z.infer<typeof customerSchema>;
-
-export const customerListQuerySchema = z.object({ q: z.string().trim().max(100).optional() });
 export const customerListResponseSchema = z.object({ customers: z.array(customerSchema) });
 export type CustomerListResponse = z.infer<typeof customerListResponseSchema>;
 

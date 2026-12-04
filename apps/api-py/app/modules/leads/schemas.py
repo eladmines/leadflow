@@ -188,15 +188,6 @@ def _strict_bool(v: Any) -> bool:
     return v
 
 
-def _enum(values: tuple[str, ...], message: str):
-    def check(v: Any) -> str:
-        if v not in values:
-            raise ValueError(message)
-        return v
-
-    return check
-
-
 Name = Annotated[str, BeforeValidator(_name)]
 OptionalText = Annotated[str | None, BeforeValidator(_optional_text)]
 OptionalPhone = Annotated[str | None, BeforeValidator(_optional_phone)]

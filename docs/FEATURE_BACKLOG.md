@@ -23,7 +23,7 @@ Smallest complete customer journey: **register → onboard → build site → pu
 | F13 | Plans, trial, billing & quotas                          | High               | F02, O-004        | F14           | Full pipeline                       | Planned                                             |
 | F14 | Data export, deletion & retention                       | Beta-required      | F08, O-007        | F13           | Full pipeline                       | Planned                                             |
 | F15 | Ops hardening: monitoring, backups, audit views         | Beta-required      | F00               | any           | Backend → QA                        | Planned                                             |
-| F16 | AI agent (suggestions first) + hard budget              | Medium             | F12, F13          | F17–F19       | Full pipeline                       | **In progress** — slice 1: suggested replies with a self-hosted model (Ollama) + monthly cap ([spec](features/F16.md)); groundwork: business knowledge + "עוזר AI" page (D-225, D-226); later: auto-reply, handoff, consider merging with Automations |
+| F16 | AI agent (suggestions first) + hard budget              | Medium             | F12, F13          | F17–F19       | Full pipeline                       | **In progress** — slice 1: suggested replies with a self-hosted model (Ollama) + monthly cap; slice 2: "ask your business" ([spec](features/F16.md)); groundwork: business knowledge + "עוזר AI" page (D-225, D-226); later: auto-reply, handoff, consider merging with Automations |
 | F17 | Appointments / calendar                                 | Medium             | F08               | F16           | Full pipeline                       | **Done**                                            |
 | F18 | Quotes                                                  | Medium             | F08               | F16           | Full pipeline                       | **Done**                                            |
 | F19 | Preset automations                                      | Medium             | F08, F10          | F16           | Full pipeline                       | Planned                                             |
@@ -41,6 +41,7 @@ Smallest complete customer journey: **register → onboard → build site → pu
 | F33 | Domain expiry of the existing website, with reminders (D-193) | Medium             | D-094             | F16           | Full pipeline              | **Built** (needs outbound TCP 43 for `.il`)         |
 | F34 | [Custom lead fields](features/F34.md) (D-203)            | High               | F08               | F16           | Full pipeline              | **Built**                                           |
 | F28 | Instagram DMs → conversations and leads (D-187)         | High               | F23, F24, F25     | F16           | Full pipeline                       | **Built**                                           |
+| F35 | [Linked tasks and automatic follow-ups](features/F35.md) (D-212..D-216) | High | F08, F10, F17, F18 | F16 | Full pipeline | **Built** |
 | F36 | [Lead discovery](features/F36.md) (D-237..D-241)       | High               | F08, F16          | —             | Full pipeline              | **Built** (QA, authorised sources open) |
 
 ## Known issues

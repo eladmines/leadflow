@@ -1,7 +1,6 @@
 """Quotes (F18): created from a lead, with line items, quantity, price, discount, VAT and notes;
 draft → sent (private link / email) → accepted or rejected; validity date.
-
-Port of apps/api/src/modules/quotes/service.ts. Money is in agorot (integers).
+Money is in agorot (integers).
 """
 
 import asyncio

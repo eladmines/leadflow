@@ -1,4 +1,4 @@
-"""Site builder API and publishing (F04, F06), ported from apps/api/src/modules/sites/*.test.ts."""
+"""Site builder API and publishing (F04, F06)."""
 
 import re
 import uuid

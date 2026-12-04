@@ -1,4 +1,4 @@
-"""Quotes (F18), ported from apps/api/src/modules/quotes/quotes.test.ts."""
+"""Quotes (F18)."""
 
 import asyncio
 

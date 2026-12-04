@@ -5,48 +5,6 @@ import { z } from 'zod';
  * the registry (RDAP, or ISOC-IL's WHOIS for `.il`); never typed in by hand.
  */
 
-/** Two-label public suffixes we meet (`name.co.il` is the domain, not `co.il`). */
-const SECOND_LEVEL = new Set([
-  'co.il',
-  'org.il',
-  'net.il',
-  'ac.il',
-  'muni.il',
-  'k12.il',
-  'gov.il',
-  'idf.il',
-  'co.uk',
-  'org.uk',
-  'me.uk',
-  'ac.uk',
-  'com.au',
-  'net.au',
-  'org.au',
-  'co.nz',
-  'com.br',
-  'co.za',
-  'co.jp',
-  'com.tr',
-]);
-
-/** `https://www.shiran.co.il/about` → `shiran.co.il`; null when it isn't a normal domain name. */
-export function registrableDomain(input: string | null | undefined): string | null {
-  if (!input) return null;
-  let host: string;
-  try {
-    host = new URL(/^[a-z][a-z0-9+.-]*:\/\//i.test(input) ? input : `https://${input}`).hostname;
-  } catch {
-    return null;
-  }
-  host = host.toLowerCase().replace(/\.$/, '');
-  // No IP addresses, no single labels (localhost), nothing with unusual characters.
-  if (!/^[a-z0-9-]+(\.[a-z0-9-]+)+$/.test(host) || /^\d+(\.\d+){3}$/.test(host)) return null;
-  const labels = host.split('.');
-  const suffixLabels = SECOND_LEVEL.has(labels.slice(-2).join('.')) ? 2 : 1;
-  if (labels.length <= suffixLabels) return null;
-  return labels.slice(-(suffixLabels + 1)).join('.');
-}
-
 /** The reminders, in days before the expiry (0 = the day it expires, or after). */
 export const DOMAIN_REMINDER_DAYS = [60, 30, 7, 0] as const;
 

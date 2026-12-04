@@ -1,7 +1,4 @@
-"""Follow-up tasks (F10): title, assignee, due time, status, optional lead link, email reminder.
-
-Port of apps/api/src/modules/tasks/service.ts.
-"""
+"""Follow-up tasks (F10): title, assignee, due time, status, optional lead link, email reminder."""
 
 import logging
 import re

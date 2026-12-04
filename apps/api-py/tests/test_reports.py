@@ -1,4 +1,4 @@
-"""Reports summary, ported from apps/api/src/modules/reports/reports.test.ts."""
+"""Reports summary."""
 
 import uuid
 from datetime import UTC, datetime, timedelta

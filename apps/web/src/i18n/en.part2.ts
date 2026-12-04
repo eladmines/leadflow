@@ -113,8 +113,6 @@ export const enPart2: Record<string, string> = {
   'אישור ההצעה': 'Accept quote',
   'הורדה כ־PDF / הדפסה': 'Download PDF / print',
   'טוענים את ההצעה…': 'Loading the quote…',
-  'כדי ליצור הצעת מחיר, פתחו ליד ובחרו "הצעת מחיר חדשה".':
-    'To create a quote, open a lead and choose "New quote".',
   'כל ההצעות': 'All quotes',
   'הצעת מחיר מס׳ {0}': 'Quote #{0}',
   עבור: 'for',
@@ -156,15 +154,12 @@ export const enPart2: Record<string, string> = {
   'שליחה ב־WhatsApp': 'Send on WhatsApp',
   'הקישור הועתק': 'Link copied',
   'העתקת הקישור': 'Copy link',
-  'כל ההצעות של העסק. הצעה חדשה נפתחת מתוך כרטיס הליד.':
-    "All of the business's quotes. A new quote starts from a lead.",
   'סינון לפי סטטוס': 'Filter by status',
   הכול: 'All',
   'הצעות ממתינות לתשובה ·': 'Quotes awaiting a reply ·',
   'טוענים הצעות…': 'Loading quotes…',
   'אין הצעות בסטטוס הזה': 'No quotes with this status',
   'עדיין אין הצעות מחיר': 'No quotes yet',
-  'פתחו ליד מ"לידים" ובחרו "הצעת מחיר חדשה".': 'Open a lead from "Leads" and choose "New quote".',
   כותרת: 'Title',
   סטטוס: 'Status',
   '7 ימים': '7 days',
@@ -199,7 +194,6 @@ export const enPart2: Record<string, string> = {
   'יום אחד': '1 day',
   '{0} ימים': '{0} days',
   'השינויים נשמרו': 'Changes saved',
-  'הגדרות וחיוב': 'Settings & billing',
   'פרטי העסק כפי שיוצגו ללקוחות באתר ובפניות.':
     'Business details as customers see them on the website and in inquiries.',
   'רק בעל/ת העסק יכול/ה לשנות את ההגדרות. אפשר לצפות בפרטים.':

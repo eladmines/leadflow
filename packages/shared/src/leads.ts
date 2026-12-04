@@ -395,11 +395,6 @@ export const pipelineStageSchema = z.object({
 export type PipelineStage = z.infer<typeof pipelineStageSchema>;
 export const pipelineResponseSchema = z.object({ stages: z.array(pipelineStageSchema) });
 export type PipelineResponse = z.infer<typeof pipelineResponseSchema>;
-
-export const duplicateQuerySchema = z.object({
-  phone: z.string().trim().max(30).optional(),
-  email: z.string().trim().max(254).optional(),
-});
 export const duplicateContactSchema = z.object({
   id: z.string().uuid(),
   name: z.string(),

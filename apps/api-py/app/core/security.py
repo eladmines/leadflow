@@ -1,4 +1,4 @@
-"""Password hashing and tokens (apps/api/src/lib/crypto.ts).
+"""Password hashing and tokens.
 
 argon2id with the OWASP baseline (m = 19 MiB, t = 2, p = 1). The PHC strings are the same
 format the Node API stored, so existing accounts verify unchanged.

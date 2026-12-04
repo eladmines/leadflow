@@ -5,8 +5,7 @@ business's language (D-143). A customer who doesn't book gets the business's sho
 ("in the meantime, take a look", D-106). Event businesses (DJ, catering, photography) use the
 event-request flow instead (D-107): event type → date (typed) → part of day → guests → area → a
 request the team confirms.
-
-Port of apps/api/src/modules/whatsapp/bot.ts. The conversation state lives in plain dataclasses
+The conversation state lives in plain dataclasses
 (not ORM rows), so a rollback never leaves the bot holding expired objects.
 """
 

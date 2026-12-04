@@ -63,9 +63,6 @@ export const aiSettingsSchema = z.object({
   enabled: enabled.default(false),
   tone: tone.default('friendly'),
 });
-export type AiSettings = z.infer<typeof aiSettingsSchema>;
-
-export const defaultAiSettings: AiSettings = { enabled: false, tone: 'friendly' };
 
 /** PUT body: the whole settings object, both keys required (a missing key is a 400, never "off"). */
 export const updateAiSettingsRequestSchema = z.object({ enabled, tone });

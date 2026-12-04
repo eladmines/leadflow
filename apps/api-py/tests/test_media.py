@@ -1,4 +1,4 @@
-"""Media (F05), ported from apps/api/src/modules/media/media.test.ts."""
+"""Media (F05)."""
 
 import io
 import os

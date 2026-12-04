@@ -1,6 +1,5 @@
 """F33: when the business's website domain expires, and the 60/30/7-day reminders.
-
-Port of apps/api/src/modules/domain/{service,watch,routes}.ts. A domain is looked up at most once
+A domain is looked up at most once
 a day (the registries ask for no high-volume automated use).
 """
 

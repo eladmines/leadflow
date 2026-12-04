@@ -1,4 +1,4 @@
-"""Follow-up tasks (F10), ported from apps/api/src/modules/tasks/tasks.test.ts."""
+"""Follow-up tasks (F10)."""
 
 import asyncio
 from datetime import UTC, datetime, timedelta

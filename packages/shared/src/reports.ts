@@ -4,13 +4,6 @@ import { ATTRIBUTION_SOURCES } from './attribution';
 
 /** F20 (lite) — basic reports from real CRM data (PRD §10). */
 export const REPORT_RANGES = [7, 30, 90] as const;
-
-export const reportQuerySchema = z.object({
-  days: z.coerce
-    .number()
-    .refine((d) => (REPORT_RANGES as readonly number[]).includes(d))
-    .default(30),
-});
 const attributionRow = z.object({
   source: z.enum([...ATTRIBUTION_SOURCES, 'unknown']),
   /** utm_source / referring host when the source is `utm` / `referral`. */

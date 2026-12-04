@@ -1,4 +1,4 @@
-"""CSV for spreadsheets (apps/api/src/lib/csv.ts): UTF-8 with a BOM (so Excel shows Hebrew), CRLF
+"""CSV for spreadsheets: UTF-8 with a BOM (so Excel shows Hebrew), CRLF
 rows, RFC 4180 quoting. Cells starting with = + - @ tab or CR are prefixed with ' so Excel never
 runs them as formulas (CSV injection: a lead could type `=HYPERLINK(...)` into the website form)."""
 

@@ -27,14 +27,6 @@ export const FULL_NAME_MIN_LENGTH = 2;
 export const FULL_NAME_MAX_LENGTH = 100;
 
 const MINUTE_MS = 60_000;
-const HOUR_MS = 60 * MINUTE_MS;
-const DAY_MS = 24 * HOUR_MS;
-
-/** Sliding idle expiry of a session. */
-export const SESSION_IDLE_TTL_MS = 30 * DAY_MS;
-/** Hard cap on a session's lifetime, regardless of activity. Also the cookie Max-Age. */
-export const SESSION_ABSOLUTE_TTL_MS = 90 * DAY_MS;
-export const EMAIL_VERIFY_TOKEN_TTL_MS = 24 * HOUR_MS;
 export const PASSWORD_RESET_TOKEN_TTL_MS = 30 * MINUTE_MS;
 
 /**
@@ -208,33 +200,6 @@ export const meResponseSchema = z.object({
   emailVerification: z.boolean().optional(),
 });
 export type MeResponse = z.infer<typeof meResponseSchema>;
-
-// ---------------------------------------------------------------------------
-// Audit actions recorded by F01
-// ---------------------------------------------------------------------------
-
-export const authAuditActions = [
-  'auth.register',
-  'auth.login.succeeded',
-  'auth.login.failed',
-  'auth.logout',
-  'auth.email_verification.sent',
-  'auth.email.verified',
-  'auth.password_reset.requested',
-  'auth.password_reset.completed',
-  'auth.profile.updated',
-  'auth.password.changed',
-] as const;
-export type AuthAuditAction = (typeof authAuditActions)[number];
-
-// ---------------------------------------------------------------------------
-// Account settings
-// ---------------------------------------------------------------------------
-
-export const accountMessages = {
-  currentPasswordWrong: 'הסיסמה הנוכחית שגויה',
-  samePassword: 'הסיסמה החדשה זהה לנוכחית',
-} as const;
 
 export const updateProfileRequestSchema = z.object({ fullName: fullNameSchema });
 export type UpdateProfileRequest = z.infer<typeof updateProfileRequestSchema>;

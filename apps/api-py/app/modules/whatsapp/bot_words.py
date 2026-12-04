@@ -1,5 +1,5 @@
 """What the booking bot says, in the business's language (D-143), and the date wording the
-customer sees. Port of WORDS in apps/api/src/modules/whatsapp/bot.ts; dates reproduce ICU's
+customer sees. Dates reproduce ICU's
 `he-IL` / `en-GB` output (hard-coded, like the rest of the port)."""
 
 from datetime import date as _date

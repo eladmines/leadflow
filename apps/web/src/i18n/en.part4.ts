@@ -142,11 +142,6 @@ export const enPart4: Record<string, string> = {
     "Business details, opening hours (which decide the hours offered for appointments) and service areas, all in one tab, each card with its own save button. The second tab: channels (connecting the business's WhatsApp and Facebook page).",
   // D-207 – D-210: lead page in cards, next action = nearest task, value from quotes.
   'יש שינויים שלא נשמרו': 'Unsaved changes',
-  'הפעולה הבאה': 'Next action',
-  'הפעולה הבאה:': 'Next action:',
-  'אחראי:': 'Assignee:',
-  'אין פעולה הבאה. כדאי להוסיף משימה כדי לא לשכוח לחזור ללקוח.':
-    'No next action. Add a task so you remember to get back to the customer.',
   '+ משימה': '+ Task',
   '+ פגישה': '+ Appointment',
   '+ הצעה': '+ Quote',
@@ -157,9 +152,6 @@ export const enPart4: Record<string, string> = {
   'אין לך הרשאה לראות את הפגישות של הליד הזה.':
     "You don't have permission to see this lead's appointments.",
   'הפגישות של הליד': "Lead's appointments",
-  'ערך הליד, לפי הצעות המחיר': "The lead's value, from its quotes",
-  'נסגר (הצעות שאושרו)': 'Won (accepted quotes)',
-  'פתוח (ההצעה האחרונה שנשלחה)': 'Open (latest sent quote)',
   'טוענים את הצעות המחיר…': 'Loading quotes…',
   'אין לך הרשאה לראות את הצעות המחיר של הליד הזה.':
     "You don't have permission to see this lead's quotes.",
@@ -173,12 +165,7 @@ export const enPart4: Record<string, string> = {
   'לצאת בלי לשמור': 'Leave without saving',
   'לפי הצעות המחיר': 'From quotes',
   '{0} בהצעות פתוחות · לפי הצעות מחיר': '{0} in open quotes · from quotes',
-  // D-211: a simpler lead page.
-  'אין עדיין פרטים על הבקשה.': 'No details about the request yet.',
   'מה ביקשו': 'What they asked for',
-  'עוד לא מולאו פרטים. אפשר להוסיף אותם ב"עריכה".':
-    'No details filled in yet. Add them with "Edit".',
-  'עוד לא מולאו פרטים.': 'No details filled in yet.',
   '{0} פתוח / {1} נסגר': '{0} open / {1} won',
   'כל המשימות ({0})': 'All tasks ({0})',
   'כל המשימות': 'All tasks',
@@ -187,18 +174,7 @@ export const enPart4: Record<string, string> = {
   התקשרות: 'Call',
   נוצר: 'Created',
   'עדיין אין הערות.': 'No notes yet.',
-  'עוד פרטים': 'More details',
   'פעולות מהירות': 'Quick actions',
-  'המשימה הפתוחה הקרובה: מה לעשות, מתי ומי אחראי. "בוצע" מסמן אותה, "+ משימה" מוסיף חדשה, ושאר המשימות ב"כל המשימות".':
-    'The nearest open task: what to do, when and who\'s responsible. "Done" marks it, "+ Task" adds a new one, and the other tasks are under "All tasks".',
-  'השיחה עם הלקוח (אפשר לענות בוואטסאפ עד 24 שעות מההודעה האחרונה שלו) וההערות של הצוות.':
-    "The conversation with the customer (you can reply on WhatsApp up to 24 hours after their last message) and the team's notes.",
-  'מה הלקוח כתב והפרטים שמילאתם. "עריכה" פותחת את הטופס, ושומרים בכפתור "שמירה".':
-    'What the customer wrote and the details you filled in. "Edit" opens the form; save with "Save".',
-  'מי הלקוח, באיזה שלב הוא, וכפתורים להתקשר או לכתוב לו בוואטסאפ.':
-    "Who the customer is, which stage they're in, and buttons to call them or write on WhatsApp.",
-  'עוד בלחיצה': 'More, one click away',
-  'שיחה והערות': 'Conversation and notes',
   'WhatsApp: מעבר לשיחה בעמוד': 'WhatsApp: go to the conversation on this page',
   'WhatsApp: פתיחה בחלון חדש': 'WhatsApp: opens in a new window',
   // D-212: two-column lead page on wide screens.
@@ -207,9 +183,6 @@ export const enPart4: Record<string, string> = {
   '{0} אירועים': '{0} events',
   'ליד מ־{0}': 'Lead from {0}',
   'לידים קשורים': 'Related leads',
-  'מאפייני הליד': 'Lead properties',
-  מאפיינים: 'Properties',
-  'ערך לפי הצעות מחיר': 'Value from quotes',
   // F35: linked tasks and automatic follow-ups.
   'אין לך הרשאה לראות את המשימות האלה.': "You don't have permission to see these tasks.",
   'אין משימות על ההצעה הזו.': 'No tasks on this quote.',
@@ -228,13 +201,6 @@ export const enPart4: Record<string, string> = {
     'Follow-up tasks the system writes and closes for you. Tasks you add yourselves never close by themselves.',
   'רק בעלי העסק ומנהלים יכולים לשנות את ההגדרות האלה.':
     'Only owners and managers can change these settings.',
-  'אין משימות פתוחות מהסוג הזה': 'No open tasks of this type',
-  'אישור פגישות': 'Appointment confirmations',
-  'אפשר לבחור סוג אחר, או "כל הסוגים".': 'Choose another type, or "All types".',
-  ידניות: 'Manual',
-  'כל הסוגים': 'All types',
-  'מעקב אחרי הצעות': 'Quote follow-ups',
-  'סוג משימה': 'Task type',
   אוטומטית: 'Automatic',
   'הצעה #{0}': 'Quote #{0}',
   'הצעה מקושרת': 'Linked quote',
@@ -267,31 +233,20 @@ export const enPart4: Record<string, string> = {
   '{0} פתוח · {1} נסגר': '{0} open · {1} won',
   // D-219: tabs with counts and a communication panel.
   '{0}, {1} הודעות חדשות': '{0}, {1} new messages',
-  'אין פרטי קשר לליד הזה.': 'No contact details for this lead.',
   הליד: 'The lead',
   הערה: 'Note',
   'הערות, {0}': 'Notes, {0}',
   הצעות: 'Quotes',
   'הצעות, {0} · {1} פתוח': 'Quotes, {0} · {1} open',
   'הצעות, {0}': 'Quotes, {0}',
-  'השיחה בעמוד הזה': 'Conversation on this page',
   'ממתין לתשובה שלך:': 'Waiting for your reply:',
   משימה: 'Task',
   'משימות, {0} פתוחות': 'Tasks, {0} open',
   'נפתח בחלון חדש': 'Opens in a new window',
-  'עדיין אין כאן הערות, משימות, הצעות או פגישות. הכפתור + מוסיף את הראשון.':
-    'No notes, tasks, quotes or appointments yet. The + button adds the first one.',
   'שיחה, הערות ומשימות': 'Conversation, notes and tasks',
   'פגישות, {0} קרובות': 'Appointments, {0} upcoming',
   תקשורת: 'Communication',
   'הכול בלשוניות': 'Everything in tabs',
-  'המשימה הפתוחה הקרובה: מה לעשות, מתי ומי אחראי. "בוצע" מסמן אותה ו"+ משימה" מוסיף חדשה.':
-    'The nearest open task: what to do, when and who\'s responsible. "Done" marks it and "+ Task" adds a new one.',
-  'הפרטים בצד': 'The details at the side',
-  'השיחה, ההערות, המשימות, ההצעות והפגישות, כל אחד עם המספר שלו. לשונית ריקה לא מוצגת, והכפתור + מוסיף פריט חדש.':
-    'The conversation, notes, tasks, quotes and appointments, each with its count. An empty tab is hidden, and the + button adds a new item.',
-  'תקשורת (וואטסאפ, טלפון ואימייל), פרטי הליד והשדות שלכם. בסוף, ב"עוד": לידים קשורים והיסטוריה.':
-    'Communication (WhatsApp, phone and email), the lead\'s details and your fields. At the end, under "More": related leads and history.',
   // D-220: one column, a lead-info tab.
   מידע: 'Info',
   'מידע, השיחה, ההערות, המשימות, ההצעות והפגישות, כל אחד עם המספר שלו. הכפתור + מוסיף פריט חדש.':

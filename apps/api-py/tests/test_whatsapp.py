@@ -1,5 +1,4 @@
-"""WhatsApp (F12 POC): webhook, leads from messages, replies, inbox and classification
-(ported from apps/api/src/modules/whatsapp/whatsapp.test.ts)."""
+"""WhatsApp (F12 POC): webhook, leads from messages, replies, inbox and classification."""
 
 import json
 import time

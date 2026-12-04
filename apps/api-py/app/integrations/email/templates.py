@@ -1,4 +1,4 @@
-"""Email templates (apps/api/src/integrations/email/templates.ts), Hebrew or English.
+"""Email templates, Hebrew or English.
 
 Account emails (verify, reset, password changed) use the language of the app the person used.
 """

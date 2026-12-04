@@ -1,4 +1,4 @@
-"""Audit log writes (apps/api/src/modules/audit/service.ts)."""
+"""Audit log writes."""
 
 import logging
 import uuid

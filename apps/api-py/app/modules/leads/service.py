@@ -1,6 +1,5 @@
 """Leads and CRM (F07 capture, F08 CRM), customers (D-163) and spreadsheet import (D-179).
-
-Port of apps/api/src/modules/leads/service.ts. Tenant reads and writes are keyed by
+Tenant reads and writes are keyed by
 `ctx.business_id`; employees see only leads assigned to them.
 """
 

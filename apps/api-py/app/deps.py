@@ -1,6 +1,6 @@
 """Request dependencies: session auth, tenant scope and permission checks.
 
-Mirrors apps/api/src/plugins/{session,tenant}.ts. Tenant routes live on `tenant_router`; the
+Tenant routes live on `tenant_router`; the
 business id comes only from the URL and only after membership is verified (404 for outsiders).
 """
 

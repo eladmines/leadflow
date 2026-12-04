@@ -86,16 +86,3 @@ def format_israeli_phone(e164: str) -> str:
     local = f"0{e164[4:]}"
     prefix = 3 if len(local) == 10 else 2
     return f"{local[:prefix]}-{local[prefix:]}"
-
-
-def split_phone(e164: str | None) -> tuple[str | None, str]:
-    """E.164 → its country and the national part for editing (Israeli numbers in local form)."""
-    if not e164:
-        return None, ""
-    digits = _digits(e164)
-    c = _country_by_digits(digits) if e164.startswith("+") else None
-    if c is None:
-        return None, e164
-    if c[0] == "IL":
-        return "IL", format_israeli_phone(e164)
-    return ("US" if c[1] == "1" else c[0]), digits[len(c[1]) :]

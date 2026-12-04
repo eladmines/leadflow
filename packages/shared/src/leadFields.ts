@@ -289,7 +289,6 @@ export const createLeadFieldRequestSchema = z
     max: v.type === 'number' ? (v.max ?? null) : null,
   }));
 export type CreateLeadFieldRequest = z.input<typeof createLeadFieldRequestSchema>;
-export type CreateLeadFieldInput = z.output<typeof createLeadFieldRequestSchema>;
 
 /**
  * PATCH /lead-fields/:fieldId. Every key optional. `type` is refused (it can't change).
@@ -595,7 +594,6 @@ export const leadUpdatedActivityDataSchema = z.object({
   fields: z.array(z.string()),
   customFields: z.array(customFieldChangeSchema).optional(),
 });
-export type LeadUpdatedActivityData = z.infer<typeof leadUpdatedActivityDataSchema>;
 
 /** The changes between two sets of stored values, in key order of `after` then removed keys. */
 export function diffCustomFields(

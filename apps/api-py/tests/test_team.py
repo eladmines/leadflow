@@ -1,4 +1,4 @@
-"""Team invitations (F09), ported from apps/api/src/modules/team/team.test.ts."""
+"""Team invitations (F09)."""
 
 import logging
 

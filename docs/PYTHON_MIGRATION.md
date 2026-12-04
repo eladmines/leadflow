@@ -1,5 +1,8 @@
 # Backend migration: Node (Fastify) to Python (FastAPI)
 
+**Done: a historical record.** `apps/api` no longer exists. Paths, tools and test counts below describe
+the port as it happened; for how things work today see `ARCHITECTURE.md`.
+
 Strategy: **strangler, module by module.** `apps/api-py` (FastAPI, SQLAlchemy 2 async, Alembic,
 Pydantic v2) grows beside `apps/api`. Each module is ported with its tests, then its routes are
 served by Python and removed from Node. Node is deleted when the last module moves.
@@ -33,7 +36,7 @@ schemas, and the web app's TypeScript types are generated from FastAPI's OpenAPI
 | channels: Settings → Channels (WhatsApp token, Facebook/Instagram sign-in with signed state, Gmail sign-in, forwarding address, disconnect), sealed tokens (AES-256-GCM, same format as Node), Meta/Gmail/WhatsApp/Messenger clients with in-memory fakes | done (8 tests) |
 | whatsapp messaging: Meta webhooks (WhatsApp, Messenger, Instagram, signed), inbound email webhook, Gmail sync, leads from messages, replies with the 24-hour window, inbox and number classification, unified conversations (WhatsApp, Facebook, Instagram, email) | done (59 tests) |
 | whatsapp bot: booking bot (services → day → time, event requests, owner questions, call-backs, cancelling, showcase with photos and video, abandoned-conversation nudges), automatic replies and statuses, bot settings routes; default texts per industry and language generated from the TypeScript (`tools/gen_bot_data.mjs`) | done (42 tests) |
-| Alembic baseline (the Prisma migrations in order; an empty database built with it matches the Prisma-built schema exactly: columns, indexes, constraints, enums, trigger; checked with `tools/compare_schemas.py`) | done |
+| Alembic baseline (the Prisma migrations in order; an empty database built with it matches the Prisma-built schema exactly: columns, indexes, constraints, enums, trigger; checked at the time with a one-off schema comparison script) | done |
 | Deployment: `apps/api-py/Dockerfile` (web build + API in one image, one port), `scripts/prepare_db.py` (stamps a Prisma-migrated database at the baseline, then `alembic upgrade head`; tried on an empty and a Prisma-style database), `render.python.yaml` (not active until cutover), production config rules (APP_URL / RENDER_EXTERNAL_URL, FORM_TOKEN_SECRET, secure cookies, default web origin), a Python job in CI. The image itself was not built here (no access to the base images) | done |
 | Web types from OpenAPI: `apps/api-py/scripts/export_openapi.py` → `openapi.json` → `pnpm --filter @simplecatch/web api:types` → `apps/web/src/api/generated.ts`. `apps/web/src/api/compat.ts` is a compile-time check that 36 responses (leads, tasks, appointments, quotes, customers, notifications, reports, businesses, sites, team, channels, conversations, WhatsApp) are usable as the web's current shared types and that 30 request bodies the web sends are accepted by the API's models; it found the Pydantic models too loose (plain strings, untyped attribution, `null` where the web expects "absent"), now fixed with Literals, an `Attribution` model and `Wire` (optional fields left out when empty). CI fails when either generated file is stale | done |
 | Cutover: `apps/api` deleted (its stock images moved to `apps/api-py/assets`, the demo-data and webhook simulators ported to `apps/api-py/scripts`), `render.yaml` runs the API on the existing Node-runtime Render service (Node builds the web app, uv installs Python and the dependencies next to the code; Render can't switch an existing service to Docker, and the first attempt at that failed), the Docker image stays for hosts that run Docker, CI and Playwright run on the Python API, root scripts and docs updated. The full browser suite ran against the Python API (50 of 51 on the first complete run, the last one a timing flake that passes alone) and found five real differences, all fixed: `WEB_ORIGINS` list parsing, a 5 s SMTP delay, the dev server's IPv4/IPv6 binding and the second (sites) port | done |
@@ -52,6 +55,6 @@ New changes are hand-written revisions (`uv run alembic revision -m "..."`), kee
 ```
 cd apps/api-py
 uv sync
-uv run pytest            # uses TEST_DATABASE_URL, or apps/api/.env
+uv run pytest            # uses TEST_DATABASE_URL, from the environment or apps/api-py/.env
 uv run uvicorn app.server:create_server --factory --reload --port 4001   # API + customer sites on one port
 ```

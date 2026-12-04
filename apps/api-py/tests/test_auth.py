@@ -1,4 +1,4 @@
-"""Auth, ported from apps/api/src/modules/auth/*.test.ts."""
+"""Auth."""
 
 import asyncio
 import re

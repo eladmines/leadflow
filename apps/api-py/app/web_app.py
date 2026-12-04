@@ -1,7 +1,7 @@
 """Serves the built web app (apps/web/dist) from the API's own port, so one service hosts everything
 and the session cookie stays same-origin. Real files are sent as they are (hashed `/assets/*` cached
 for a year); any other page path gets index.html for the client router. Returns None for requests it
-doesn't own (the API's JSON 404 answers those). Port of apps/api/src/lib/web-app.ts."""
+doesn't own (the API's JSON 404 answers those)."""
 
 import asyncio
 from pathlib import Path

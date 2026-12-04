@@ -1,4 +1,4 @@
-"""Appointments (F17), ported from apps/api/src/modules/appointments/appointments.test.ts."""
+"""Appointments (F17)."""
 
 import asyncio
 import uuid

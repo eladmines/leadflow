@@ -158,9 +158,6 @@ export const quoteListQuerySchema = z.object({
 });
 export type QuoteListQuery = z.input<typeof quoteListQuerySchema>;
 
-export const sendQuoteRequestSchema = z.object({ email: z.boolean().default(false) });
-export const decideQuoteRequestSchema = z.object({ status: z.enum(['ACCEPTED', 'REJECTED']) });
-
 /** What the customer sees on the quote page (no internal ids). */
 export const publicQuoteSchema = z.object({
   number: z.number().int(),
@@ -183,7 +180,6 @@ export const publicQuoteSchema = z.object({
 export type PublicQuote = z.infer<typeof publicQuoteSchema>;
 export const publicQuoteResponseSchema = z.object({ quote: publicQuoteSchema });
 export type PublicQuoteResponse = z.infer<typeof publicQuoteResponseSchema>;
-export const publicDecisionRequestSchema = z.object({ decision: z.enum(['accept', 'reject']) });
 
 /** Unguessable link token (32 random bytes, base64url). */
 export const QUOTE_TOKEN_PATTERN = /^[A-Za-z0-9_-]{43}$/;

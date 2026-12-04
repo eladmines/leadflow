@@ -105,22 +105,8 @@ export const sendWhatsAppRequestSchema = z.object({
     .max(WHATSAPP_TEXT_MAX, whatsappMessages.textTooLong),
 });
 export type SendWhatsAppRequest = z.infer<typeof sendWhatsAppRequestSchema>;
-
-/** Pause or resume the booking bot for one customer (D-108). */
-export const pauseBotRequestSchema = z.object({ paused: z.boolean() });
 export const sendWhatsAppResponseSchema = z.object({ message: whatsappMessageSchema });
 export type SendWhatsAppResponse = z.infer<typeof sendWhatsAppResponseSchema>;
-
-// ---------------------------------------------------------------------------
-// Number classification (D-092)
-// ---------------------------------------------------------------------------
-
-/**
- * Known customers (an existing contact) are business numbers automatically; new numbers wait in the
- * inbox until the owner marks them business (→ contact + lead) or personal (messages deleted, number
- * ignored from then on). The choice is remembered.
- */
-export const WHATSAPP_NUMBER_STATUSES = ['UNCLASSIFIED', 'BUSINESS', 'PERSONAL'] as const;
 export const inboxNumberSchema = z.object({
   id: z.string().uuid(),
   /** WhatsApp: E.164. Messenger: an internal id, never shown. */
@@ -154,16 +140,6 @@ export const personalNumbersResponseSchema = z.object({
   ),
 });
 export type PersonalNumbersResponse = z.infer<typeof personalNumbersResponseSchema>;
-
-export const classifyNumberRequestSchema = z.object({ as: z.enum(['BUSINESS', 'PERSONAL']) });
-export type ClassifyNumberRequest = z.infer<typeof classifyNumberRequestSchema>;
-
-export const classifyNumberResponseSchema = z.object({
-  status: z.enum(WHATSAPP_NUMBER_STATUSES),
-  /** The lead the conversation now belongs to (business only). */
-  leadId: z.string().uuid().nullable(),
-});
-export type ClassifyNumberResponse = z.infer<typeof classifyNumberResponseSchema>;
 
 // ---------------------------------------------------------------------------
 // Booking bot (D-102)
@@ -348,7 +324,6 @@ export const botTextsSchema = z.object(
     typeof botTextSchema
   >,
 );
-export type BotTexts = Partial<Record<BotTextKey, string>>;
 
 /**
  * "In the meantime, take a look" (D-106): when a customer doesn't book — cancels, asks for the

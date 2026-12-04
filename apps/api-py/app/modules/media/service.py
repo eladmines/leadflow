@@ -1,4 +1,4 @@
-"""Image library of a business (F05). Port of apps/api/src/modules/media/service.ts."""
+"""Image library of a business (F05)."""
 
 import asyncio
 import re

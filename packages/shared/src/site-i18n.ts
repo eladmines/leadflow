@@ -271,7 +271,3 @@ export const siteText = (lang: SiteLanguage | undefined): SiteText => TEXT[lang 
 
 /** Fills `{0}` in a site text. */
 export const fill = (text: string, value: string | number) => text.replace('{0}', String(value));
-
-/** A form error in the site's language (shared schemas write them in Hebrew). */
-export const siteError = (lang: SiteLanguage | undefined, message: string) =>
-  siteText(lang).errors[message] ?? message;

@@ -1,7 +1,6 @@
 """Decodes an upload for real (the declared MIME type and file name are not trusted), then
 re-encodes it: auto-rotate, fit within MAX_IMAGE_EDGE, WebP, all metadata (EXIF/GPS) stripped.
-
-Port of apps/api/src/lib/images.ts (sharp → Pillow)."""
+"""
 
 import io
 import re

@@ -10,16 +10,6 @@ export const CONVERSATION_FILTERS = ['all', 'unread', 'new'] as const;
 export type ConversationFilter = (typeof CONVERSATION_FILTERS)[number];
 export const CONVERSATIONS_PAGE = 30;
 
-export const conversationListQuerySchema = z.object({
-  filter: z.enum(CONVERSATION_FILTERS).default('all'),
-  channel: channelSchema.optional(),
-  /** From the previous page's `nextCursor`. */
-  cursor: z
-    .string()
-    .regex(/^\d{13}_[0-9a-f-]{36}$/)
-    .optional(),
-});
-
 export const conversationSummarySchema = z.object({
   id: z.string().uuid(),
   channel: channelSchema,
@@ -59,8 +49,6 @@ export const conversationResponseSchema = z.object({
   replyUntil: z.string().datetime().nullable(),
 });
 export type ConversationResponse = z.infer<typeof conversationResponseSchema>;
-
-export const unreadConversationsResponseSchema = z.object({ unreadCount: z.number().int() });
 
 const base = (businessId: string) => `/api/v1/businesses/${businessId}/conversations`;
 export const conversationsApiPaths = {

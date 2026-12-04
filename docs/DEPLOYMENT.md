@@ -3,6 +3,9 @@
 Status: **Future plan, not what runs today** (written 2026-10-27). What runs today is the free test hosting
 on Render + Neon + Brevo (D-119, `docs/DEPLOY.md`, `render.yaml`) at `app.simplecatch.co.il`, with the landing
 page on a Cloudflare Worker (`apps/landing/README.md`). Fly.io, Cloudflare Pages, R2 and Resend below are not set up.
+It also predates the move to Python: the Node, Prisma and `SMTP_*`/R2 build items in §3 and §5 would need
+rewriting before this plan is used.
+
 Original status: **Plan** (2026-10-27). Goal: run SimpleCatch on a real domain so 3–5 real businesses can use it, and close the
 Stage 0 gate from doc 08: _deploy a version and restore the DB in a test environment._
 

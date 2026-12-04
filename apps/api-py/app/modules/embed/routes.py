@@ -7,7 +7,6 @@ by design (like any form endpoint): it only lets leads in.
 
 Public routes have no cookies. The lead endpoint takes a text/plain JSON body (a "simple"
 cross-origin request, so no preflight) and always answers with CORS headers.
-Port of apps/api/src/modules/embed/{routes,key}.ts.
 """
 
 import asyncio

@@ -1,6 +1,5 @@
 """Auth: register, login, sessions, email verification, password reset, account settings.
-
-Port of apps/api/src/modules/auth/{service,repo}.ts. Users, sessions and auth tokens are
+Users, sessions and auth tokens are
 platform-level (not tenant-owned), so nothing here takes a TenantContext.
 """
 

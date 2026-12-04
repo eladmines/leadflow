@@ -458,15 +458,6 @@ def mix_hex(hexcolor: str, other: str, t: float) -> str:
     return _to_hex([v + (b[i] - v) * t for i, v in enumerate(a)])
 
 
-def darken_for_contrast(hexcolor: str, minimum: float = MIN_BRAND_CONTRAST) -> str:
-    out = hexcolor.lower()
-    for _ in range(40):
-        if contrast_with_white(out) >= minimum:
-            break
-        out = mix_hex(out, "#000000", 0.06)
-    return out
-
-
 def _brand_color(v: Any) -> str:
     if not isinstance(v, str) or not _HEX.match(v):
         raise ValueError("צבע לא תקין")
@@ -534,11 +525,6 @@ TEMPLATE_BY_INDUSTRY: dict[str, str] = {
     **dict.fromkeys(_FOOD, "food"),
     **dict.fromkeys(_CLINIC, "clinic"),
 }
-
-
-def template_for_industry(industry: str) -> str:
-    """Suggested template for an industry (owners can pick either)."""
-    return TEMPLATE_BY_INDUSTRY.get(industry, "trades")
 
 
 # ---------------------------------------------------------------------------- draft + API

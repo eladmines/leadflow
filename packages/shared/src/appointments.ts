@@ -80,7 +80,6 @@ export const upsertServiceRequestSchema = z.object({
 export type UpsertServiceRequest = z.input<typeof upsertServiceRequestSchema>;
 export const serviceListResponseSchema = z.object({ services: z.array(serviceSchema) });
 export type ServiceListResponse = z.infer<typeof serviceListResponseSchema>;
-export const serviceResponseSchema = z.object({ service: serviceSchema });
 
 // ---------------------------------------------------------------------------
 // Appointments

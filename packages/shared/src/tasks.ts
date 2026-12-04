@@ -158,8 +158,6 @@ export const taskSchema = z.object({
   createdAt: z.string().datetime(),
 });
 export type Task = z.infer<typeof taskSchema>;
-
-export const taskResponseSchema = z.object({ task: taskSchema });
 export const taskListResponseSchema = z.object({ tasks: z.array(taskSchema) });
 export type TaskListResponse = z.infer<typeof taskListResponseSchema>;
 
@@ -178,8 +176,6 @@ export const taskAutomationsSchema = z.object({
   appointmentConfirm: z.boolean(),
 });
 export type TaskAutomations = z.infer<typeof taskAutomationsSchema>;
-export const updateTaskAutomationsRequestSchema = taskAutomationsSchema;
-export type UpdateTaskAutomationsRequest = z.input<typeof updateTaskAutomationsRequestSchema>;
 export const taskAutomationsResponseSchema = z.object({ settings: taskAutomationsSchema });
 export type TaskAutomationsResponse = z.infer<typeof taskAutomationsResponseSchema>;
 

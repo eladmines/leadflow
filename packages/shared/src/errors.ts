@@ -31,7 +31,6 @@ export const apiErrorBodySchema = z.object({
     requestId: z.string().optional(),
   }),
 });
-export type ApiErrorBody = z.infer<typeof apiErrorBodySchema>;
 
 export const defaultErrorMessages: Record<ErrorCode, string> = {
   VALIDATION_ERROR: 'חלק מהשדות אינם תקינים',

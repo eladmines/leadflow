@@ -1,4 +1,4 @@
-"""Site drafts, publishing and versions (F04, F06). Port of apps/api/src/modules/sites/service.ts.
+"""Site drafts, publishing and versions (F04, F06).
 
 The draft lives on the Site row; publishing renders it into an immutable version and makes that
 version live, atomically. Stored JSON is re-validated on every read (never trust the DB blindly).

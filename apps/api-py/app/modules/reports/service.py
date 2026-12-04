@@ -1,6 +1,5 @@
 """Basic reports (F20 lite) from real CRM data, plus website visits (F31) and behaviour (F32).
-
-Port of apps/api/src/modules/reports/service.ts. Days and hours are the business's local ones.
+Days and hours are the business's local ones.
 """
 
 import uuid

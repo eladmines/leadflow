@@ -1,4 +1,4 @@
-"""Leads CRM (F08), tags, deletion and CSV export, ported from apps/api/src/modules/leads/*.test.ts."""
+"""Leads CRM (F08), tags, deletion and CSV export."""
 
 import uuid
 from datetime import UTC, datetime, timedelta

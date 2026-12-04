@@ -1,4 +1,4 @@
-"""Team invitations and member management (F09), port of apps/api/src/modules/team/service.ts."""
+"""Team invitations and member management (F09)."""
 
 import logging
 import re

@@ -1,6 +1,5 @@
 """Businesses: create, read, update, onboarding, members, notification preferences (F02).
-
-Port of apps/api/src/modules/businesses/{service,repo}.ts. Tenant reads and writes are keyed by
+Tenant reads and writes are keyed by
 `ctx.business_id`; the only non-tenant queries are "my businesses" (by user) and create.
 """
 

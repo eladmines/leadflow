@@ -26,7 +26,6 @@ CHANNELS_MESSAGES = {
 M = CHANNELS_MESSAGES
 FACEBOOK_CALLBACK = "/api/v1/integrations/facebook/callback"
 GMAIL_CALLBACK = "/api/v1/integrations/gmail/callback"
-CONNECTION_CHANNELS = ("whatsapp", "messenger", "instagram", "email", "gmail")
 
 
 def _phone_number_id(v: Any) -> str:

@@ -12,13 +12,6 @@ from app.shared.business import _phone as validate_phone
 
 APPOINTMENT_STATUSES = ("REQUESTED", "CONFIRMED", "COMPLETED", "NO_SHOW", "CANCELLED")
 AppointmentStatus = Literal["REQUESTED", "CONFIRMED", "COMPLETED", "NO_SHOW", "CANCELLED"]
-APPOINTMENT_STATUS_LABELS = {
-    "REQUESTED": "ממתינה לאישור",
-    "CONFIRMED": "מאושרת",
-    "COMPLETED": "בוצעה",
-    "NO_SHOW": "לא הגיע/ה",
-    "CANCELLED": "בוטלה",
-}
 BLOCKING_STATUSES = ("REQUESTED", "CONFIRMED")  # statuses that hold the staff member's time
 
 APPOINTMENT_MESSAGES = {

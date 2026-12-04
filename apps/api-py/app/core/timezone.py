@@ -32,10 +32,5 @@ def date_in_zone(instant: datetime, tz: str) -> str:
     return instant.astimezone(_zone(tz)).strftime("%Y-%m-%d")
 
 
-def next_date(date: str) -> str:
-    """The calendar day after a `YYYY-MM-DD`."""
-    return (datetime.strptime(date, "%Y-%m-%d") + timedelta(days=1)).strftime("%Y-%m-%d")
-
-
 def add_days_to(date: str, n: int) -> str:
     return (datetime.strptime(date, "%Y-%m-%d") + timedelta(days=n)).strftime("%Y-%m-%d")

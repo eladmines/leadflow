@@ -1,7 +1,6 @@
 """Automatic replies and statuses (D-123, D-166). Every customer message gets the general reply;
 when the business is "at an event" (or another status), the status's message instead. Never to
-personal numbers, paused customers, or a chat a team member wrote in recently.
-Port of apps/api/src/modules/whatsapp/auto-reply.ts."""
+personal numbers, paused customers, or a chat a team member wrote in recently."""
 
 import io
 import uuid

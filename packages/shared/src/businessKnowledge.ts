@@ -67,8 +67,6 @@ export type BusinessKnowledge = z.infer<typeof businessKnowledgeSchema>;
 export const updateKnowledgeRequestSchema = businessKnowledgeSchema;
 export type UpdateKnowledgeRequest = z.input<typeof updateKnowledgeRequestSchema>;
 
-export const emptyKnowledge: BusinessKnowledge = { description: '', faq: [], policies: '' };
-
 /** One active service, as the AI will see it. `price` in whole shekels, or null. */
 export interface KnowledgeService {
   name: string;

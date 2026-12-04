@@ -1,6 +1,6 @@
 """F24 unified inbox (D-158). A conversation is one sender on one channel (the channel-aware
 `whatsapp_numbers` row); its last-message time and unread flag are kept by a database trigger.
-Personal numbers never appear. Port of apps/api/src/modules/conversations/service.ts."""
+Personal numbers never appear."""
 
 import re
 import uuid

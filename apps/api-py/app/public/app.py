@@ -3,7 +3,6 @@ http://shiran.lvh.me:4100, or, with PUBLIC_SITE_MODE=path, under APP_URL/s/<subd
 own port (hosting without a domain). Read-only, no auth, no scripts of its own; one cookie, `lf_src`,
 remembers which ad or site brought the visitor (F26).
 
-Port of apps/api/src/public/app.ts.
 """
 
 import asyncio

@@ -22,7 +22,6 @@ from app.shared.lead_fields import (
     diff_custom_fields,
     is_valid_iso_date,
     js_number_str,
-    parse_lead_field_filter_params,
     validate_custom_fields,
     value_number_max,
     value_number_min,
@@ -266,24 +265,6 @@ def test_checks_calendar_dates():
     assert not is_valid_iso_date("2027-13-01")
     assert not is_valid_iso_date("2027-02-01\n")  # `$` in Python would allow this
     assert not is_valid_iso_date("0050-01-01")  # JavaScript's Date.UTC maps 0-99 to 19xx
-
-
-def test_parses_filter_params_and_ignores_other_or_empty_ones():
-    parsed = parse_lead_field_filter_params(
-        [
-            (f"cf[{IDS['text']}]", "מרצדס"),
-            (f"cf[{IDS['number']}][from]", "10"),
-            (f"cf[{IDS['date']}][to]", "2027-01-31"),
-            ("q", "x"),
-            ("cf[nope]", "y"),
-            (f"cf[{IDS['select']}]", " "),
-        ]
-    )
-    assert parsed == {
-        IDS["text"]: {"value": "מרצדס"},
-        IDS["number"]: {"from": "10"},
-        IDS["date"]: {"to": "2027-01-31"},
-    }
 
 
 # =========================================================================== definitions

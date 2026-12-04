@@ -1,6 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { referencedAssetIds } from './media';
-import { saveDraftRequestSchema, type Section } from './site';
+import { saveDraftRequestSchema } from './site';
 import { renderSitePage, type MediaMap } from './site-render';
 import { buildTemplateDraft, newSection, type SiteBusinessInfo } from './site-templates';
 
@@ -35,38 +34,6 @@ describe('images in the site', () => {
     const parsed = saveDraftRequestSchema.parse({ ...legacy, revision: 0 });
     expect(parsed.theme.logoAssetId).toBeNull();
     expect(parsed.sections[0]).toMatchObject({ type: 'hero', imageAssetId: null });
-  });
-
-  it('renders the logo, hero background, about image with alt text, and a gallery', () => {
-    const draft = buildTemplateDraft('beauty', b);
-    draft.theme.logoAssetId = A;
-    const hero = draft.sections.find((s) => s.type === 'hero') as Extract<
-      Section,
-      { type: 'hero' }
-    >;
-    hero.imageAssetId = B;
-    const about = draft.sections.find((s) => s.type === 'about') as Extract<
-      Section,
-      { type: 'about' }
-    >;
-    about.imageAssetId = B;
-    about.imageAlt = 'הסלון שלנו';
-    const gallery = newSection('gallery', 'gal') as Extract<Section, { type: 'gallery' }>;
-    gallery.items = [
-      { assetId: B, caption: '<b>לפני</b>' },
-      { assetId: C, caption: 'missing asset' },
-    ];
-    draft.sections.push(gallery);
-
-    const html = renderSitePage(draft, b, media);
-    expect(html).toContain('<img class="logo" src="/media/a.webp" alt="מספרת שירן"');
-    expect(html).toContain('class="hero has-img"');
-    expect(html).toContain('<img class="hero-bg" src="/media/b.webp" alt=""');
-    expect(html).toContain('alt="הסלון שלנו"');
-    expect(html).toContain('loading="lazy"');
-    expect(html).toContain('&lt;b&gt;לפני&lt;/b&gt;');
-    expect(html).not.toContain('missing asset'); // unknown/foreign assets are skipped
-    expect(referencedAssetIds(draft).sort()).toEqual([A, B, C].sort());
   });
 
   it('renders nothing for an empty gallery and ignores images without a map entry', () => {

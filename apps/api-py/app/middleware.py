@@ -1,4 +1,4 @@
-"""Request id and CSRF guard (apps/api/src/plugins/csrf.ts)."""
+"""Request id and CSRF guard."""
 
 import re
 import uuid

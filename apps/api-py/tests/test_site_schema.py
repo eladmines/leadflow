@@ -16,11 +16,9 @@ from app.shared.site import (
     SetSubdomainRequest,
     check_draft,
     contrast_with_white,
-    darken_for_contrast,
     dump,
     mix_hex,
     resolve_palette,
-    template_for_industry,
 )
 from app.shared.site_templates import build_template_draft
 
@@ -195,14 +193,14 @@ def test_bad_or_reserved_subdomains_are_refused(raw):
         SetSubdomainRequest(subdomain=raw)
 
 
-def test_custom_colours_need_a_readable_main_colour_and_light_ones_can_be_darkened():
+def test_custom_colours_need_a_readable_main_colour_and_light_ones_are_refused():
     assert CustomColors(primary="#123456", accent="#ff8800").primary == "#123456"
     with pytest.raises(ValidationError) as err:
         CustomColors(primary="#ffee88", accent="#ff8800")
     assert "בהיר מדי" in str(err.value)
     with pytest.raises(ValidationError):
         CustomColors(primary="red", accent="#ff8800")
-    assert contrast_with_white("#ffee88") < 4.5 <= contrast_with_white(darken_for_contrast("#ffee88"))
+    assert contrast_with_white("#ffee88") < 4.5
     assert mix_hex("#000000", "#ffffff", 0.5) == "#808080"
 
 
@@ -210,14 +208,6 @@ def test_the_palette_resolves_to_custom_colours_when_set():
     assert resolve_palette({"palette": "navy"})["primary"] == "#1d3b63"
     custom = resolve_palette({"palette": "navy", "custom": {"primary": "#123456", "accent": "#ff8800"}})
     assert custom["accent"] == "#ff8800" and custom["soft"] == mix_hex("#123456", "#ffffff", 0.92)
-
-
-def test_templates_are_suggested_from_the_industry():
-    assert template_for_industry("beauty") == "beauty"
-    assert template_for_industry("garage") == "garage"
-    assert template_for_industry("restaurant") == "food"
-    assert template_for_industry("therapy") == "clinic"
-    assert template_for_industry("electrician") == "trades" and template_for_industry("unknown") == "trades"
 
 
 def test_the_phone_normaliser_feeds_the_renderer_number_format():

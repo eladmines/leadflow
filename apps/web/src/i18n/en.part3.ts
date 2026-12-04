@@ -114,8 +114,6 @@ export const enPart3: Record<string, string> = {
   'מחיקה סופית': 'Delete permanently',
   'טוענים את האתר…': 'Loading the website…',
   'לא הצלחנו לטעון את האתר': "We couldn't load the website",
-  'האתר הקיים של העסק, לצפייה בלבד. אפשר גם לבנות אתר חדש ב-SimpleCatch.':
-    "The business's existing website, view only. You can also build a new website in SimpleCatch.",
   'האתר עדיין לא נבנה': "The website hasn't been built yet",
   'בעל/ת העסק יכול/ה לבחור תבנית ולהתחיל לבנות.':
     'The business owner can choose a template and start building.',
@@ -164,7 +162,6 @@ export const enPart3: Record<string, string> = {
     'Add a task above, or from a lead — e.g. "Call tomorrow morning".',
   הסתרת: 'Hide',
   הצגת: 'Show',
-  'משימות שבוצעו (': 'Completed tasks (',
   בוצעו: 'Completed',
   'היום {0}': 'Today {0}',
   'מחר {0}': 'Tomorrow {0}',
@@ -278,7 +275,6 @@ export const enPart3: Record<string, string> = {
   'שיחת וואטסאפ': 'WhatsApp conversation',
   שיחות: 'Conversations',
   השיחות: 'Conversations',
-  'עסקי: יצירת ליד': 'Business: create lead',
   עסקי: 'Business',
   פרטי: 'Personal',
   'מספרים פרטיים': 'Personal numbers',
@@ -331,7 +327,6 @@ export const enPart3: Record<string, string> = {
     "Messages from these numbers aren't saved. Undoing a marking sends the number's next message back to the inbox.",
   'ביטול סימון פרטי ל-{0}': 'Undo personal marking for {0}',
   'ביטול סימון': 'Undo',
-  'טוענים את שיחת הוואטסאפ…': 'Loading the WhatsApp conversation…',
   'עדיין אין הודעות. כשהלקוח יכתוב לעסק בוואטסאפ, השיחה תופיע כאן.':
     'No messages yet. When the customer writes on WhatsApp, the conversation shows up here.',
   'נשלחה{0}:': 'Sent{0}:',
@@ -347,12 +342,7 @@ export const enPart3: Record<string, string> = {
     'New messages arrive on their own every few seconds. This button fetches them right away.',
   'החדשות למעלה. נקודה ירוקה: וואטסאפ, כחולה: פייסבוק. כל פונה חדש נכנס כליד. "לא נקראו" מסנן את הרשימה.':
     'Newest first. Green dot: WhatsApp, blue: Facebook. Every new sender becomes a lead. "Unread" filters the list.',
-  'עונה ללקוחות בוואטסאפ גם כשאתם עסוקים: מציע שעות פנויות מהיומן וקובע פגישה בלחיצה, או בעסקי אירועים אוסף את פרטי האירוע. לקוח שמבקש לדבר איתכם, או שלא מבינים אותו פעמיים, עובר אליכם מיד. לא עונה למספרים פרטיים, ושותק ברגע שמישהו מהצוות כותב בשיחה.':
-    "Answers customers on WhatsApp even when you're busy: offers free times from your calendar and books in a tap, or for event businesses collects the event details. A customer who asks to talk to you, or isn't understood twice, is passed to you at once. It never answers personal numbers, and goes quiet as soon as a team member writes in the chat.",
-  'אישור הפגישות': 'Confirming bookings',
   'ההודעות ללקוחות': 'Messages to customers',
-  'פתחו כדי לכתוב את ההודעות במילים שלכם. שם העסק נכתב כמו שהוא, והשירות ומועד הפגישה מתמלאים לבד לפי מה שהלקוח בחר. מתחת לכל הודעה רואים בדיוק מה הלקוח יקבל. "ברירת מחדל" מחזיר את הנוסח המקורי.':
-    'Open this to write the messages in your own words. The business name is written as it is, and the service and the time fill in by themselves from what the customer chose. Under each message you see exactly what the customer gets. "Default" restores the original wording.',
   'כל עמודה היא יום וכל שורה חצי שעה. פגישה מופיעה כבלוק בגודל הזמן שהיא תופסת; לחיצה עליה פותחת אותה לשינוי, לשיבוץ איש צוות או לביטול.':
     'Each column is a day and each row half an hour. An appointment shows as a block the size of the time it takes; click it to change it, assign a staff member or cancel.',
   'שעה פנויה': 'A free time',
@@ -363,8 +353,6 @@ export const enPart3: Record<string, string> = {
     'Green: free. Hatched: outside opening hours. Each appointment shows its status in text.',
   'בקשות ממתינות לאישור': 'Pending requests',
   'בקשות ממתינות': 'Pending requests',
-  'בקשות מהאתר ומהבוט בוואטסאפ, כולל בקשות לאירוע. לוחצים על בקשה, משבצים איש צוות ומאשרים.':
-    'Requests from the website and the WhatsApp bot, event requests included. Click one, assign a staff member and confirm.',
   'בוחרים איך לראות את היומן, ועוברים בין ימים או שבועות בחיצים. "היום" חוזר להיום.':
     'Choose how to see the calendar, and move between days or weeks with the arrows. "Today" jumps back to today.',
   'רואים את היומן של כל הצוות או של אדם אחד. השעות הפנויות מתעדכנות בהתאם.':
@@ -435,8 +423,6 @@ export const enPart3: Record<string, string> = {
   'החלפת הסרטון': 'Replace video',
   'הוספת סרטון': 'Add a video',
   'MP4 עד 16MB. סרטון קצר נשלח מהר יותר.': 'MP4 up to 16MB. A short video sends faster.',
-  'לקוחות רואים זמנים פנויים וקובעים לבד פגישה או בקשה לאירוע.':
-    'Customers see your free times and book an appointment or event request on their own.',
   באירוע: 'At an event',
   בפגישה: 'In a meeting',
   בחופשה: 'On vacation',
@@ -450,8 +436,6 @@ export const enPart3: Record<string, string> = {
   'הזמן שבחרתם כבר עבר': 'That time has already passed',
   'מה קורה כשלקוח כותב': 'When a customer writes',
   'שמירת ההגדרות': 'Save settings',
-  'השינויים בהגדרות נכנסים לתוקף רק אחרי לחיצה כאן. עד אז מופיע "יש שינויים שעוד לא נשמרו", ו"ביטול השינויים" מחזיר את מה שהיה.':
-    'Changes to the settings take effect only after you click here. Until then you\'ll see "You have unsaved changes", and "Discard changes" puts back what was there.',
   // Dashboard tiles (D-124)
   '{0} פתוחות': '{0} open',
   '{0} מחכים לסיווג': '{0} waiting to classify',
@@ -480,8 +464,6 @@ export const enPart3: Record<string, string> = {
   'סטטוס חדש': 'New status',
   'עריכת הסטטוס {0}': 'Edit the status {0}',
   'הגדרות קביעת הפגישות': 'Booking settings',
-  'הלקוח עונה על כמה שאלות על האירוע (סוג, תאריך, אורחים ואזור), והבקשה מחכה לאישור שלכם בעמוד היומן.':
-    'The customer answers a few questions about the event (type, date, guests and area), and the request waits for your approval on the Calendar page.',
   הודעות: 'Messages',
   'טוענים…': 'Loading…',
   'אין מספרים פרטיים': 'No personal numbers',
@@ -522,35 +504,23 @@ export const enPart3: Record<string, string> = {
     'Under "More": the services your business offers, with duration and price. They appear in the website booking request and in the WhatsApp bot\'s list.',
   ללידים: 'Go to Leads',
   'חלקי הליד': 'Lead sections',
-  'אין שיחת וואטסאפ עם הליד. אחרי חיבור מספר WhatsApp לעסק, ההודעות יופיעו כאן.':
-    'No WhatsApp conversation with this lead. Once a WhatsApp number is connected to the business, messages will appear here.',
   'חלקי ההגדרות': 'Settings sections',
   'ההגדרות, בלשוניות': 'Settings, in tabs',
-  'פרטי העסק (מופיעים באתר, בכפתור החיוג ובמיילים), אזורי שירות, שעות פעילות (קובעות אילו שעות מוצעות לפגישות), ערוצים (חיבור הוואטסאפ ודף הפייסבוק של העסק) ומנוי. כל לשונית נשמרת בכפתור משלה.':
-    "Business details (shown on the website, the call button and in emails), service areas, opening hours (they decide which times are offered for appointments), channels (connecting the business's WhatsApp and Facebook Page) and your plan. Each tab saves with its own button.",
   'שפת הלקוחות': 'Customer language',
   'ההודעות בוואטסאפ, המיילים ללקוחות ואתר חדש יהיו בשפה הזו.':
     'WhatsApp messages, emails to customers and a new website will be in this language.',
-  'מה קורה כשלקוח כותב לכם בוואטסאפ?': 'What happens when a customer writes to you on WhatsApp?',
   'עריכת הסטטוסים ({0})': 'Edit statuses ({0})',
   'הסטטוס שלך': 'Your status',
   'מה לקוחות מקבלים כשאתם "{0}"': 'What customers get while you\'re "{0}"',
   'מה לקוחות מקבלים עכשיו': 'What customers get now',
   'שמירת ההודעה': 'Save message',
   'ההודעה נשמרה.': 'Message saved.',
-  'לחיצה אחת, למשל "באירוע", ומתחת רואים בדיוק מה לקוחות מקבלים עכשיו — ואפשר לשנות את ההודעה שם. אפשר לבחור לכמה זמן ולהוסיף סרטון, ו"זמין" מחזיר את ההודעה הכללית.':
-    'One click, for example "At an event", and below you see exactly what customers get now — and can change the message right there. You can choose for how long and add a video; "Available" brings back the general message.',
   'הסתרת ההגדרות': 'Hide settings',
-  'שתי דרכים לענות: מענה אוטומטי או קביעת פגישות אוטומטית. לכל אחת ההגדרות שלה, שנשמרות גם כשהיא כבויה. מדליקים את המתג של מה שרוצים — אחת בכל פעם.':
-    'Two ways to answer: an automatic reply or automatic booking. Each keeps its own settings, even while off. Turn on the switch of the one you want — one at a time.',
   'מה לקוחות יכולים להזמין?': 'What can customers book?',
   'מה לקוחות יכולים להזמין': 'What can customers book',
   'פגישה בשעה פנויה': 'An appointment at a free time',
   'הלקוח רואה ימים ושעות פנויים מהיומן.':
     'The customer sees free days and times from your calendar.',
-  'בקשה לאירוע': 'An event request',
-  'הלקוח כותב תאריך, מספר אורחים ואזור, ואתם מאשרים.':
-    'The customer writes a date, number of guests and area, and you approve.',
   'מתאים לתחום שלכם': 'suits your field',
   'כשלקוח קובע פגישה:': 'When a customer books:',
   'הפגישה מאושרת מיד': "It's confirmed straight away",
@@ -560,12 +530,6 @@ export const enPart3: Record<string, string> = {
   'השעה שמורה בינתיים. מאשרים בעמוד היומן.':
     'The time is held meanwhile. You approve it on the Calendar page.',
   'עריכת ההצצה': 'Edit',
-  '"פגישה בשעה פנויה": הלקוח בוחר שירות, יום ושעה. "בקשה לאירוע": הלקוח כותב תאריך ומספר על האירוע, ואתם מאשרים. האפשרות שמתאימה לתחום שלכם מסומנת.':
-    '"An appointment at a free time": the customer picks a service, day and time. "An event request": the customer writes a date and tells you about the event, and you approve. The option that suits your field is marked.',
-  '"הפגישה מאושרת מיד": הפגישה נכנסת ליומן כמאושרת. "הפגישה מחכה לאישור שלי": השעה נשמרת, והפגישה מחכה לכם ב"בקשות ממתינות לאישור" בעמוד היומן.':
-    '"It\'s confirmed straight away": it goes into the calendar as confirmed. "It waits for my approval": the time is held, and the appointment waits for you under "Requests waiting for approval" on the Calendar page.',
-  'אחרי המענה האוטומטי, או ללקוח שלא סיים לקבוע פגישה, נשלחת הודעה עם קישור, עד 3 תמונות וסרטון מהעסק. לכל היותר פעם ביום ללקוח. המתג מדליק ומכבה אותה.':
-    "After the automatic reply, or to a customer who didn't finish booking, a message goes out with a link, up to 3 photos and a video of your business. At most once a day per customer. The switch turns it on and off.",
   'סרטון (לא חובה)': 'Video (optional)',
   'סרטון להצצה': 'Video for the showcase',
   סרטון: 'Video',
@@ -602,14 +566,9 @@ export const enPart3: Record<string, string> = {
   'טוענים את השיחה…': 'Loading the conversation…',
   'הודעות בשיחה': 'Messages in the conversation',
   'חזרה לשיחות': 'Back to conversations',
-  'כל ההודעות מוואטסאפ ומפייסבוק במקום אחד, ותשובה אוטומטית ללקוחות כשאתם עסוקים.':
-    'All your messages from WhatsApp and Facebook in one place, plus an automatic reply when you are busy.',
   ערוצים: 'Channels',
-  'חברו את הוואטסאפ ואת דף הפייסבוק של העסק, וכל ההודעות יגיעו לתיבת השיחות.':
-    "Connect the business's WhatsApp and Facebook Page, and every message reaches your conversations inbox.",
   'החיבור לפייסבוק בוטל.': 'Connecting Facebook was cancelled.',
   'לא מחובר': 'Not connected',
-  ניתוק: 'Disconnect',
   'לנתק? הודעות חדשות כבר לא יגיעו לתיבת השיחות. השיחות הקיימות נשארות.':
     'Disconnect? New messages will no longer reach your inbox. Existing conversations stay.',
   'כן, לנתק': 'Yes, disconnect',
@@ -645,10 +604,6 @@ export const enPart3: Record<string, string> = {
   'החיבור לפייסבוק פג תוקף. התחילו שוב.': 'The Facebook sign-in expired. Please start again.',
   'לא מצאנו דפי פייסבוק שאתם מנהלים בחשבון הזה.':
     "We didn't find any Facebook Pages you manage on this account.",
-  'הודעות ישירות מאינסטגרם יגיעו לתיבת השיחות. החשבון מתחבר דרך דף הפייסבוק של העסק.':
-    "Instagram direct messages will reach your conversations inbox. The account connects through the business's Facebook Page.",
-  'מיילים מלקוחות יגיעו לתיבת השיחות, ותוכלו לענות להם משם.':
-    "Customers' emails will reach your conversations inbox, and you'll reply from there.",
   מחובר: 'Connected',
   'דרך הגדרות המערכת': 'Through the system settings',
   'הודעות מלקוחות בוואטסאפ יגיעו לתיבת השיחות, ושם גם המענה האוטומטי וקביעת הפגישות.':
@@ -670,8 +625,6 @@ export const enPart3: Record<string, string> = {
   'הגיע מהאתר': 'Came from site',
   'עמוד ראשון באתר': 'Landing page',
   'מאיפה הגיע': 'Where it came from',
-  'לליד הזה לא נשמר מקור. לידים חדשים מהאתר ומהמודעות יראו כאן מאיפה הגיעו.':
-    'No source was saved for this lead. New leads from your website and ads show here where they came from.',
   'סינון לפי מאיפה הגיע': 'Filter by where it came from',
   'מכל מקום': 'From anywhere',
   'הסרת הסינון לפי קמפיין': 'Remove the campaign filter',
@@ -741,8 +694,6 @@ export const enPart3: Record<string, string> = {
   'לא נמצאו לקוחות': 'No customers found',
   'עוד אין לקוחות': 'No customers yet',
   'נסו שם או מספר אחר.': 'Try another name or number.',
-  'כשליד יעבור לשלב "נסגר" או יאשר הצעת מחיר, הוא יופיע כאן.':
-    'When a lead moves to the Won stage or accepts a quote, they show up here.',
   '{0} לקוחות · סך הכול {1}': '{0} customers · {1} in total',
   'רכישה אחת': '1 purchase',
   '{0} רכישות': '{0} purchases',
@@ -753,36 +704,16 @@ export const enPart3: Record<string, string> = {
   'אימוג׳י': 'Emoji',
   'הוספת {0}': 'Add {0}',
   ההודעה: 'Message',
-  'כל לקוח שכותב מקבל הודעה לפי הסטטוס שלך, ובוחר מתי נוח לדבר.':
-    'Every customer who writes gets a message based on your status, and chooses when to talk.',
   'לקוחות קובעים לבד': 'Customers book by themselves',
-  'מוסיף "לקביעת פגישה" להודעה: לקוחות רואים זמנים פנויים וקובעים פגישה או בקשה לאירוע.':
-    'Adds "Book now" to the message: customers see free times and book an appointment or an event request.',
-  'מיד אחרי שהלקוח מחליט (זמן לשיחה, פגישה או אירוע), הוא מקבל קישור, תמונות וסרטון מהעסק. לכל היותר פעם ביום.':
-    'Right after the customer decides (a time to talk, an appointment or an event), they get a link, photos and a video from the business. At most once a day.',
   'מתחת להודעה הלקוח בוחר שעה לשיחה (היום או מחר, בין 09:00 ל־20:00) או זמן אחר. שעה שנבחרה נכנסת ליומן, ואתם מקבלים משימה לחזור אליו.':
     'Under the message, the customer picks an hour to talk (today or tomorrow, 09:00–20:00) or another time. A chosen hour goes into your appointments calendar, and you get a task to call them back.',
-  'נשלחת מיד אחרי שהלקוח מחליט (זמן לשיחה, פגישה או אירוע): ההודעה עם הקישור, אחריה הסרטון והתמונות.':
-    'Sent right after the customer decides (a time to talk, an appointment or an event): the message with the link, then the video and photos.',
-  'כך תיראה השיחה': 'How the conversation looks',
-  'היי, אפשר לשאול משהו?': 'Hi, can I ask something?',
   'מתי נוח לדבר?': 'When can we talk?',
-  'האפשרויות ברשימה': 'The list options',
-  'היום ב־18:00': 'Today at 18:00',
-  'היום ב־19:00': 'Today at 19:00',
-  'מחר ב־09:00': 'Tomorrow at 09:00',
   'זמן אחר': 'Another time',
   '📅 לקביעת פגישה': '📅 Book now',
   'מעולה! נחזור אליכם {0} 🙏': "Great! We'll get back to you {0} 🙏",
-  '"הצצה לעסק" כבויה, אז השיחה מסתיימת כאן.':
-    '"A peek at the business" is off, so the conversation ends here.',
-  'השעות הן דוגמה: הלקוח רואה את השעות הפנויות הקרובות.':
-    'The hours are an example: the customer sees the next free hours.',
   אוטומציות: 'Automations',
   'מענה אוטומטי: פועל': 'Auto-reply: on',
   'מענה אוטומטי: כבוי': 'Auto-reply: off',
-  'מה קורה כשלקוח כותב לכם בוואטסאפ: מענה אוטומטי, קביעת פגישות והצצה לעסק.':
-    'What happens when a customer writes to you on WhatsApp: auto-reply, booking and a peek at the business.',
   'הפניות ב-7 הימים האחרונים': 'Leads in the last 7 days',
   'לכל הדוחות': 'All reports',
   'כמו בשבוע שעבר': 'Same as last week',
@@ -809,7 +740,6 @@ export const enPart3: Record<string, string> = {
   'פגישה אחת': 'One booking',
   '{0} פגישות': '{0} bookings',
   'הפגישות של {0}': '{0}’s bookings',
-  'בניית אתר חדש ב-SimpleCatch': 'Build a new website in SimpleCatch',
   'להסיר את האתר מהמערכת?': 'Remove the website from SimpleCatch?',
   'הכתובת {0} תוסר מ-SimpleCatch. האתר עצמו לא ייפגע והוא ימשיך לעבוד כרגיל. אפשר להוסיף אותו שוב בכל זמן.':
     '{0} will be removed from SimpleCatch. The website itself isn’t affected and keeps working. You can add it again any time.',
@@ -857,20 +787,14 @@ export const enPart3: Record<string, string> = {
   'שם חסר או קצר מדי': 'The name is missing or too short',
   'חסר טלפון או אימייל': 'A phone or email is missing',
   'מספר הטלפון אינו תקין': 'The phone number is not valid',
-  'הסכום אינו תקין': 'The amount is not valid',
   'כבר קיים כלקוח': 'Already a customer',
-  'אפשר לייבא עד 1000 שורות בכל פעם': 'You can import up to 1000 rows at a time',
   'לא נמצאו שורות לייבוא': 'No rows to import',
   'לפני שמחברים מספר': 'Before you connect a number',
   'אם המספר פעיל באפליקציית WhatsApp Business, החיבור עלול לנתק אותו מהאפליקציה, והודעות ילכו רק למערכת. מומלץ לחבר מספר חדש, או לוודא קודם מול Meta שהמספר יישאר זמין באפליקציה.':
     'If the number is active in the WhatsApp Business app, connecting it may disconnect it from the app, and messages will reach only the system. We recommend connecting a new number, or checking with Meta first that the number stays available in the app.',
-  'השאלות שלכם ללקוח': 'Your questions for the customer',
   'אחרי ההודעה הבוט שואל {0} שאלות, אחת אחרי השנייה, ומחכה לתשובה לפני הבאה.':
     'After the message the bot asks {0} questions, one after another, waiting for an answer before the next.',
-  'כתבו רשימת שאלות משלכם (תאריך, שעה, מקום, מספר מוזמנים…). אחרי הודעת הסטטוס הבוט ישאל אותן אחת אחרי השנייה.':
-    'Write your own list of questions (date, time, place, guests…). After the status message the bot asks them one after another.',
   'עריכת השאלות': 'Edit questions',
-  'הוספת שאלות': 'Add questions',
   'הבוט שולח שאלה אחת, מחכה לתשובת הלקוח, ואז שולח את הבאה. בסוף אתם מקבלים את כל התשובות במשימה ובהערה בכרטיס הליד.':
     "The bot sends one question, waits for the customer's answer, then sends the next. At the end you get all the answers as a task and a note on the lead.",
   'שאלה {0}': 'Question {0}',
@@ -916,23 +840,8 @@ export const enPart3: Record<string, string> = {
   'לקוח של העסק': 'Business customer',
   'פרטי, להתעלם': 'Private, ignore',
   'קבלת פניות והמקור שלהן מהאתר': 'Receive inquiries from your website, and where they came from',
-  'אפשר לחבר את האתר הקיים כך שכל פנייה מהטופס תיכנס לכאן כליד, יחד עם המודעה או הקמפיין שהביאו אותה (Google Ads, פייסבוק ועוד).':
-    'You can connect your existing website so every form inquiry arrives here as a lead, together with the ad or campaign that brought it (Google Ads, Facebook and more).',
-  'הדביקו את השורה הזו באתר, לפני סגירת התגית </body> (או בתיבת "קוד מותאם" של בונה האתרים):':
-    'Paste this line into your website, before the closing </body> tag (or in your site builder’s "custom code" box):',
-  'בטופס יצירת הקשר הוסיפו לתגית form את data-simplecatch. השדות מזוהים לפי השם: name, phone, email, message ו-consent (תיבת אישור):':
-    'On your contact form, add data-simplecatch to the form tag. Fields are recognised by name: name, phone, email, message and consent (a tick box):',
-  'לכל מודעה הוסיפו סימון בקישור (ראו "חיבור המודעות" בדוחות). הסקריפט שומר אותו 30 יום בדפדפן של המבקר, ושולח אותו עם הפנייה.':
-    'Tag each ad’s link (see "Connect your ads" in Reports). The script keeps it for 30 days in the visitor’s browser and sends it with the inquiry.',
   'הסקריפט לא אוסף פרטים אישיים: רק את שם הקמפיין, הקישור המפנה והדף. ערך מזהה הקליק (gclid) לא נשמר.':
     'The script collects no personal details: only the campaign name, the referring link and the page. The click id (gclid) value is not stored.',
-  'חנות Shopify': 'Shopify store',
-  'בניהול Shopify: Online Store ← Themes ← ⋯ ← Edit code, ופתחו את הקובץ layout/theme.liquid.':
-    'In Shopify admin: Online Store → Themes → ⋯ → Edit code, and open the file layout/theme.liquid.',
-  'הדביקו את השורה הזו לפני </body>. היא סופרת כניסות לחנות, ושולחת אלינו כל פנייה מטופס "צור קשר" (ובנוסף ממשיכה לשלוח אותה גם ל-Shopify):':
-    'Paste this line before </body>. It counts visits to the store and sends us every "Contact us" form inquiry (it still goes to Shopify as well):',
-  'כדי שהפנייה תתקבל כליד צריך שהטלפון בטופס יהיה שדה חובה (בערכות רבות הוא רשות), ושהטופס יסביר שמשאירים פרטים ליצירת קשר. כניסות נספרות בחנות עצמה; דף התשלום של Shopify חסום לסקריפטים חיצוניים.':
-    'For an inquiry to arrive as a lead, the phone must be a required field in the form (in many themes it is optional), and the form should say that details are left to be contacted. Visits are counted in the store itself; Shopify’s checkout blocks external scripts.',
   'מה גולשים עושים באתר': 'What visitors do on your website',
   'ספירה בלבד, בלי לזהות אנשים: אילו דפים נצפים, איפה נכנסים, באיזה מכשיר, על מה לוחצים ועד איפה גוללים.':
     'Counts only, without identifying people: which pages are viewed, where they enter, on which device, what they tap, and how far they scroll.',
@@ -960,18 +869,10 @@ export const enPart3: Record<string, string> = {
   'מצפיות הדף': 'Of the page’s views',
   'לחיצות על כפתורים שנבחרו': 'Clicks on chosen buttons',
   'כפתורים שנבחרו לספירה': 'Buttons chosen for counting',
-  'רוצים לספור לחיצות על כפתור מסוים (למשל "קבע פגישה")? הוסיפו לכפתור שם, ותראו אותו בדוחות:':
-    'Want to count clicks on a particular button (for example "Book an appointment")? Give the button a name and you will see it in Reports:',
-  'בונה אתרים שלא מאפשר להוסיף תכונות? כתבו על תגית הסקריפט data-track עם רשימה של מסמן=שם, מופרדים בנקודה-פסיק:':
-    'A site builder that doesn’t let you add attributes? Add data-track to the script tag with a list of selector=name, separated by semicolons:',
   'רוצים לדעת אילו חלקים בדף הגולשים באמת רואים (מחירון, שאלות נפוצות...)? תנו שם לחלק, ונספור כשהוא היה על המסך לפחות חצי שנייה:':
     'Want to know which parts of a page visitors really see (pricing, FAQ…)? Give a part a name, and we count it when it was on screen for at least half a second:',
-  'או, בלי לגעת באתר עצמו, כתבו על תגית הסקריפט:':
-    'Or, without touching the site itself, write on the script tag:',
   לחצו: 'Clicked',
   'רענון: {0}': 'Refresh: {0}',
-  'אפשר לחבר את האתר הקיים כדי לספור כמה גולשים נכנסו אליו ומאיפה הגיעו.':
-    'You can connect your existing website to count how many visitors came and where from.',
   'בעורך של Wix: הגדרות (Settings) ← קוד מותאם (Custom code).':
     'In the Wix editor: Settings → Custom code.',
   'לחצו "הוספת קוד" (Add code) והדביקו את השורה שהעתקתם.':
@@ -984,15 +885,10 @@ export const enPart3: Record<string, string> = {
     'Code Snippets → Header & Footer, and paste the line into the "Footer" box. Save.',
   'בניהול Shopify: Online Store ← Themes ← ⋯ ← Edit code, ופתחו את layout/theme.liquid.':
     'In Shopify admin: Online Store → Themes → ⋯ → Edit code, and open layout/theme.liquid.',
-  'הדביקו את השורה ממש לפני התגית </body> ושמרו.':
-    'Paste the line right before the </body> tag and save.',
   'לא בטוחים איך? שלחו את ההודעה הזו למי שבנה או מתחזק את האתר:':
     'Not sure how? Send this message to whoever built or maintains your website:',
   'שלום, אפשר להוסיף את השורה הבאה לכל דפי האתר, ממש לפני התגית </body>? זה מונה כניסות לאתר.':
     'Hello, could you add the following line to every page of the website, right before the </body> tag? It is a visit counter.',
-  'איך זה עובד: מדביקים באתר שורה אחת, פעם אחת. מאותו רגע, בדף "דוחות" רואים כמה גולשים נכנסו, מאיפה הגיעו (גוגל, פייסבוק, קישור אחר) ואילו דפים ראו. לא נאספים פרטים אישיים.':
-    'How it works: you paste one line into your website, once. From then on, the Reports page shows how many visitors came, where they came from (Google, Facebook, another link) and which pages they viewed. No personal details are collected.',
-  'העתיקו את השורה הזו:': 'Copy this line:',
   'הדביקו אותה באתר, בכל הדפים, בסוף הדף (לפני התגית </body>). איך עושים את זה בבונה שלכם?':
     'Paste it into your website, on all pages, at the end of the page (before the </body> tag). How do you do that in your site builder?',
   'בונה אתרים': 'Site builder',
@@ -1041,11 +937,8 @@ export const enPart3: Record<string, string> = {
   'עכשיו: {0}': 'Now: {0}',
   'כבוי: הלקוח לא מקבל הודעה אוטומטית.': 'Off: the customer gets no automatic message.',
   'הגדרות הסטטוס וההודעה': 'Status and message settings',
-  'מוסיף "לקביעת פגישה" להודעה: הלקוח רואה זמנים פנויים וקובע פגישה או בקשה לאירוע.':
-    'Adds "Book an appointment" to the message: the customer sees free times and books an appointment or an event request.',
   'פועל רק כשהמענה לפי הסטטוס דלוק.': 'Works only while the answer by status is on.',
   '{0} · אישור: {1}': '{0} · Approval: {1}',
-  'בקשות לאירוע': 'Event requests',
   מיד: 'Immediately',
   ידני: 'Manual',
   'כבוי: אפשר לקבוע רק מול הצוות.': 'Off: booking is only possible with the team.',
@@ -1053,23 +946,14 @@ export const enPart3: Record<string, string> = {
   'עם קישור': 'With a link',
   'בלי קישור': 'Without a link',
   'כבוי.': 'Off.',
-  'מצב האוטומציות': 'Automations status',
-  'מענה לפי סטטוס': 'Answer by status',
   'קביעת פגישות': 'Booking',
   פועל: 'On',
-  'מה פועל עכשיו': 'What is on now',
-  'נקודה ירוקה אומרת שהשלב פועל, ואפורה שהוא כבוי. כך רואים במבט אחד מה הלקוחות מקבלים.':
-    'A green dot means the step is on, a grey one that it is off. So you see at a glance what customers get.',
   'מה קורה כשלקוח כותב לכם בוואטסאפ, צעד אחרי צעד: מענה לפי הסטטוס, קביעת פגישות והצצה לעסק.':
     'What happens when a customer writes to you on WhatsApp, step by step: an answer by status, booking and a peek at the business.',
-  'הרצף של הלקוח, לפי הסדר: הוא כותב, מקבל הודעה לפי הסטטוס שלך, אפשר שיקבע פגישה בעצמו, ואז מקבל הצצה לעסק. לכל שלב מתג אחד, שורה שאומרת מה הוא עושה עכשיו, וכפתור הגדרות שפותח את ההגדרות שלו.':
-    "The customer's sequence, in order: they write, get a message by your status, may book by themselves, then get a peek at the business. Each step has one switch, a line saying what it does now, and a settings button that opens its settings.",
   'בהגדרות בוחרים סטטוס בלחיצה אחת, למשל "באירוע", ורואים מה לקוחות מקבלים עכשיו. אפשר לבחור לכמה זמן, להוסיף סרטון ולשנות את ההודעה. "זמין" מחזיר את ההודעה הכללית.':
     'In the settings you pick a status with one click, for example "At an event", and see what customers get now. You can choose for how long, and edit the message. "Available" brings back the general message.',
   'הלקוח רואה שעות פנויות מהיומן וקובע פגישה בלחיצה, או משאיר בקשת הזמנה עם תאריך ופרטים. הוא פועל רק כשהמענה לפי הסטטוס דלוק. בהגדרות בוחרים מה אפשר להזמין, אם הפגישה מאושרת מיד או מחכה לכם, ואפשר לכתוב את ההודעות במילים שלכם.':
     'The customer sees free hours from the calendar and books with a click, or leaves a booking request with a date and details. It works only while the answer by status is on. In the settings you choose what can be booked, whether the appointment is confirmed at once or waits for you, and you can write the messages in your own words.',
-  'פרטי העסק, שעות פעילות (קובעות אילו שעות מוצעות לפגישות) ואזורי שירות, כולם בלשונית אחת, כל כרטיס עם כפתור שמירה משלו. עוד: ערוצים (חיבור הוואטסאפ ודף הפייסבוק של העסק) ומנוי.':
-    "Business details, opening hours (which decide the hours offered for appointments) and service areas, all in one tab, each card with its own save button. Also: channels (connecting the business's WhatsApp and Facebook page) and the subscription.",
   'מופיעות באתר, ומהן נקבעות השעות שמוצעות לפגישות.':
     'Shown on the website, and they set the hours offered for appointments.',
   הזמנה: 'Booking request',
@@ -1088,59 +972,17 @@ export const enPart3: Record<string, string> = {
   'בקשות מהאתר ומהבוט בוואטסאפ, כולל הזמנות. לוחצים על בקשה, משבצים איש צוות ומאשרים.':
     'Requests from the website and the WhatsApp bot, booking requests included. Click one, assign a staff member and confirm.',
   'לידים מהטופס שלכם': 'Leads from your form',
-  'הטופס באתר נשאר כמו שהוא. אנחנו מזהים בו לבד שם, טלפון, מייל והודעה, והפנייה נכנסת לדף "לידים" עם המקור שלה.':
-    'The form on your website stays as it is. We find the name, phone, email and message in it by ourselves, and the inquiry arrives in the Leads page with its source.',
-  'ודאו שהדבקתם באתר את השורה מהכרטיס שמעל (קבלת פניות והמקור שלהן מהאתר).':
-    'Make sure you pasted the line from the card above (Receive inquiries and their source from the website) into your website.',
-  'אמרו לנו איזה טופס לקלוט. הדרך הפשוטה: בתגית form של הטופס הוסיפו את המילה הזו:':
-    "Tell us which form to pick up. The simple way: in the form's form tag add this word:",
-  'אי אפשר לשנות את הטופס? על שורת הסקריפט כתבו את המזהה (id) של הטופס, כך (במקום contact-form):':
-    "Can't change the form? On the script line, write the form's id, like this (instead of contact-form):",
-  'הטופס שולח את עצמו בדרך אחרת (מייל, שירות חיצוני) ואתם רוצים שהוא ימשיך כרגיל? הוסיפו data-copy. נשלח לכאן עותק של הפנייה, ושום דבר בטופס או בדף לא משתנה:':
-    'Does the form send itself another way (email, an outside service) and you want it to carry on as usual? Add data-copy. A copy of the inquiry is sent here, and nothing in the form or the page changes:',
-  'מה אנחנו מזהים לבד:': 'What we recognise by ourselves:',
-  'שם: שדה עם "שם" בתווית או בשם, או autocomplete="name". שם פרטי ושם משפחה מתחברים.':
-    'Name: a field with "name" in its label or name, or autocomplete="name". First and last name are joined.',
-  'טלפון: שדה מסוג טלפון (type="tel"), או עם "טלפון" או "נייד" בתווית.':
-    'Phone: a phone field (type="tel"), or one with "phone" or "mobile" in its label.',
-  'מייל: שדה מסוג מייל, או עם "מייל" בתווית.':
-    'Email: an email field, or one with "email" in its label.',
-  'הודעה: תיבת טקסט גדולה (textarea).': 'Message: a large text box (textarea).',
-  'שדות נוספים, כמו תאריך האירוע, מצורפים להודעה עם שם השדה.':
-    "Other fields, such as the event date, are added to the message with the field's name.",
-  'שדה מוסתר שרק בוטים ממלאים מזוהה, ופנייה כזו נזרקת.':
-    'A hidden field that only bots fill is recognised, and such an inquiry is dropped.',
-  'שני דברים שחשוב לדעת: טלפון חובה (בלעדיו הפנייה לא תיכנס, כי ליד מזוהה לפי טלפון). ואם בטופס יש תיבת אישור והיא לא מסומנת, הפנייה לא תיכנס. בטופס בלי תיבת אישור, שליחת הטופס נחשבת בקשה שיחזרו אליכם.':
-    "Two things to know: a phone is required (without it the inquiry won't come in, because a lead is identified by phone). And if the form has a consent tick box that isn't ticked, the inquiry won't come in. In a form with no tick box, sending the form counts as a request to be contacted.",
-  'בדקו: שלחו פנייה לדוגמה מהאתר, ובדקו שהיא מופיעה ב':
-    'Check: send a sample inquiry from your website, and check that it appears in the ',
   'דף הלידים': 'Leads page',
-  'ב-Shopify לא צריך לסמן את הטופס: במקום השורה הרגילה הדביקו את השורה הזו, והיא מחברת את טופס "צור קשר" לבד (הפנייה ממשיכה להגיע גם ל-Shopify):':
-    'On Shopify you don\'t need to mark the form: paste this line instead of the usual one, and it connects the "Contact us" form by itself (the inquiry still reaches Shopify too):',
   'הטופס באתר ממשיך לשלוח כרגיל. אנחנו מקבלים עותק של כל פנייה, והיא נכנסת לדף "לידים".':
     'The form on your website keeps sending as usual. We get a copy of every inquiry, and it arrives in the Leads page.',
-  'הדביקו באתר את השורה מהכרטיס שמעל (אם עוד לא).':
-    "Paste the line from the card above into your website (if you haven't yet).",
-  'הוסיפו לשורה הזו את המזהה (id) של הטופס, במקום contact-form:':
-    "Add the form's id to that line, instead of contact-form:",
   'בטופס צריך לפחות שם וטלפון. את השאר אנחנו מזהים לבד.':
     'The form needs at least a name and a phone. We recognise the rest by ourselves.',
   'ב-Shopify: במקום השורה הרגילה הדביקו את השורה הזו, והיא מחברת את טופס "צור קשר":':
     'On Shopify: paste this line instead of the usual one, and it connects the "Contact us" form:',
   'העתיקו את השורה הזו, והדביקו אותה באתר בכל הדפים, לפני התגית </body>:':
     'Copy this line, and paste it into your website on all pages, before the </body> tag:',
-  'במקום השורה שהדבקתם באתר (מהכרטיס שמעל), הדביקו את השורה הזו. זו אותה שורה עם תוספת אחת בסוף, data-forms:':
-    'Instead of the line you pasted into your website (from the card above), paste this line. It is the same line with one addition at the end, data-forms:',
-  'את contact-form החליפו ב-id של הטופס שלכם. מוצאים אותו בקוד של הטופס, בתגית form, למשל:':
-    "Replace contact-form with the id of your form. You find it in the form's code, in the form tag, for example:",
   'כל השינוי הוא בשורת ה-script שהדבקתם באתר. את הטופס עצמו לא משנים.':
     "The whole change is in the script line you pasted into your website. You don't change the form itself.",
-  'מצאו את ה-id של הטופס. בקוד של הטופס יש תגית form, והמילה אחרי id= היא ה-id. בדוגמה כאן ה-id הוא contact-form:':
-    "Find the form's id. In the form's code there is a form tag, and the word after id= is the id. In the example here the id is contact-form:",
-  'זה רק לקרוא. לא משנים שום דבר בטופס.':
-    "This is just to read. You don't change anything in the form.",
-  'החליפו את שורת ה-script שבאתר בשורה הזו. בשורה כתוב contact-form: החליפו אותו ב-id שמצאתם. בטופס צריך לפחות שם וטלפון, את השאר אנחנו מזהים לבד.':
-    'Replace the script line on your website with this line. It says contact-form: replace it with the id you found. The form needs at least a name and a phone; we recognise the rest ourselves.',
   'שמרו ופרסמו, שלחו פנייה לדוגמה מהאתר, ובדקו שהיא מופיעה ב':
     'Save and publish, send a sample inquiry from your website, and check that it appears in the ',
   'הקלידו כאן את ה-id של הטופס שלכם': "Type your form's id here",

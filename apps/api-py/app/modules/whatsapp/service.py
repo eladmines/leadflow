@@ -1,6 +1,5 @@
 """F12/F23/F24/F27/F29: customer messages from WhatsApp, Facebook, Instagram and email become leads;
-the team replies from the lead or the inbox. Port of apps/api/src/modules/whatsapp/service.ts
-(messaging half; the booking bot and its settings are ported separately).
+the team replies from the lead or the inbox.
 """
 
 import hashlib

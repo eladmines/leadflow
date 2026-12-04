@@ -160,7 +160,6 @@ export const enShared: Record<string, string> = {
   'טופס באתר': 'Website form',
   'הוזן ידנית': 'Added manually',
   'יש להזין טלפון או אימייל': 'Enter a phone or email',
-  'יש להזין סכום בשקלים (מספר שלם)': 'Enter an amount (whole number)',
   'יש לכתוב הערה': 'Write a note',
   'ההערה ארוכה מדי (עד 2,000 תווים)': 'The note is too long (up to 2,000 characters)',
   'השלב שנבחר אינו קיים': "The selected stage doesn't exist",

@@ -68,7 +68,9 @@ pnpm dev
 - API: http://localhost:4000/health, http://localhost:4000/health/db
 - Mailpit (local email inbox): http://localhost:8025
 - Postgres: `localhost:5432` (stop other local Postgres containers using that port first)
+- Published customer sites: http://<subdomain>.lvh.me:4100
 - Messaging worker (started by `pnpm dev`): http://localhost:4200/health
+- Lead discovery worker (also started by `pnpm dev`; `docs/features/F36.md`)
 - RabbitMQ: http://localhost:15672 (guest/guest) · Jaeger traces: http://localhost:16686
 
 ## Checks
@@ -88,7 +90,9 @@ apps/api-py     FastAPI + SQLAlchemy + Alembic API (modular monolith; it replace
                   app/modules/inbound, outbound   outbox, relay, consumers, ordered sends
 apps/web        React + Vite admin app (Hebrew RTL)
 packages/shared Zod contracts, error codes, roles/permissions (the web app's source of types for now)
+apps/landing    Static marketing page (its own deploy; ad/ holds the video sources)
 e2e/            Playwright tests
+tools/          gmail-bridge: an Apps Script that posts labelled Gmail to the inbound webhook
 docs/           Architecture, decisions, roadmap, backlog, feature specs
 ```
 

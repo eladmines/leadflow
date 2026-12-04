@@ -30,8 +30,6 @@ export const assetSchema = z.object({
   createdAt: z.string().datetime(),
 });
 export type Asset = z.infer<typeof assetSchema>;
-
-export const assetResponseSchema = z.object({ asset: assetSchema });
 export const assetListResponseSchema = z.object({
   assets: z.array(assetSchema),
   usedBytes: z.number().int(),
@@ -44,22 +42,3 @@ export const mediaApiPaths = {
   asset: (businessId: string, assetId: string) =>
     `/api/v1/businesses/${businessId}/assets/${assetId}`,
 } as const;
-
-/** Every asset id a site draft references (theme logo, hero/about images, gallery). */
-export function referencedAssetIds(draft: {
-  theme: { logoAssetId?: string | null };
-  sections: unknown[];
-  pages?: { sections: unknown[] }[];
-}): string[] {
-  const ids = new Set<string>();
-  if (draft.theme.logoAssetId) ids.add(draft.theme.logoAssetId);
-  const all = [...draft.sections, ...(draft.pages ?? []).flatMap((p) => p.sections)];
-  for (const s of all as Array<Record<string, unknown>>) {
-    if (typeof s.imageAssetId === 'string') ids.add(s.imageAssetId);
-    if (s.type === 'gallery' && Array.isArray(s.items)) {
-      for (const i of s.items as Array<{ assetId?: unknown }>)
-        if (typeof i.assetId === 'string') ids.add(i.assetId);
-    }
-  }
-  return [...ids];
-}

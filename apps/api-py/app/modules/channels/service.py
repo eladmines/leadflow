@@ -1,8 +1,6 @@
 """F25 (D-159): each business connects its own WhatsApp number and Facebook Page. Tokens are sealed
 (AES-256-GCM) before they're stored and never leave the server. A number or Page belongs to one
 business. The environment's single connection (F12/F23) still shows as "system".
-
-Port of apps/api/src/modules/channels/service.ts.
 """
 
 import base64
