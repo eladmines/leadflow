@@ -128,7 +128,36 @@ function InboxNotice({ businessId }: { businessId: string }) {
   );
 }
 
-/** List view card. */
+/** Table columns on wide screens; the header row and the leads share them. */
+const LIST_ROW =
+  'xl:grid xl:grid-cols-[minmax(0,1fr)_8.5rem_minmax(0,1.6fr)_8.5rem_minmax(0,1.3fr)_minmax(0,0.7fr)_6.5rem] xl:items-center xl:gap-3';
+
+function LeadListHeader() {
+  const columns = [
+    tr('שם'),
+    tr('מקור'),
+    tr('פנייה'),
+    tr('טלפון'),
+    tr('אימייל'),
+    tr('אחראי'),
+    tr('שלב'),
+  ];
+  return (
+    <div
+      aria-hidden
+      className={cn(
+        'hidden border-b border-surface-border bg-surface-muted px-4 py-2 text-sm font-medium text-ink-muted',
+        LIST_ROW,
+      )}
+    >
+      {columns.map((c) => (
+        <span key={c}>{c}</span>
+      ))}
+    </div>
+  );
+}
+
+/** List view row: a table line on wide screens, stacked on narrow ones. */
 function LeadCard({
   lead,
   stages,
@@ -142,60 +171,54 @@ function LeadCard({
 }) {
   const phone = lead.contact.phone;
   return (
-    <article className="flex flex-col gap-2 px-4 py-2.5 hover:bg-surface-muted lg:grid lg:grid-cols-[minmax(0,16rem)_minmax(0,22rem)_minmax(0,1fr)_9rem] lg:items-center lg:gap-3">
-      <header className="flex flex-wrap items-center justify-between gap-2 lg:contents">
-        <div className="flex items-center gap-3">
-          <div className="flex flex-col">
-            <h2 className="text-sm text-ink">
-              <Link to={leadPath(businessId, lead.id)} className="record-link">
-                {lead.contact.name}
-              </Link>
-            </h2>
-            <p className="text-xs text-ink-muted">
-              {tr(leadSourceLabels[lead.source])} ·{' '}
-              <time
-                dateTime={lead.createdAt}
-                title={new Date(lead.createdAt).toLocaleString(intlLocale())}
-              >
-                {timeAgo(lead.createdAt)}
-              </time>
-              {lead.owner && ` · ${lead.owner.name}`}
-            </p>
-          </div>
-        </div>
-        <span
-          className={cn(
-            'rounded-md px-1.5 py-0.5 text-xs font-medium ring-1 ring-inset lg:order-last lg:justify-self-start',
-            stageColor(lead.stage, stages).tag,
-          )}
+    <article
+      className={cn('flex flex-col items-start gap-1 px-4 py-2.5 hover:bg-surface-muted', LIST_ROW)}
+    >
+      <h2 className="min-w-0 max-w-full truncate text-sm text-ink">
+        <Link to={leadPath(businessId, lead.id)} className="record-link">
+          {lead.contact.name}
+        </Link>
+      </h2>
+      <p className="flex flex-col text-xs text-ink-muted">
+        <span>{tr(leadSourceLabels[lead.source])}</span>
+        <time
+          dateTime={lead.createdAt}
+          title={new Date(lead.createdAt).toLocaleString(intlLocale())}
         >
-          {tr(lead.stage.name)}
-        </span>
-      </header>
-      <div className="min-w-0">
+          {timeAgo(lead.createdAt)}
+        </time>
+      </p>
+      <div className="min-w-0 max-w-full break-words">
         <LeadPreview lead={lead} />
         <CardFieldValues fields={cardFields} values={lead.customFields} />
       </div>
-      <div className="flex flex-wrap gap-2">
+      <div className="min-w-0 text-sm">
         {phone && (
-          <a
-            href={`tel:${phone}`}
-            className="inline-flex items-center gap-1.5 rounded-lg border border-surface-border bg-surface px-2 py-1 text-sm text-ink hover:bg-surface-sunken"
-          >
-            <Phone aria-hidden className="h-4 w-4" />
+          <a href={`tel:${phone}`} className="text-ink hover:underline">
             <bdi dir="ltr">{formatIsraeliPhone(phone)}</bdi>
           </a>
         )}
+      </div>
+      <div className="min-w-0 max-w-full text-sm">
         {lead.contact.email && (
           <a
             href={`mailto:${lead.contact.email}`}
-            className="inline-flex items-center gap-1.5 rounded-lg border border-surface-border bg-surface px-2 py-1 text-sm text-ink hover:bg-surface-sunken"
+            title={lead.contact.email}
+            className="block truncate text-ink hover:underline"
           >
-            <Mail aria-hidden className="h-4 w-4" />
             <bdi dir="ltr">{lead.contact.email}</bdi>
           </a>
         )}
       </div>
+      <p className="min-w-0 max-w-full truncate text-sm text-ink-muted">{lead.owner?.name}</p>
+      <span
+        className={cn(
+          'justify-self-start rounded-md px-1.5 py-0.5 text-xs font-medium ring-1 ring-inset',
+          stageColor(lead.stage, stages).tag,
+        )}
+      >
+        {tr(lead.stage.name)}
+      </span>
     </article>
   );
 }
@@ -995,21 +1018,21 @@ export function LeadsPage() {
               <p className="text-sm text-ink-muted" aria-live="polite">
                 {leads.data.length} {tr('פניות')}
               </p>
-              <ul
-                aria-label={tr('פניות')}
-                className="divide-y divide-surface-border overflow-hidden rounded-xl border border-surface-border"
-              >
-                {leads.data.map((lead) => (
-                  <li key={lead.id}>
-                    <LeadCard
-                      lead={lead}
-                      stages={stages.data}
-                      businessId={business.id}
-                      cardFields={cardFields}
-                    />
-                  </li>
-                ))}
-              </ul>
+              <div className="overflow-hidden rounded-xl border border-surface-border">
+                <LeadListHeader />
+                <ul aria-label={tr('פניות')} className="divide-y divide-surface-border">
+                  {leads.data.map((lead) => (
+                    <li key={lead.id}>
+                      <LeadCard
+                        lead={lead}
+                        stages={stages.data}
+                        businessId={business.id}
+                        cardFields={cardFields}
+                      />
+                    </li>
+                  ))}
+                </ul>
+              </div>
             </>
           )}
         </div>

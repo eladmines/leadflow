@@ -491,4 +491,6 @@ export const enPart4: Record<string, string> = {
   'מדיניות ותנאים': 'Policy and terms',
   // Board card rows (owner, 2026-11-29).
   הגיע: 'Arrived',
+  // Leads list column headers.
+  פנייה: 'Enquiry',
 };
