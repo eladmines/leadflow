@@ -17,6 +17,7 @@ import {
   ExternalLink,
   EyeOff,
   MapPin,
+  MessageCircle,
   Radar,
   Search,
   Settings2,
@@ -27,7 +28,14 @@ import {
   Undo2,
   type LucideIcon,
 } from 'lucide-react';
-import { useState, type Dispatch, type ReactNode, type SetStateAction } from 'react';
+import {
+  useLayoutEffect,
+  useRef,
+  useState,
+  type Dispatch,
+  type ReactNode,
+  type SetStateAction,
+} from 'react';
 import { Alert, Button, EmptyState, Spinner } from '../../components/ui';
 import { inputClasses } from '../../components/ui/Field';
 import { HeadCell } from '../../components/ui/tableHead';
@@ -41,6 +49,7 @@ import { PagePanel } from '../shell/PagePanel';
 import { useDiscoveryLeads, useDiscoveryOverview, useSetDiscoveryStatus } from './api';
 import { DiscoverySettingsForm } from './DiscoverySettingsForm';
 import { PostSourceIcon } from './PostSourceIcon';
+import { ReplyDialog } from './ReplyDialog';
 
 // Colour is decoration here: every tab and detail also says what it is in words or with its icon.
 const TABS: { status: DiscoveryStatus; label: string; icon: LucideIcon; color: string }[] = [
@@ -277,7 +286,7 @@ function LeadList({
               ))}
               <th
                 scope="col"
-                className="hidden w-36 border-s border-surface-border px-3 py-2 text-start font-medium lg:table-cell"
+                className="hidden w-44 border-s border-surface-border px-3 py-2 text-start font-medium lg:table-cell"
               >
                 <HeadCell icon={Settings2}>{tr('פעולות')}</HeadCell>
               </th>
@@ -342,8 +351,24 @@ function sortLeads(leads: DiscoveryLead[], { key, dir }: Sort) {
   });
 }
 
-/** Posts longer than this are cut to two lines, with a button to read the rest. */
-const LONG_POST = 140;
+/**
+ * Whether the two-line cut really hides text. Measured, not guessed from the length: how much fits
+ * in two lines depends on the screen.
+ */
+function useIsCut(open: boolean) {
+  const ref = useRef<HTMLParagraphElement>(null);
+  const [cut, setCut] = useState(false);
+  useLayoutEffect(() => {
+    const el = ref.current;
+    // While open there is nothing to measure: keep the button, to close it again.
+    if (!el || open) return;
+    const measure = () => setCut(el.scrollHeight > el.clientHeight + 1);
+    measure();
+    window.addEventListener('resize', measure);
+    return () => window.removeEventListener('resize', measure);
+  }, [open]);
+  return { ref, cut };
+}
 const CELL =
   'border-surface-border lg:table-cell lg:px-3 lg:py-2.5 lg:align-top lg:[&:not(:first-child)]:border-s';
 const rowAction =
@@ -359,7 +384,9 @@ function LeadRow({
   onStatus: (status: DiscoveryStatus) => void;
 }) {
   const [open, setOpen] = useState(false);
-  const long = lead.text.length > LONG_POST || lead.text.split('\n').length > 2;
+  const [replying, setReplying] = useState(false);
+  const business = useCurrentBusiness();
+  const { ref, cut } = useIsCut(open);
   const posted = new Date(lead.postedAt);
   const day = new Intl.DateTimeFormat(intlLocale(), { dateStyle: 'medium' }).format(posted);
   const time = new Intl.DateTimeFormat(intlLocale(), { timeStyle: 'short' }).format(posted);
@@ -379,15 +406,13 @@ function LeadRow({
       <td className={cn('w-full lg:ps-5', CELL)}>
         {/* The post is in its writer's language, whatever the app's is. */}
         <p
+          ref={ref}
           dir="auto"
-          className={cn(
-            'whitespace-pre-wrap break-words text-ink',
-            long && !open && 'line-clamp-2',
-          )}
+          className={cn('whitespace-pre-wrap break-words text-ink', !open && 'line-clamp-2')}
         >
           {lead.text}
         </p>
-        {long && (
+        {(cut || open) && (
           <button
             type="button"
             aria-expanded={open}
@@ -423,6 +448,17 @@ function LeadRow({
           >
             <ExternalLink aria-hidden className="h-4 w-4" />
           </a>
+          <button
+            type="button"
+            aria-label={tr('הגבה')}
+            onClick={() => setReplying(true)}
+            className={rowAction}
+          >
+            <MessageCircle aria-hidden className="h-4 w-4 text-sky-500" />
+          </button>
+          {replying && (
+            <ReplyDialog business={business} lead={lead} onClose={() => setReplying(false)} />
+          )}
           {lead.status !== 'saved' &&
             action(
               tr('שמירה'),

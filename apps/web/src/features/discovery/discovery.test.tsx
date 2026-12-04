@@ -4,7 +4,7 @@ import {
   type DiscoveryLead,
   type DiscoveryOverviewResponse,
 } from '@simplecatch/shared';
-import { screen, waitFor } from '@testing-library/react';
+import { cleanup, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { callsTo, json, me, mockApi, renderApp, testBusiness, testUser } from '../../test/utils';
@@ -106,6 +106,42 @@ describe('lead discovery page', () => {
     await userEvent.clear(search);
     await userEvent.type(search, 'תל אביב');
     expect(await screen.findByText(lead.text)).toBeInTheDocument();
+  });
+
+  it('offers "more" only when the two-line cut hides text', async () => {
+    mockApi(routes());
+    renderApp(page);
+    await screen.findByText(lead.text);
+    expect(screen.queryByRole('button', { name: 'עוד' })).not.toBeInTheDocument();
+    cleanup();
+
+    // jsdom has no layout: say the text is taller than its box.
+    const height = vi.spyOn(HTMLElement.prototype, 'scrollHeight', 'get').mockReturnValue(100);
+    mockApi(routes());
+    renderApp(page);
+    await userEvent.click(await screen.findByRole('button', { name: 'עוד' }));
+    expect(screen.getByText(lead.text)).not.toHaveClass('line-clamp-2');
+    await userEvent.click(screen.getByRole('button', { name: 'פחות' }));
+    expect(screen.getByText(lead.text)).toHaveClass('line-clamp-2');
+    height.mockRestore();
+  });
+
+  it('drafts a reply, copies it and opens the post', async () => {
+    mockApi(routes());
+    renderApp(page);
+    const user = userEvent.setup();
+    await user.click(await screen.findByRole('button', { name: 'הגבה' }));
+    const box = screen.getByRole('textbox', { name: 'התגובה שלכם' });
+    expect(box).toHaveValue(
+      'היי! ראיתי את הפוסט שלך. אנחנו מספרת שירן ונשמח לעזור. אפשר לדבר איתנו: 050-1234567',
+    );
+    await user.clear(box);
+    await user.type(box, 'נשמח לעזור');
+    const go = screen.getByRole('link', { name: 'העתקה ופתיחת הפוסט' });
+    expect(go).toHaveAttribute('href', lead.url);
+    await user.click(go);
+    expect(await screen.findByText('הטקסט הועתק. הדביקו אותו בפוסט.')).toBeInTheDocument();
+    expect(await navigator.clipboard.readText()).toBe('נשמח לעזור');
   });
 
   it('is hidden until the operator turns it on', async () => {

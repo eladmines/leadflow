@@ -35,7 +35,9 @@ export function Tooltips() {
       setTip(null);
     };
     const show = (target: EventTarget | null, delay: number) => {
-      const el = target instanceof Element ? target.closest(TARGETS) : null;
+      const hit = target instanceof Element ? target.closest(TARGETS) : null;
+      // A column title already says what it is.
+      const el = hit?.closest('thead') ? null : hit;
       if (el === current) return;
       hide();
       const text = el && tipFor(el);

@@ -55,4 +55,14 @@ export const enDiscovery: Record<string, string> = {
   'חיפוש פוסטים': 'Search posts',
   'חיפוש בפוסט, תחום, עיר או מקור': 'Search post, field, city or source',
   'לא נמצאו פוסטים': 'No posts found',
+  הגבה: 'Reply',
+  'תגובה לפוסט': 'Reply to the post',
+  'התגובה שלכם': 'Your reply',
+  'מעתיקים, מדביקים בתגובה בפוסט ושולחים בשם שלכם.':
+    'Copy, paste it as a comment on the post and send it under your own name.',
+  'הטקסט הועתק. הדביקו אותו בפוסט.': 'Copied. Paste it on the post.',
+  'ההעתקה נכשלה. סמנו את הטקסט והעתיקו ידנית.':
+    'Copying failed. Select the text and copy it yourself.',
+  'שמירה כנוסח קבוע': 'Save as my default',
+  'העתקה ופתיחת הפוסט': 'Copy and open the post',
 };
