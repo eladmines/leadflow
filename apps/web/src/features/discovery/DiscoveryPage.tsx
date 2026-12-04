@@ -74,6 +74,23 @@ export function DiscoveryPage() {
         </Button>
       }
     >
+      {/* The same tab row as the Tasks page: full width under the header, the chosen one underlined. */}
+      <div
+        role="group"
+        aria-label={tr('סינון לפי מצב')}
+        className="-mx-4 -mt-4 flex flex-wrap border-b border-surface-border px-4 pt-2 sm:-mx-5 sm:-mt-5"
+      >
+        {TABS.map((tab) => (
+          <StatusTab
+            key={tab.status}
+            businessId={business.id}
+            tab={tab}
+            enabled={overview.data !== undefined}
+            selected={status === tab.status}
+            onSelect={() => setStatus(tab.status)}
+          />
+        ))}
+      </div>
       {overview.isPending && <Spinner size="sm" label={tr('טוענים…')} />}
       {overview.isError && <Alert tone="danger">{errorMessage(overview.error)}</Alert>}
       {overview.data && (
@@ -88,27 +105,49 @@ export function DiscoveryPage() {
           )}
         </>
       )}
-      <div role="group" aria-label={tr('סינון לפי מצב')} className="flex flex-wrap gap-2">
-        {TABS.map((tab) => (
-          <Button
-            key={tab.status}
-            variant="secondary"
-            aria-pressed={status === tab.status}
-            // Weight and underline, so the chosen one isn't told by colour alone.
-            className={
-              status === tab.status
-                ? 'bg-brand-50 font-semibold text-brand-700 underline'
-                : undefined
-            }
-            onClick={() => setStatus(tab.status)}
-          >
-            <tab.icon aria-hidden className={cn('h-4 w-4', tab.color)} />
-            {tab.label}
-          </Button>
-        ))}
-      </div>
       {overview.data && <LeadList businessId={business.id} status={status} />}
     </PagePanel>
+  );
+}
+
+function StatusTab({
+  businessId,
+  tab,
+  enabled,
+  selected,
+  onSelect,
+}: {
+  businessId: string;
+  tab: (typeof TABS)[number];
+  enabled: boolean;
+  selected: boolean;
+  onSelect: () => void;
+}) {
+  const count = useDiscoveryLeads(businessId, tab.status, enabled).data?.leads.length ?? 0;
+  return (
+    <button
+      type="button"
+      aria-pressed={selected}
+      aria-label={count > 0 ? `${tab.label}, ${count}` : tab.label}
+      onClick={onSelect}
+      className={cn(
+        '-mb-px inline-flex items-center gap-1.5 border-b-2 px-3 py-2.5 text-sm font-medium focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-brand-400',
+        selected
+          ? 'border-brand-600 text-brand-700'
+          : 'border-transparent text-ink-muted hover:text-ink',
+      )}
+    >
+      <tab.icon aria-hidden className={cn('h-4 w-4 shrink-0', tab.color)} />
+      <span aria-hidden>{tab.label}</span>
+      {count > 0 && (
+        <span
+          aria-hidden
+          className="rounded-full bg-surface-muted px-1.5 text-xs font-normal text-ink-muted"
+        >
+          {count}
+        </span>
+      )}
+    </button>
   );
 }
 
