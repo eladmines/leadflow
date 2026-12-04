@@ -143,7 +143,6 @@ export function CustomersPage() {
                 ROW,
               )}
             >
-              <span />
               <HeadCell icon={UserRound} className="py-2.5">
                 {tr('לקוח')}
               </HeadCell>
@@ -183,15 +182,17 @@ export function CustomersPage() {
 
 /** Table-like columns on wide screens (D-236). */
 const ROW =
-  'xl:grid xl:grid-cols-[1.5rem_minmax(0,1.1fr)_minmax(0,1fr)_minmax(0,1.4fr)_minmax(0,1.5fr)_minmax(0,1fr)_minmax(0,1fr)_minmax(0,1.1fr)_minmax(0,0.8fr)_1.25rem] xl:items-center';
-const CELL = 'xl:flex xl:min-h-11 xl:items-center xl:border-s xl:border-surface-border xl:px-3';
+  'xl:grid xl:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)_minmax(0,1.4fr)_minmax(0,1.5fr)_minmax(0,1fr)_minmax(0,1fr)_minmax(0,1.1fr)_minmax(0,0.8fr)_1.25rem] xl:items-center';
+// Values start under the header's word, past its icon (icon 1rem + gap 0.5rem).
+const CELL =
+  'xl:flex xl:min-h-11 xl:items-center xl:border-s xl:border-surface-border xl:px-3 xl:ps-9';
 
 /** The opened purchases and bookings sit on the same columns as the customer's row. */
 const SUB_ROW = cn(
   'flex flex-wrap items-center justify-between gap-2 px-4 py-3 text-sm hover:bg-surface-muted',
   ROW,
 );
-const UNDER_ACTIVITY = 'xl:col-start-5 xl:px-3';
+const UNDER_ACTIVITY = 'xl:col-start-4 xl:px-3 xl:ps-9';
 
 /** "2 purchases · one booking": what this person has with the business. */
 function summary(c: Customer) {
@@ -252,13 +253,7 @@ function CustomerRow({ customer: c, businessId }: { customer: Customer; business
           open ? 'bg-brand-100' : 'hover:bg-surface-muted',
         )}
       >
-        <span
-          aria-hidden
-          className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-surface-sunken text-xs font-semibold text-ink-muted"
-        >
-          {c.name.trim().charAt(0)}
-        </span>
-        <span className="flex min-w-0 flex-1 flex-col leading-tight">
+        <span className="flex min-w-0 flex-1 flex-col leading-tight xl:ps-6">
           <span className="text-sm font-medium text-ink">{c.name}</span>
         </span>
         {/* Fixed-width columns so rows line up; nothing shown when there's nothing to say. */}
@@ -311,11 +306,11 @@ function CustomerRow({ customer: c, businessId }: { customer: Customer; business
                     to={`${businessWebPaths.section(businessId, 'leads')}/${p.leadId}`}
                     className={SUB_ROW}
                   >
-                    <span className="text-ink xl:col-start-2">{formatDateTime(p.at)}</span>
+                    <span className="text-ink xl:col-start-1 xl:ps-6">{formatDateTime(p.at)}</span>
                     <span className={cn(UNDER_ACTIVITY, 'text-ink-muted')}>
                       {p.via === 'quote' ? tr('הצעת מחיר שאושרה') : tr('נסגר')}
                     </span>
-                    <span className="tabular-nums text-ink xl:col-start-9 xl:px-3">
+                    <span className="tabular-nums text-ink xl:col-start-8 xl:px-3 xl:ps-9">
                       <bdi>{p.value === null ? '—' : shekel.format(p.value)}</bdi>
                     </span>
                   </Link>
@@ -344,13 +339,15 @@ function CustomerRow({ customer: c, businessId }: { customer: Customer; business
                     }
                     className={SUB_ROW}
                   >
-                    <span className="text-ink xl:col-start-2">{formatDateTime(b.startsAt)}</span>
+                    <span className="text-ink xl:col-start-1 xl:ps-6">
+                      {formatDateTime(b.startsAt)}
+                    </span>
                     <span className={cn(UNDER_ACTIVITY, 'text-ink-muted')}>
                       {b.serviceName ?? tr('פגישה')}
                     </span>
                     <span
                       className={cn(
-                        'rounded-full px-2 py-0.5 text-xs font-medium xl:col-start-9 xl:ms-3 xl:justify-self-start',
+                        'rounded-full px-2 py-0.5 text-xs font-medium xl:col-start-8 xl:ms-9 xl:justify-self-start',
                         b.status === 'CANCELLED' || b.status === 'NO_SHOW'
                           ? 'bg-rose-50 text-rose-700'
                           : 'bg-emerald-50 text-emerald-700',
