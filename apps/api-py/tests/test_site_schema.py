@@ -213,10 +213,10 @@ def test_the_palette_resolves_to_custom_colours_when_set():
 
 
 def test_templates_are_suggested_from_the_industry():
-    assert template_for_industry("barber") == "beauty"
+    assert template_for_industry("beauty") == "beauty"
     assert template_for_industry("garage") == "garage"
     assert template_for_industry("restaurant") == "food"
-    assert template_for_industry("psychology") == "clinic"
+    assert template_for_industry("therapy") == "clinic"
     assert template_for_industry("electrician") == "trades" and template_for_industry("unknown") == "trades"
 
 

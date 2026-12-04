@@ -189,7 +189,7 @@ describe('renderSitePage', () => {
     expect(html).toMatch(/<div class="mbar"><a href="tel:\+972501234567">/);
     expect(html).toContain('<h3>שעות פעילות</h3>');
     // The industry badge drops the explanation in brackets.
-    expect(html).toContain('<span class="eyebrow">מספרה וקוסמטיקה</span>');
+    expect(html).toContain('<span class="eyebrow">מספרה וברברשופ</span>');
   });
 });
 

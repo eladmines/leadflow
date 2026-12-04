@@ -277,7 +277,7 @@ const industryTexts: Record<string, Partial<Record<BotTextKey, string>>> = {
     confirmed: 'השיעור נקבע: {service}, {time} ✅\nלשינוי או ביטול, כתבו לנו כאן.',
     pending: 'קיבלנו את הבקשה לשיעור ב{time} 🙏\nנאשר בהקדם.',
   },
-  trades: {
+  renovation: {
     greeting: 'היי! כאן {business} 🛠️\nרוצים לתאם ביקור? בחרו את סוג העבודה:',
     confirmed: 'מעולה! תיאמנו ביקור ל{time} ({service}) ✅\nלשינוי או ביטול, כתבו לנו כאן.',
     pending: 'קיבלנו את הבקשה לביקור ב{time} 🙏\nנאשר לכם בהקדם.',
@@ -369,7 +369,7 @@ const industryShowcase: Record<string, string> = {
   beauty: 'בינתיים, הנה הצצה לעבודות שלנו ✂️',
   studio: 'בינתיים, הנה הצצה לסטודיו ולשיעורים שלנו 💪',
   garage: 'בינתיים, הנה קצת עלינו ועל העבודה שלנו 🔧',
-  trades: 'בינתיים, הנה כמה מהעבודות שעשינו לאחרונה 🛠️',
+  renovation: 'בינתיים, הנה כמה מהעבודות שעשינו לאחרונה 🛠️',
   events: 'בינתיים, הנה הצצה לאירועים שלנו 🎧',
   catering: 'בינתיים, הנה כמה מהמנות והאירועים שלנו 🍽️',
   photo: 'בינתיים, הנה כמה מהצילומים שלנו 📸',

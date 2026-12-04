@@ -523,15 +523,11 @@ TEMPLATE_KEYS = ("beauty", "trades", "garage", "clinic", "food")
 TemplateKey = Literal["beauty", "trades", "garage", "clinic", "food"]
 
 _BEAUTY = (
-    "beauty studio events photo barber nails makeup spa tattoo hairremoval yoga fitness dance "
-    "martialarts florist designer weddings venue rentals jewelry videography"
+    "beauty studio events photo nails spa tattoo dance florist designer weddings venue rentals jewelry"
 ).split()
-_GARAGE = "garage carwash tires motorcycle towing".split()
-_FOOD = "catering bartender bakery restaurant cafe foodtruck".split()
-_CLINIC = (
-    "therapy tutoring physio psychology nutrition dental alternative vet speech optics coaching kids "
-    "music languages driving childcare eldercare"
-).split()
+_GARAGE = ["garage"]
+_FOOD = "catering bartender bakery restaurant".split()
+_CLINIC = "therapy tutoring dental alternative optics kids driving eldercare".split()
 TEMPLATE_BY_INDUSTRY: dict[str, str] = {
     **dict.fromkeys(_BEAUTY, "beauty"),
     **dict.fromkeys(_GARAGE, "garage"),
