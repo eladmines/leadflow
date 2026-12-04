@@ -9,11 +9,16 @@ import {
   Search,
   Sun,
   type LucideIcon,
+  SquareCheck,
+  AlarmClock,
+  Link2,
+  UserRound,
 } from 'lucide-react';
 import { useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { Alert, Button, EmptyState, Spinner } from '../../components/ui';
 import { inputClasses } from '../../components/ui/Field';
+import { HeadCell } from '../../components/ui/tableHead';
 import { cn } from '../../lib/cn';
 import { errorMessage } from '../auth/serverErrors';
 import { useCurrentBusiness } from '../shell/CurrentBusiness';
@@ -197,10 +202,18 @@ export function TasksPage() {
               )}
             >
               <span />
-              <span className="py-2.5">{tr('משימה')}</span>
-              <span className="px-3">{tr('מועד')}</span>
-              <span className="px-3">{tr('קשור ל')}</span>
-              <span className="px-3">{tr('אחראי')}</span>
+              <HeadCell icon={SquareCheck} className="py-2.5">
+                {tr('משימה')}
+              </HeadCell>
+              <HeadCell icon={AlarmClock} className="px-3">
+                {tr('מועד')}
+              </HeadCell>
+              <HeadCell icon={Link2} className="px-3">
+                {tr('קשור ל')}
+              </HeadCell>
+              <HeadCell icon={UserRound} className="px-3">
+                {tr('אחראי')}
+              </HeadCell>
             </div>
           )}
           {tasks.isPending ? (

@@ -7,7 +7,7 @@ import {
   type InviteRequest,
   type Member,
 } from '@simplecatch/shared';
-import { Mail, Plus } from 'lucide-react';
+import { Mail, Plus, UserRound, ShieldCheck } from 'lucide-react';
 import { useState } from 'react';
 import { useForm } from 'react-hook-form';
 import {
@@ -19,6 +19,7 @@ import {
   SelectMenu,
   Spinner,
 } from '../../components/ui';
+import { HeadCell } from '../../components/ui/tableHead';
 import { cn } from '../../lib/cn';
 import { applyServerErrors, errorMessage } from '../auth/serverErrors';
 import { useMe } from '../auth/api';
@@ -276,9 +277,15 @@ export function TeamPage() {
                     ROW,
                   )}
                 >
-                  <span className="py-2.5">{tr('שם')}</span>
-                  <span className="px-3">{tr('אימייל')}</span>
-                  <span className="px-3">{tr('תפקיד')}</span>
+                  <HeadCell icon={UserRound} className="py-2.5">
+                    {tr('שם')}
+                  </HeadCell>
+                  <HeadCell icon={Mail} className="px-3">
+                    {tr('אימייל')}
+                  </HeadCell>
+                  <HeadCell icon={ShieldCheck} className="px-3">
+                    {tr('תפקיד')}
+                  </HeadCell>
                 </div>
                 <ul aria-label={tr('חברי הצוות')} className="divide-y divide-surface-border">
                   {members.data.map((m) => (

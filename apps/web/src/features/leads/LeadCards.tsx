@@ -8,9 +8,22 @@ import {
   type Quote,
   type Task,
 } from '@simplecatch/shared';
+import {
+  AlarmClock,
+  Banknote,
+  Briefcase,
+  CalendarDays,
+  CircleDot,
+  Hash,
+  Link2,
+  SquareCheck,
+  UserRound,
+  type LucideIcon,
+} from 'lucide-react';
 import { useRef, useState, type ReactNode } from 'react';
 import { Link } from 'react-router-dom';
 import { Alert, Button, buttonClasses, Spinner } from '../../components/ui';
+import { HeadCell } from '../../components/ui/tableHead';
 import { cn } from '../../lib/cn';
 import { ApiError } from '../../lib/api';
 import { intlLocale, tr } from '../../i18n';
@@ -128,10 +141,16 @@ export function LeadTasks({
               )}
             >
               <span />
-              <span>{tr('משימה')}</span>
-              <span className="px-3">{tr('מועד')}</span>
-              <span className="px-3">{tr('קשור ל')}</span>
-              <span className="px-3">{tr('אחראי')}</span>
+              <HeadCell icon={SquareCheck}>{tr('משימה')}</HeadCell>
+              <HeadCell icon={AlarmClock} className="px-3">
+                {tr('מועד')}
+              </HeadCell>
+              <HeadCell icon={Link2} className="px-3">
+                {tr('קשור ל')}
+              </HeadCell>
+              <HeadCell icon={UserRound} className="px-3">
+                {tr('אחראי')}
+              </HeadCell>
             </div>
             <ul aria-label={tr('משימות הליד')} className="divide-y divide-surface-border">
               {tasks.open.map((t) => (
@@ -146,6 +165,7 @@ export function LeadTasks({
   );
 }
 
+const CELL_LINES = '[&>*]:py-2.5 [&>*+*]:border-s [&>*+*]:border-surface-border [&>*+*]:ps-3';
 const APPT_ROW = 'grid grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)_6rem] items-center gap-3 px-4';
 const QUOTE_ROW = 'grid grid-cols-[4rem_minmax(0,1fr)_minmax(0,1fr)_5rem] items-center gap-3 px-4';
 
@@ -157,7 +177,7 @@ function ListTable({
   children,
 }: {
   row: string;
-  columns: string[];
+  columns: [LucideIcon, string][];
   label: string;
   children: ReactNode;
 }) {
@@ -167,11 +187,14 @@ function ListTable({
         aria-hidden
         className={cn(
           row,
-          'border-b border-surface-border bg-surface-muted py-2 text-sm font-medium text-ink-muted',
+          CELL_LINES,
+          'border-b border-surface-border bg-surface-muted text-sm font-medium text-ink-muted',
         )}
       >
-        {columns.map((c) => (
-          <span key={c}>{c}</span>
+        {columns.map(([icon, c]) => (
+          <HeadCell key={c} icon={icon}>
+            {c}
+          </HeadCell>
         ))}
       </div>
       <ul aria-label={label} className="divide-y divide-surface-border">
@@ -234,13 +257,17 @@ export function LeadAppointments({
         (ordered.length > 0 ? (
           <ListTable
             row={APPT_ROW}
-            columns={[tr('מועד'), tr('שירות'), tr('סטטוס')]}
+            columns={[
+              [CalendarDays, tr('מועד')],
+              [Briefcase, tr('שירות')],
+              [CircleDot, tr('סטטוס')],
+            ]}
             label={tr('הפגישות של הליד')}
           >
             {ordered.map((a) => {
               const past = new Date(a.startsAt).getTime() < now;
               return (
-                <li key={a.id} className={cn(APPT_ROW, 'py-2.5 text-sm')}>
+                <li key={a.id} className={cn(APPT_ROW, CELL_LINES, 'text-sm')}>
                   <time dateTime={a.startsAt} className={past ? 'text-ink-muted' : 'text-ink'}>
                     {apptWhenFmt.format(new Date(a.startsAt))}
                   </time>
@@ -311,14 +338,19 @@ export function LeadQuotes({
         (list.length > 0 ? (
           <ListTable
             row={QUOTE_ROW}
-            columns={[tr('הצעה'), tr('תאריך'), tr('סכום'), tr('סטטוס')]}
+            columns={[
+              [Hash, tr('הצעה')],
+              [CalendarDays, tr('תאריך')],
+              [Banknote, tr('סכום')],
+              [CircleDot, tr('סטטוס')],
+            ]}
             label={tr('הצעות המחיר של הליד')}
           >
             {list.map((q) => {
               const status = displayStatus(q);
               const at = q.sentAt ?? q.createdAt;
               return (
-                <li key={q.id} className={cn(QUOTE_ROW, 'py-2.5 text-sm')}>
+                <li key={q.id} className={cn(QUOTE_ROW, CELL_LINES, 'text-sm')}>
                   <Link to={`${base}/${q.id}`} className="text-brand-700 hover:underline">
                     {tr('מס׳')} {q.number}
                   </Link>

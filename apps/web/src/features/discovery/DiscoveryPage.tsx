@@ -220,7 +220,7 @@ function LeadItem({
         <p dir="auto" className="whitespace-pre-wrap break-words text-sm text-ink">
           {lead.text}
         </p>
-        <div className="flex flex-wrap gap-2">
+        <div className="mt-auto flex flex-wrap justify-end gap-2">
           <a
             href={lead.url}
             target="_blank"

@@ -4,10 +4,21 @@ import {
   type Appointment,
   type AppointmentStatus,
 } from '@simplecatch/shared';
-import { ChevronLeft, ChevronRight, Plus, Settings2 } from 'lucide-react';
+import {
+  ChevronLeft,
+  ChevronRight,
+  Plus,
+  Settings2,
+  CalendarDays,
+  Clock,
+  UserRound,
+  Tag,
+  CircleDot,
+} from 'lucide-react';
 import { useEffect, useId, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { Alert, Button, Card, CollapseButton, SelectMenu, Spinner } from '../../components/ui';
+import { HeadCell } from '../../components/ui/tableHead';
 import { cn } from '../../lib/cn';
 import { errorMessage } from '../auth/serverErrors';
 import { useMembers } from '../businesses/api';
@@ -52,7 +63,8 @@ function RequestsTable({
   onOpen: (a: Appointment) => void;
 }) {
   // Columns hug their content; the last one takes the spare width.
-  const th = 'w-px whitespace-nowrap px-3 py-2 text-start font-medium last:w-auto';
+  const th =
+    'w-px whitespace-nowrap px-3 py-2 text-start font-medium last:w-auto border-e border-surface-border last:border-e-0';
   return (
     <div
       id={id}
@@ -61,11 +73,21 @@ function RequestsTable({
       <table className="w-full min-w-[34rem] text-sm">
         <thead className="bg-surface-muted text-xs text-ink-muted">
           <tr>
-            <th className={th}>{tr('תאריך')}</th>
-            <th className={th}>{tr('שעות')}</th>
-            <th className={th}>{tr('לקוח')}</th>
-            <th className={th}>{tr('סוג')}</th>
-            <th className={th}>{tr('סטטוס')}</th>
+            <th className={th}>
+              <HeadCell icon={CalendarDays}>{tr('תאריך')}</HeadCell>
+            </th>
+            <th className={th}>
+              <HeadCell icon={Clock}>{tr('שעות')}</HeadCell>
+            </th>
+            <th className={th}>
+              <HeadCell icon={UserRound}>{tr('לקוח')}</HeadCell>
+            </th>
+            <th className={th}>
+              <HeadCell icon={Tag}>{tr('סוג')}</HeadCell>
+            </th>
+            <th className={th}>
+              <HeadCell icon={CircleDot}>{tr('סטטוס')}</HeadCell>
+            </th>
           </tr>
         </thead>
         <tbody>
@@ -75,15 +97,15 @@ function RequestsTable({
               onClick={() => onOpen(a)}
               className="cursor-pointer border-t border-surface-border first:border-t-0 hover:bg-surface-muted/60"
             >
-              <td className="whitespace-nowrap px-3 py-2.5 text-ink-muted">
+              <td className="whitespace-nowrap border-e border-surface-border px-3 py-2.5 last:border-e-0 text-ink-muted">
                 {shortDayFmt.format(new Date(a.startsAt))}
               </td>
-              <td className="whitespace-nowrap px-3 py-2.5">
+              <td className="whitespace-nowrap border-e border-surface-border px-3 py-2.5 last:border-e-0">
                 <bdi dir="ltr" className="tabular-nums text-ink">
                   {timeFmt.format(new Date(a.startsAt))}–{timeFmt.format(new Date(a.endsAt))}
                 </bdi>
               </td>
-              <td className="whitespace-nowrap px-3 py-2.5">
+              <td className="whitespace-nowrap border-e border-surface-border px-3 py-2.5 last:border-e-0">
                 <button
                   type="button"
                   onClick={(e) => {
@@ -95,10 +117,10 @@ function RequestsTable({
                   {a.customer.name}
                 </button>
               </td>
-              <td className="whitespace-nowrap px-3 py-2.5 text-ink-muted">
+              <td className="whitespace-nowrap border-e border-surface-border px-3 py-2.5 last:border-e-0 text-ink-muted">
                 {[a.service?.name, a.staff?.name].filter(Boolean).join(' · ') || '—'}
               </td>
-              <td className="whitespace-nowrap px-3 py-2.5">
+              <td className="whitespace-nowrap border-e border-surface-border px-3 py-2.5 last:border-e-0">
                 <span
                   className={cn(
                     'rounded-full border px-2 py-0.5 text-xs font-medium',

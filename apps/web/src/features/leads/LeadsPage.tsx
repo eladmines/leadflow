@@ -33,6 +33,9 @@ import {
   SlidersHorizontal,
   UserRound,
   X,
+  Compass,
+  Users,
+  CircleDot,
 } from 'lucide-react';
 import {
   useCallback,
@@ -56,6 +59,7 @@ import {
   Spinner,
 } from '../../components/ui';
 import { inputClasses } from '../../components/ui/Field';
+import { HeadCell } from '../../components/ui/tableHead';
 import { cn } from '../../lib/cn';
 import { errorMessage } from '../auth/serverErrors';
 import { useMembers } from '../businesses/api';
@@ -130,29 +134,42 @@ function InboxNotice({ businessId }: { businessId: string }) {
 
 /** Table columns on wide screens; the header row and the leads share them. */
 const LIST_ROW =
-  'xl:grid xl:grid-cols-[minmax(0,1fr)_8.5rem_minmax(0,1.6fr)_8.5rem_minmax(0,1.3fr)_minmax(0,0.7fr)_6.5rem] xl:items-center xl:gap-3';
+  'xl:grid xl:grid-cols-[minmax(0,1fr)_8.5rem_minmax(0,1.6fr)_8.5rem_minmax(0,1.3fr)_minmax(0,0.7fr)_6.5rem] xl:items-stretch xl:gap-3 xl:py-0';
+/** Full-height cells with a line between the columns. */
+const LIST_CELLS =
+  'xl:[&>*]:flex xl:[&>*]:min-w-0 xl:[&>*]:flex-col xl:[&>*]:justify-center xl:[&>*]:py-2 xl:[&>*+*]:border-s xl:[&>*+*]:border-surface-border xl:[&>*+*]:ps-3';
 
 function LeadListHeader() {
-  const columns = [
-    tr('שם'),
-    tr('מקור'),
-    tr('פנייה'),
-    tr('טלפון'),
-    tr('אימייל'),
-    tr('אחראי'),
-    tr('שלב'),
-  ];
   return (
     <div
       aria-hidden
       className={cn(
-        'hidden border-b border-surface-border bg-surface-muted px-4 py-2 text-sm font-medium text-ink-muted',
+        'hidden border-b border-surface-border bg-surface-muted px-4 text-sm font-medium text-ink-muted',
         LIST_ROW,
+        LIST_CELLS,
       )}
     >
-      {columns.map((c) => (
-        <span key={c}>{c}</span>
-      ))}
+      <span>
+        <HeadCell icon={UserRound}>{tr('שם')}</HeadCell>
+      </span>
+      <span>
+        <HeadCell icon={Compass}>{tr('מקור')}</HeadCell>
+      </span>
+      <span>
+        <HeadCell icon={MessageCircle}>{tr('פנייה')}</HeadCell>
+      </span>
+      <span>
+        <HeadCell icon={Phone}>{tr('טלפון')}</HeadCell>
+      </span>
+      <span>
+        <HeadCell icon={Mail}>{tr('אימייל')}</HeadCell>
+      </span>
+      <span>
+        <HeadCell icon={Users}>{tr('אחראי')}</HeadCell>
+      </span>
+      <span>
+        <HeadCell icon={CircleDot}>{tr('שלב')}</HeadCell>
+      </span>
     </div>
   );
 }
@@ -172,7 +189,11 @@ function LeadCard({
   const phone = lead.contact.phone;
   return (
     <article
-      className={cn('flex flex-col items-start gap-1 px-4 py-2.5 hover:bg-surface-muted', LIST_ROW)}
+      className={cn(
+        'flex flex-col items-start gap-1 px-4 py-2.5 hover:bg-surface-muted',
+        LIST_ROW,
+        LIST_CELLS,
+      )}
     >
       <h2 className="min-w-0 max-w-full truncate text-sm text-ink">
         <Link to={leadPath(businessId, lead.id)} className="record-link">
@@ -211,14 +232,16 @@ function LeadCard({
         )}
       </div>
       <p className="min-w-0 max-w-full truncate text-sm text-ink-muted">{lead.owner?.name}</p>
-      <span
-        className={cn(
-          'justify-self-start rounded-md px-1.5 py-0.5 text-xs font-medium ring-1 ring-inset',
-          stageColor(lead.stage, stages).tag,
-        )}
-      >
-        {tr(lead.stage.name)}
-      </span>
+      <div>
+        <span
+          className={cn(
+            'self-start rounded-md px-1.5 py-0.5 text-xs font-medium ring-1 ring-inset',
+            stageColor(lead.stage, stages).tag,
+          )}
+        >
+          {tr(lead.stage.name)}
+        </span>
+      </div>
     </article>
   );
 }

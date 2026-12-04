@@ -6,7 +6,20 @@ import {
   formatIsraeliPhone,
   type Customer,
 } from '@simplecatch/shared';
-import { ChevronDown, Crown, FileSpreadsheet, Search } from 'lucide-react';
+import {
+  Activity,
+  Banknote,
+  CalendarDays,
+  ChevronDown,
+  Compass,
+  Crown,
+  FileSpreadsheet,
+  History,
+  Mail,
+  Phone,
+  Search,
+  UserRound,
+} from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Alert, Button, buttonClasses, EmptyState, Spinner } from '../../components/ui';
@@ -130,14 +143,38 @@ export function CustomersPage() {
               )}
             >
               <span />
-              <span className="py-2.5">{tr('לקוח')}</span>
-              <span className="px-3">{tr('טלפון')}</span>
-              <span className="px-3">{tr('אימייל')}</span>
-              <span className="px-3">{tr('פעילות')}</span>
-              <span className="px-3">{tr('פעילות אחרונה')}</span>
-              <span className="px-3">{tr('הפגישה הבאה')}</span>
-              <span className="px-3">{tr('מקור')}</span>
-              <span className="px-3">{tr('סה״כ')}</span>
+              <span className="flex items-center gap-2 py-2.5">
+                <UserRound aria-hidden className="h-4 w-4 shrink-0" />
+                {tr('לקוח')}
+              </span>
+              <span className="flex items-center gap-2 px-3">
+                <Phone aria-hidden className="h-4 w-4 shrink-0" />
+                {tr('טלפון')}
+              </span>
+              <span className="flex items-center gap-2 px-3">
+                <Mail aria-hidden className="h-4 w-4 shrink-0" />
+                {tr('אימייל')}
+              </span>
+              <span className="flex items-center gap-2 px-3">
+                <Activity aria-hidden className="h-4 w-4 shrink-0" />
+                {tr('פעילות')}
+              </span>
+              <span className="flex items-center gap-2 px-3">
+                <History aria-hidden className="h-4 w-4 shrink-0" />
+                {tr('פעילות אחרונה')}
+              </span>
+              <span className="flex items-center gap-2 px-3">
+                <CalendarDays aria-hidden className="h-4 w-4 shrink-0" />
+                {tr('הפגישה הבאה')}
+              </span>
+              <span className="flex items-center gap-2 px-3">
+                <Compass aria-hidden className="h-4 w-4 shrink-0" />
+                {tr('מקור')}
+              </span>
+              <span className="flex items-center gap-2 px-3">
+                <Banknote aria-hidden className="h-4 w-4 shrink-0" />
+                {tr('סה״כ')}
+              </span>
             </div>
             <ul className="flex flex-col divide-y divide-surface-border border-b border-surface-border">
               {customers.data.map((c) => (
@@ -153,7 +190,7 @@ export function CustomersPage() {
 
 /** Table-like columns on wide screens (D-236). */
 const ROW =
-  'xl:grid xl:grid-cols-[1.5rem_minmax(0,1.2fr)_minmax(0,1fr)_minmax(0,1.5fr)_minmax(0,1.2fr)_minmax(0,1fr)_minmax(0,1.2fr)_minmax(0,0.9fr)_minmax(0,0.8fr)_1.25rem] xl:items-center';
+  'xl:grid xl:grid-cols-[1.5rem_minmax(0,1.1fr)_minmax(0,1fr)_minmax(0,1.4fr)_minmax(0,1.5fr)_minmax(0,1fr)_minmax(0,1fr)_minmax(0,1.1fr)_minmax(0,0.8fr)_1.25rem] xl:items-center';
 const CELL = 'xl:flex xl:min-h-11 xl:items-center xl:border-s xl:border-surface-border xl:px-3';
 
 /** The opened purchases and bookings sit on the same columns as the customer's row. */
@@ -242,7 +279,9 @@ function CustomerRow({ customer: c, businessId }: { customer: Customer; business
             </bdi>
           )}
         </span>
-        <span className={cn(CELL, 'w-32 text-sm text-ink-muted xl:w-auto')}>{summary(c)}</span>
+        <span className={cn(CELL, 'text-sm text-ink-muted xl:whitespace-nowrap')}>
+          {summary(c)}
+        </span>
         <span className={cn(CELL, 'gap-1 text-sm text-ink-muted')}>
           {last && (
             <>
@@ -258,7 +297,7 @@ function CustomerRow({ customer: c, businessId }: { customer: Customer; business
             </>
           )}
         </span>
-        <span className={cn(CELL, 'flex w-36 justify-start xl:w-auto')}>
+        <span className={cn(CELL, 'flex w-36 justify-start whitespace-nowrap xl:w-auto')}>
           {c.attribution && <SourceBadge source={c.attribution.source} name={named} />}
         </span>
         <span className={cn(CELL, 'w-20 text-sm font-medium tabular-nums text-ink xl:w-auto')}>

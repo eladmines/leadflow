@@ -20,7 +20,7 @@ import {
   UserRound,
   type LucideIcon,
 } from 'lucide-react';
-import { Link, useSearchParams } from 'react-router-dom';
+import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { Alert, buttonClasses, EmptyState, Spinner } from '../../components/ui';
 import { cn } from '../../lib/cn';
 import { errorMessage } from '../auth/serverErrors';
@@ -50,6 +50,7 @@ export function QuotesPage() {
   const countOf = (s?: QuoteStatus) =>
     s ? (all.data ?? []).filter((q) => q.status === s).length : (all.data?.length ?? 0);
   const base = businessWebPaths.section(business.id, 'quotes');
+  const navigate = useNavigate();
   const open = (all.data ?? []).filter((q) => q.status === 'SENT' && !q.expired);
   const openTotal = open.reduce((s, q) => s + q.totals.total, 0);
 
@@ -179,9 +180,16 @@ export function QuotesPage() {
                 {quotes.data.map((q) => {
                   const s = displayStatus(q);
                   return (
-                    <tr key={q.id}>
+                    <tr
+                      key={q.id}
+                      // The whole row opens the quote; the number stays a link for the keyboard.
+                      onClick={(e) => {
+                        if (!(e.target as Element).closest('a')) navigate(`${base}/${q.id}`);
+                      }}
+                      className="cursor-pointer"
+                    >
                       <td className="tabular-nums">
-                        <Link to={`${base}/${q.id}`} className="record-link">
+                        <Link to={`${base}/${q.id}`} className="font-medium text-ink">
                           {q.number}
                         </Link>
                       </td>
