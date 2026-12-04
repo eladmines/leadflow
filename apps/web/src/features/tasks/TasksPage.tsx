@@ -197,7 +197,7 @@ export function TasksPage() {
             <div
               aria-hidden
               className={cn(
-                'hidden gap-3 border-b border-surface-border px-4 text-sm font-medium text-ink-muted',
+                'hidden gap-3 border-b border-surface-border bg-surface-muted px-4 text-sm font-medium text-ink-muted',
                 TASK_ROW,
               )}
             >

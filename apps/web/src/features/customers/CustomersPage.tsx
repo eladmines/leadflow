@@ -24,6 +24,7 @@ import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Alert, Button, buttonClasses, EmptyState, Spinner } from '../../components/ui';
 import { inputClasses } from '../../components/ui/Field';
+import { HeadCell } from '../../components/ui/tableHead';
 import { cn } from '../../lib/cn';
 import { errorMessage } from '../auth/serverErrors';
 import { SourceBadge } from '../leads/Attribution';
@@ -138,43 +139,35 @@ export function CustomersPage() {
             <div
               aria-hidden
               className={cn(
-                'hidden gap-3 border-b border-surface-border px-4 text-sm font-medium text-ink-muted',
+                'hidden gap-3 border-b border-surface-border bg-surface-muted px-4 text-sm font-medium text-ink-muted',
                 ROW,
               )}
             >
               <span />
-              <span className="flex items-center gap-2 py-2.5">
-                <UserRound aria-hidden className="h-4 w-4 shrink-0" />
+              <HeadCell icon={UserRound} className="py-2.5">
                 {tr('לקוח')}
-              </span>
-              <span className="flex items-center gap-2 px-3">
-                <Phone aria-hidden className="h-4 w-4 shrink-0" />
+              </HeadCell>
+              <HeadCell icon={Phone} className="px-3">
                 {tr('טלפון')}
-              </span>
-              <span className="flex items-center gap-2 px-3">
-                <Mail aria-hidden className="h-4 w-4 shrink-0" />
+              </HeadCell>
+              <HeadCell icon={Mail} className="px-3">
                 {tr('אימייל')}
-              </span>
-              <span className="flex items-center gap-2 px-3">
-                <Activity aria-hidden className="h-4 w-4 shrink-0" />
+              </HeadCell>
+              <HeadCell icon={Activity} className="px-3">
                 {tr('פעילות')}
-              </span>
-              <span className="flex items-center gap-2 px-3">
-                <History aria-hidden className="h-4 w-4 shrink-0" />
+              </HeadCell>
+              <HeadCell icon={History} className="px-3">
                 {tr('פעילות אחרונה')}
-              </span>
-              <span className="flex items-center gap-2 px-3">
-                <CalendarDays aria-hidden className="h-4 w-4 shrink-0" />
+              </HeadCell>
+              <HeadCell icon={CalendarDays} className="px-3">
                 {tr('הפגישה הבאה')}
-              </span>
-              <span className="flex items-center gap-2 px-3">
-                <Compass aria-hidden className="h-4 w-4 shrink-0" />
+              </HeadCell>
+              <HeadCell icon={Compass} className="px-3">
                 {tr('מקור')}
-              </span>
-              <span className="flex items-center gap-2 px-3">
-                <Banknote aria-hidden className="h-4 w-4 shrink-0" />
+              </HeadCell>
+              <HeadCell icon={Banknote} className="px-3">
                 {tr('סה״כ')}
-              </span>
+              </HeadCell>
             </div>
             <ul className="flex flex-col divide-y divide-surface-border border-b border-surface-border">
               {customers.data.map((c) => (

@@ -22,6 +22,7 @@ import {
 } from 'lucide-react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { Alert, buttonClasses, EmptyState, Spinner } from '../../components/ui';
+import { HeadCell } from '../../components/ui/tableHead';
 import { cn } from '../../lib/cn';
 import { errorMessage } from '../auth/serverErrors';
 import { useCurrentBusiness } from '../shell/CurrentBusiness';
@@ -136,43 +137,25 @@ export function QuotesPage() {
         ) : (
           <div className="scrollbar-visible overflow-x-auto">
             <table className="grid-table min-w-[40rem]">
-              <thead>
+              <thead className="bg-surface-muted">
                 <tr>
                   <th>
-                    <span className="inline-flex items-center gap-2">
-                      <Hash aria-hidden className="h-4 w-4" />
-                      {tr('מס׳')}
-                    </span>
+                    <HeadCell icon={Hash}>{tr('מס׳')}</HeadCell>
                   </th>
                   <th>
-                    <span className="inline-flex items-center gap-2">
-                      <UserRound aria-hidden className="h-4 w-4" />
-                      {tr('לקוח')}
-                    </span>
+                    <HeadCell icon={UserRound}>{tr('לקוח')}</HeadCell>
                   </th>
                   <th>
-                    <span className="inline-flex items-center gap-2">
-                      <Type aria-hidden className="h-4 w-4" />
-                      {tr('כותרת')}
-                    </span>
+                    <HeadCell icon={Type}>{tr('כותרת')}</HeadCell>
                   </th>
                   <th>
-                    <span className="inline-flex items-center gap-2">
-                      <CircleDot aria-hidden className="h-4 w-4" />
-                      {tr('סטטוס')}
-                    </span>
+                    <HeadCell icon={CircleDot}>{tr('סטטוס')}</HeadCell>
                   </th>
                   <th>
-                    <span className="inline-flex items-center gap-2">
-                      <Banknote aria-hidden className="h-4 w-4" />
-                      {tr('סה״כ')}
-                    </span>
+                    <HeadCell icon={Banknote}>{tr('סה״כ')}</HeadCell>
                   </th>
                   <th>
-                    <span className="inline-flex items-center gap-2">
-                      <CalendarDays aria-hidden className="h-4 w-4" />
-                      {tr('תאריך')}
-                    </span>
+                    <HeadCell icon={CalendarDays}>{tr('תאריך')}</HeadCell>
                   </th>
                 </tr>
               </thead>

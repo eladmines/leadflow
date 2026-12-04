@@ -273,7 +273,7 @@ export function TeamPage() {
                 <div
                   aria-hidden
                   className={cn(
-                    'hidden border-b border-surface-border px-4 text-sm font-medium text-ink-muted',
+                    'hidden border-b border-surface-border bg-surface-muted px-4 text-sm font-medium text-ink-muted',
                     ROW,
                   )}
                 >
