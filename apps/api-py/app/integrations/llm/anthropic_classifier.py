@@ -27,10 +27,15 @@ provider to use. It is false for: adverts and offers by providers (also when phr
 to the reader, like "planning an event?"); someone giving a recommendation or praising a provider;
 asking only for opinions about named providers; selling or giving away items; advice and chat; and
 posts that say they are no longer relevant.
+A business or venue that needs a provider for an event is a request too, even when it reads like a
+job notice or opens by describing itself ("wanted: a DJ for a bat mitzvah at our place"). Not a
+request: a question only about prices, help with doing something oneself, or buying equipment or
+goods rather than hiring a service.
 
 categories lists the code of every service wanted, the main one first, and is empty when none fits.
 A request for event suppliers in general, or for help organising an event without naming one
-service (wedding, bar mitzvah, henna, party), is "weddings". "events" is a DJ; "weddings" is an event manager,
+service (wedding, bar mitzvah, henna, party), is "weddings". "events" is a DJ (never use it for a
+singer or a band); "weddings" is an event manager,
 planner or producer (also for a henna or a bachelorette party); "venue" is a hall, garden or other
 place to hold an event; "photo" is a photographer or videographer; "nails" includes makeup.
 city is the code of the city the post names for the job. Leave it null when unsure. confidence is 0 to 1."""

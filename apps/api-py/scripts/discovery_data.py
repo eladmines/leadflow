@@ -21,7 +21,7 @@ from typing import Any
 
 sys.path.insert(0, os.getcwd())
 
-from sqlalchemy import DateTime, Uuid, select  # noqa: E402
+from sqlalchemy import DateTime, Uuid, delete, select, update  # noqa: E402
 from sqlalchemy.dialects.postgresql import insert  # noqa: E402
 from sqlalchemy.ext.asyncio import AsyncSession  # noqa: E402
 
@@ -29,6 +29,7 @@ from app.config import Settings, get_settings  # noqa: E402
 from app.db.models import (  # noqa: E402
     Business,
     BusinessStatus,
+    DiscoveryLead,
     DiscoveryPost,
     DiscoverySource,
     DiscoveryWatch,
@@ -84,8 +85,44 @@ async def import_data(db: AsyncSession, settings: Settings, data: dict[str, Any]
             statement = insert(model).values(**_typed(model, row)).on_conflict_do_nothing()
             new += (await db.execute(statement.returning(model.id))).first() is not None
         added.append(new)
+    copied = await copy_model_verdicts(db, data["posts"])
+    if copied:
+        print(f"Copied the model's classification to {copied} posts that were already there")
     await match_all(db, settings)
     return added[0], added[1]
+
+
+VERDICT = ("classified_by", "classified_at", "is_request", "category", "categories", "city", "confidence")
+
+
+async def copy_model_verdicts(db: AsyncSession, rows: list[dict[str, Any]]) -> int:
+    """A post that is already there keeps its row, but takes the model's verdict if only the keyword
+    rules had read it: the model is never paid twice for one post."""
+    copied = 0
+    for row in rows:
+        if row.get("classified_by") != "ai":
+            continue
+        values = _typed(DiscoveryPost, row)
+        post_id = (
+            await db.execute(
+                update(DiscoveryPost)
+                .where(
+                    DiscoveryPost.content_hash == values["content_hash"],
+                    DiscoveryPost.classified_by.is_distinct_from("ai"),
+                )
+                .values({k: values[k] for k in VERDICT if k in values})
+                .returning(DiscoveryPost.id)
+            )
+        ).scalar_one_or_none()
+        if post_id is None:
+            continue
+        copied += 1
+        if not values.get("is_request"):
+            # As in `reclassify --ai`: only matches nobody has touched.
+            await db.execute(
+                delete(DiscoveryLead).where(DiscoveryLead.post_id == post_id, DiscoveryLead.status == "new")
+            )
+    return copied
 
 
 async def match_all(db: AsyncSession, settings: Settings) -> None:

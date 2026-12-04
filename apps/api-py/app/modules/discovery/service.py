@@ -78,7 +78,10 @@ class DiscoveryService:
             .order_by(DiscoveryPost.posted_at.desc(), DiscoveryLead.id)
             .limit(LIST_SIZE)
         )
-        return s.DiscoveryLeadListResponse(leads=[_lead_out(watch, *row) for row in rows])
+        # New matches are shown by today's rules and settings (D-253): a tighter rule applies at once,
+        # and nothing is deleted. What the business saved or dismissed stays as it was.
+        shown = [row for row in rows if status != "new" or match_kind(watch, row[1])]
+        return s.DiscoveryLeadListResponse(leads=[_lead_out(watch, *row) for row in shown])
 
     async def set_status(self, ctx: TenantContext, lead_id: str, status: s.Status) -> s.DiscoveryLeadOut:
         watch = await self._active_watch(ctx)

@@ -6,7 +6,7 @@ from types import SimpleNamespace
 
 import httpx
 import pytest
-from sqlalchemy import func, select
+from sqlalchemy import func, select, update
 
 from app.db import models
 from app.integrations.discovery import SourceError, create_adapters
@@ -331,6 +331,12 @@ def test_event_planning_is_related_for_event_trades_only():
 
     manager = post("מחפשת המלצות למנהל אירוע עד 2500")
     assert pipeline.match_kind(dj(), manager) == "related"
+    # D-253: another service in the same post, or only a place, is not a lead for a DJ.
+    for other in (("weddings", "tailor"), ("weddings", "photo"), ("venue",), ("venue", "catering")):
+        asked = models.DiscoveryPost(
+            text="x", is_request=True, category=other[0], categories=list(other), city=None
+        )
+        assert pipeline.match_kind(dj(), asked) is None, other
     assert pipeline.match_kind(dj(include_related=False), manager) is None
     assert pipeline.match_kind(dj(), post("מחפשת די ג'יי לבר מצווה")) == "direct"
     assert pipeline.match_kind(dj(), post("מחפשת שמלה לחתונה")) is None
@@ -395,6 +401,35 @@ async def test_the_model_rereads_what_only_the_rules_read(app, db):
     assert asked.scalars().all() == ["ai"]
     # Read once: nothing is left for a second run.
     assert await pipeline.reclassify_with_model(db, make_deps(app).settings, llm) == (0, 0)
+
+
+async def test_import_carries_the_models_verdict_to_posts_already_there(app, db):
+    source_id = await make_source(db)
+    deps = make_deps(app, DISCOVERY_AI=False)
+    for post_id in await pipeline.collect(db, deps.settings, deps.adapters, source_id):
+        await pipeline.classify(db, deps.settings, deps.llm, post_id)
+    data = await export_data(db)
+    for row in data["posts"]:  # as if the model had read them in the other database
+        row.update(classified_by="ai", is_request=False, category=None, categories=[])
+    assert await import_data(db, deps.settings, data) == (0, 0)
+    rows = await db.execute(select(models.DiscoveryPost.classified_by, models.DiscoveryPost.is_request))
+    assert set(rows.all()) == {("ai", False)}
+
+
+async def test_new_matches_follow_todays_rules_without_being_deleted(app, client, db):
+    owner = await owner_with_business(client)
+    await watch(client, db, owner)
+    deps = make_deps(app)
+    source_id = await make_source(db)
+    for post_id in await pipeline.collect(db, deps.settings, deps.adapters, source_id):
+        await pipeline.classify(db, deps.settings, deps.llm, post_id)
+    assert await leads(client, owner)
+    kept = await count(db, models.DiscoveryLead)
+    # The post no longer counts (a stricter reading of it): hidden, not removed.
+    await db.execute(update(models.DiscoveryPost).values(is_request=False))
+    await db.commit()
+    assert await leads(client, owner) == []
+    assert await count(db, models.DiscoveryLead) == kept
 
 
 async def test_old_posts_are_purged_unless_saved(app, client, db):

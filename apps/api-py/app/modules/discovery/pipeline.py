@@ -354,11 +354,12 @@ def default_watch(business: Business) -> DiscoveryWatch:
     )
 
 
-# D-250: someone planning an event will likely need the other event trades too.
+# D-250, D-253: someone looking for an event manager or producer, and nothing else, has likely not
+# booked the other event trades yet.
 EVENT_TRADES = frozenset(
     ("events", "photo", "catering", "weddings", "venue", "florist", "rentals", "bartender", "bakery", "nails")
 )
-EVENT_SIGNALS = frozenset(("weddings", "venue"))
+EVENT_PLANNING = {"weddings"}
 
 
 def match_kind(watch: DiscoveryWatch, post: DiscoveryPost) -> str | None:
@@ -377,7 +378,7 @@ def match_kind(watch: DiscoveryWatch, post: DiscoveryPost) -> str | None:
     # None is a watch not saved yet: the column's default is on.
     if (
         watch.include_related is not False
-        and asked & EVENT_SIGNALS
+        and asked == EVENT_PLANNING
         and EVENT_TRADES.intersection(watch.categories)
     ):
         return "related"
