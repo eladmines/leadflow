@@ -499,4 +499,8 @@ export const enPart4: Record<string, string> = {
   // Lead quotes table.
   הצעה: 'Quote',
   סכום: 'Amount',
+  // Opportunity card labels.
+  פורסם: 'Posted',
+  עיר: 'City',
+  'קבוצת פייסבוק': 'Facebook group',
 };

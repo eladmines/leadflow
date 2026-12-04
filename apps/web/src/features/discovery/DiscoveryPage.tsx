@@ -179,6 +179,10 @@ function Fact({ children }: { children: ReactNode }) {
   return <li className="flex items-center gap-2 break-words">{children}</li>;
 }
 
+/** A group that was added without a name shows as its number, which tells the reader nothing. */
+const sourceLabel = (name: string) =>
+  /^Facebook group \d+$/i.test(name) ? tr('קבוצת פייסבוק') : name;
+
 function LeadItem({
   lead,
   busy,
@@ -198,21 +202,31 @@ function LeadItem({
     <li className="flex flex-col gap-3 rounded-xl border border-surface-border bg-surface p-4 shadow-card transition-shadow hover:shadow-lift sm:flex-row sm:gap-5">
       {/* The facts in a column of their own, above the post on a phone. */}
       <ul className="flex shrink-0 flex-col gap-2 text-sm text-ink-muted sm:w-56 sm:border-e sm:border-surface-border sm:pe-4">
+        <li className="flex items-center gap-2 text-xs italic text-ink-subtle">
+          <Clock aria-hidden className="h-3.5 w-3.5 shrink-0" />
+          <span className="sr-only">{tr('פורסם')}:</span>
+          <time dateTime={lead.postedAt}>{when}</time>
+        </li>
         <Fact>
           <Tag aria-hidden className="h-4 w-4 shrink-0 text-violet-500" />
-          {category ? tr(category) : tr('לפי מילת חיפוש')}
+          <span>
+            <span className="font-medium text-ink">{tr('תחום')}:</span>{' '}
+            {category ? tr(category) : tr('לפי מילת חיפוש')}
+          </span>
         </Fact>
         <Fact>
           <MapPin aria-hidden className="h-4 w-4 shrink-0 text-emerald-600" />
-          {city ? tr(city) : tr('לא צוינה עיר')}
+          <span>
+            <span className="font-medium text-ink">{tr('עיר')}:</span>{' '}
+            {city ? tr(city) : tr('לא צוינה עיר')}
+          </span>
         </Fact>
         <Fact>
           <PostSourceIcon url={lead.url} />
-          {lead.sourceName}
-        </Fact>
-        <Fact>
-          <Clock aria-hidden className="h-4 w-4 shrink-0 text-amber-500" />
-          {when}
+          <span className="min-w-0">
+            <span className="font-medium text-ink">{tr('מקור')}:</span>{' '}
+            <span>{sourceLabel(lead.sourceName)}</span>
+          </span>
         </Fact>
       </ul>
       <div className="flex min-w-0 flex-1 flex-col gap-3">

@@ -270,7 +270,7 @@ function BoardCard({
         e.dataTransfer.setData('text/lead-id', lead.id);
         e.dataTransfer.effectAllowed = 'move';
       }}
-      className="flex cursor-grab flex-col gap-3 rounded-xl border border-surface-border bg-surface p-4 shadow-sm transition-colors hover:border-brand-300 active:cursor-grabbing"
+      className="flex cursor-grab flex-col gap-1.5 rounded-lg border border-surface-border bg-surface p-2.5 shadow-sm transition-colors hover:border-brand-300 active:cursor-grabbing"
     >
       {/* One fact per row, each with its icon (owner, 2026-11-29). */}
       <CardRow
@@ -313,9 +313,9 @@ function BoardCard({
       )}
       <CardFieldValues fields={cardFields} values={lead.customFields} />
       {/* Bottom: the stage picker (the keyboard/touch way to move it), then when it arrived. */}
-      <div className="flex flex-col items-start gap-2 pt-1">
+      <div className="flex flex-col items-start gap-1">
         <SelectMenu
-          className="w-40 shrink-0"
+          className="w-36 shrink-0"
           id={`move-${lead.id}`}
           compact
           labelHidden
@@ -328,7 +328,7 @@ function BoardCard({
           options={stages.map((x) => ({ value: x.id, label: tr(x.name) }))}
         />
         <span
-          className="-mb-2.5 -me-2 inline-flex self-end shrink-0 items-center gap-1 text-[11px] italic text-ink-subtle"
+          className="-mb-1 -me-1 inline-flex self-end shrink-0 items-center gap-1 text-[11px] italic text-ink-subtle"
           title={tr('הגיע')}
         >
           <Clock aria-hidden strokeWidth={1.75} className="h-3 w-3" />
@@ -352,12 +352,12 @@ function CardRow({
   children: ReactNode;
 }) {
   return (
-    <div className="flex min-w-0 items-start gap-3 text-sm text-ink">
+    <div className="flex min-w-0 items-start gap-2 text-[13px] text-ink">
       <Icon
         aria-hidden
         strokeWidth={1.75}
         // cn doesn't merge classes: a default grey would override some colours.
-        className={cn('mt-0.5 h-4 w-4 shrink-0', iconClassName ?? 'text-ink-subtle')}
+        className={cn('mt-0.5 h-3.5 w-3.5 shrink-0', iconClassName ?? 'text-ink-subtle')}
       />
       <span className="sr-only">{label}:</span>
       <div className="min-w-0 flex-1">{children}</div>
@@ -542,14 +542,14 @@ function Board({
                   onDragLeave={() => setOver((o) => (o === stage.id ? null : o))}
                   onDrop={(e) => onDrop(e, stage)}
                   className={cn(
-                    'relative flex w-64 shrink-0 flex-col gap-3 rounded-xl bg-surface-muted p-3 transition-colors',
+                    'relative flex w-56 shrink-0 flex-col gap-2 rounded-xl bg-surface-muted p-2 transition-colors',
                     over === stage.id && 'bg-brand-50 ring-2 ring-brand-300',
                   )}
                 >
                   {/* The stage's soft colour behind its name; the name still says which it is. */}
                   <div
                     className={cn(
-                      '-mx-3 -mt-3 flex items-center justify-between rounded-t-xl px-3 py-2.5',
+                      '-mx-2 -mt-2 flex items-center justify-between rounded-t-xl px-2.5 py-1.5 text-sm',
                       color.tag,
                     )}
                   >
