@@ -202,11 +202,6 @@ function LeadItem({
     <li className="flex flex-col gap-3 rounded-xl border border-surface-border bg-surface p-4 shadow-card transition-shadow hover:shadow-lift sm:flex-row sm:gap-5">
       {/* The facts in a column of their own, above the post on a phone. */}
       <ul className="flex shrink-0 flex-col gap-2 text-sm text-ink-muted sm:w-56 sm:border-e sm:border-surface-border sm:pe-4">
-        <li className="flex items-center gap-2 text-xs italic text-ink-subtle">
-          <Clock aria-hidden className="h-3.5 w-3.5 shrink-0" />
-          <span className="sr-only">{tr('פורסם')}:</span>
-          <time dateTime={lead.postedAt}>{when}</time>
-        </li>
         <Fact>
           <Tag aria-hidden className="h-4 w-4 shrink-0 text-violet-500" />
           <span>
@@ -230,6 +225,12 @@ function LeadItem({
         </Fact>
       </ul>
       <div className="flex min-w-0 flex-1 flex-col gap-3">
+        {/* When it was posted: the top corner at the far side from the facts. */}
+        <p className="flex items-center gap-1.5 self-end text-xs italic text-ink-subtle">
+          <Clock aria-hidden className="h-3.5 w-3.5 shrink-0" />
+          <span className="sr-only">{tr('פורסם')}:</span>
+          <time dateTime={lead.postedAt}>{when}</time>
+        </p>
         {/* The post is in its writer's language, whatever the app's is. */}
         <p dir="auto" className="whitespace-pre-wrap break-words text-sm text-ink">
           {lead.text}
