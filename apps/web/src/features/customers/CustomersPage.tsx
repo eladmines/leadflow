@@ -42,7 +42,7 @@ export function CustomersPage() {
   return (
     <section
       aria-label={tr('לקוחות')}
-      className="overflow-hidden rounded-2xl border border-surface-border bg-surface shadow-card"
+      className="max-w-2xl overflow-hidden rounded-2xl border border-surface-border bg-surface shadow-card"
     >
       <PageHeader
         inPanel
@@ -61,8 +61,11 @@ export function CustomersPage() {
         }
       />
       {canImport && <ImportDialog open={importOpen} onOpenChange={setImportOpen} />}
-      <div role="search" className="border-b border-surface-border p-4">
-        <div className="relative max-w-md">
+      <div
+        role="search"
+        className="flex flex-wrap items-center justify-between gap-2 border-b border-surface-border px-4 py-2"
+      >
+        <div className="relative w-full max-w-sm">
           <Search
             aria-hidden
             className="pointer-events-none absolute start-3 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-subtle"
@@ -79,6 +82,13 @@ export function CustomersPage() {
             className={cn(inputClasses(false), 'ps-9')}
           />
         </div>
+        {!!customers.data?.length && (
+          <p className="text-sm text-ink-muted">
+            {total > 0
+              ? tr('{0} לקוחות · סך הכול {1}', customers.data.length, shekel.format(total))
+              : tr('{0} לקוחות', customers.data.length)}
+          </p>
+        )}
       </div>
       <div className="flex flex-col">
         {customers.isPending ? (
@@ -111,11 +121,6 @@ export function CustomersPage() {
           />
         ) : (
           <>
-            <p className="border-b border-surface-border px-4 py-2 text-sm text-ink-muted">
-              {total > 0
-                ? tr('{0} לקוחות · סך הכול {1}', customers.data.length, shekel.format(total))
-                : tr('{0} לקוחות', customers.data.length)}
-            </p>
             {/* One list with dividers instead of separate boxes (owner, 2026-11-28). */}
             <div
               aria-hidden
@@ -143,8 +148,7 @@ export function CustomersPage() {
 }
 
 /** Table-like columns on wide screens (D-236). */
-const ROW =
-  'lg:grid lg:grid-cols-[1.5rem_minmax(0,16rem)_12rem_10rem_minmax(7rem,1fr)_1.25rem] lg:items-center';
+const ROW = 'lg:grid lg:grid-cols-[1.5rem_minmax(0,1fr)_11rem_8.5rem_6rem_1.25rem] lg:items-center';
 const CELL = 'lg:flex lg:min-h-11 lg:items-center lg:border-s lg:border-surface-border lg:px-3';
 
 /** "2 purchases · one booking": what this person has with the business. */
