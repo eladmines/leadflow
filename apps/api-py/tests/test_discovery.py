@@ -275,6 +275,20 @@ async def test_a_business_with_no_saved_settings_gets_matches(app, client, db):
     assert len(await leads(client, owner)) == 1
 
 
+@pytest.mark.parametrize("spelling", ["די-ג'יי", "די־ג׳יי", "די ג’יי", "דיג'יי", "דיגיי", "DJ!"])
+def test_spellings_of_the_same_word(spelling):
+    assert classify_by_rules(f"מחפשים {spelling}").category == "events"
+
+
+async def test_reclassify_updates_posts_the_old_rules_missed(app, client, db):
+    await make_source(db)
+    await worker.tick(make_deps(app, DISCOVERY_AI=False), None)
+    await db.execute(models.DiscoveryPost.__table__.update().values(category=None))
+    await db.commit()
+    assert await pipeline.reclassify(db) > 0
+    assert await pipeline.reclassify(db) == 0
+
+
 async def test_collected_posts_move_to_another_database(app, client, db):
     await make_source(db)
     await worker.tick(make_deps(app), None)

@@ -36,7 +36,7 @@ CATEGORY_WORDS: dict[str, tuple[str, ...]] = {
     "solar": ("סולארי", "פאנלים", "solar"),
     "photo": ("צלם", "צלמת", "photographer"),
     "videography": ("צלם וידאו", "videographer"),
-    "events": ("די ג׳יי", "די־ג׳יי", "תקליטן", " dj "),
+    "events": ("די ג'יי", "די-ג'יי", "דיג'יי", "דיגיי", "תקליטן", " dj "),
     "catering": ("קייטרינג", "catering"),
     "makeup": ("מאפרת", "איפור כלה", "makeup artist"),
     "nails": ("לק ג׳ל", "מניקוריסטית", "nail tech"),
@@ -86,6 +86,18 @@ CITY_WORDS: dict[str, tuple[str, ...]] = {
 }
 
 
+# People type the same Hebrew word with different dashes and apostrophes.
+_SAME = str.maketrans(
+    {**dict.fromkeys("־‐‑–—", "-"), **dict.fromkeys("׳’‘`´", "'"), **dict.fromkeys("״“”", '"')}
+    | dict.fromkeys(".,!?:;()\n", " ")
+)
+
+
+def normalize(text: str) -> str:
+    """For comparing only: lower case, one kind of dash and quote, punctuation as spaces."""
+    return text.lower().translate(_SAME)
+
+
 def has_intent(text: str) -> bool:
     """Worth classifying at all: the wording of a request, and not an obvious advert."""
     return bool(_INTENT.search(text)) and not _NOT_A_REQUEST.search(text)
@@ -93,8 +105,8 @@ def has_intent(text: str) -> bool:
 
 def _first(text: str, table: dict[str, tuple[str, ...]]) -> str | None:
     """The code whose longest word appears (so "צלם וידאו" beats "צלם")."""
-    lowered = f" {text.lower()} "
-    found = [(len(w), code) for code, words in table.items() for w in words if w in lowered]
+    plain = f" {normalize(text)} "
+    found = [(len(w), code) for code, words in table.items() for w in words if normalize(w) in plain]
     return max(found)[1] if found else None
 
 

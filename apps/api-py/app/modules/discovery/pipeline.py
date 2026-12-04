@@ -30,7 +30,7 @@ from app.db.models import (
 from app.integrations.discovery import SourceAdapter, SourceError
 from app.integrations.discovery.redact import redact
 from app.integrations.llm import Classification, ClassifyRequest, LlmClient, LlmError
-from app.integrations.llm.rules import CITY_WORDS, classify_by_rules, has_intent
+from app.integrations.llm.rules import CITY_WORDS, classify_by_rules, has_intent, normalize
 from app.modules.notifications.service import MANAGERS, notify
 from app.shared.industries import INDUSTRIES
 
@@ -268,6 +268,22 @@ async def classify(db: AsyncSession, settings: Settings, llm: LlmClient, post_id
     return matched
 
 
+async def reclassify(db: AsyncSession) -> int:
+    """Runs today's keyword rules over posts they classified before; returns how many changed.
+    The caller matches and commits."""
+    posts = (await db.execute(select(DiscoveryPost).where(DiscoveryPost.classified_by == "rules"))).scalars()
+    changed = 0
+    for post in posts:
+        result = classify_by_rules(post.text)
+        new = (result.is_request, result.category, result.city)
+        # Confidence follows from these (and is stored too coarsely to compare).
+        if new != (post.is_request, post.category, post.city):
+            post.is_request, post.category, post.city = new
+            post.confidence = result.confidence
+            changed += 1
+    return changed
+
+
 # -- match ---------------------------------------------------------------------------------------
 
 
@@ -286,13 +302,13 @@ def default_watch(business: Business) -> DiscoveryWatch:
 def matches(watch: DiscoveryWatch, post: DiscoveryPost) -> bool:
     if not post.is_request:
         return False
-    lowered = post.text.lower()
-    if any(k.lower() in lowered for k in watch.exclude_keywords):
+    plain = normalize(post.text)
+    if any(normalize(k) in plain for k in watch.exclude_keywords):
         return False
     # A post that names no city is shown (and says so) rather than lost.
     if watch.areas and post.city and post.city not in watch.areas:
         return False
-    return post.category in watch.categories or any(k.lower() in lowered for k in watch.keywords)
+    return post.category in watch.categories or any(normalize(k) in plain for k in watch.keywords)
 
 
 async def _add_lead(db: AsyncSession, business_id: uuid.UUID, post_id: uuid.UUID) -> uuid.UUID | None:
