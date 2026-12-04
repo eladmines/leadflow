@@ -181,7 +181,7 @@ def kind_of(industry: str) -> str:
         return "events"
     if industry in ("beauty", "studio"):
         return "beauty"
-    if industry in ("trades", "auto"):
+    if industry in ("renovation", "auto"):
         return "trades"
     return "general"
 

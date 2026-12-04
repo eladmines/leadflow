@@ -49,10 +49,10 @@ const toPairs = (k: BusinessKnowledge): Pair[] =>
 
 /** An example of a good description by industry (owner, 2026-11-29), with the business's name. */
 const EXAMPLE_GROUPS: Record<string, string[]> = {
-  beauty: ['beauty', 'barber', 'nails', 'makeup', 'spa', 'hairremoval', 'tattoo'],
-  trades: ['trades', 'garage', 'services'],
+  beauty: ['beauty', 'nails', 'spa', 'tattoo'],
+  trades: ['renovation', 'garage'],
   events: ['events', 'catering', 'photo'],
-  wellness: ['therapy', 'yoga', 'fitness', 'dance', 'studio', 'tutoring'],
+  wellness: ['therapy', 'dance', 'studio', 'tutoring'],
 };
 function exampleDescription(industry: string | null | undefined, name: string): string {
   const group =

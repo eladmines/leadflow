@@ -64,7 +64,7 @@ export const INDUSTRY_TEXTS_EN: Record<string, Partial<Record<BotTextKey, string
       'Your lesson is booked: {service}, {time} ✅\nTo change or cancel, write to us here.',
     pending: "We've received your request for a lesson on {time} 🙏\nWe'll confirm soon.",
   },
-  trades: {
+  renovation: {
     greeting:
       'Hi! This is {business} 🛠️\nWould you like to arrange a visit? Choose the type of job:',
     confirmed:
@@ -91,7 +91,7 @@ export const SHOWCASE_TEXTS_EN: Record<string, string> = {
   beauty: "Meanwhile, here's a peek at our work ✂️",
   studio: "Meanwhile, here's a peek at our studio and classes 💪",
   garage: "Meanwhile, here's a little about us and our work 🔧",
-  trades: 'Meanwhile, here are some of our recent jobs 🛠️',
+  renovation: 'Meanwhile, here are some of our recent jobs 🛠️',
   events: "Meanwhile, here's a peek at our events 🎧",
   catering: 'Meanwhile, here are some of our dishes and events 🍽️',
   photo: 'Meanwhile, here are some of our photos 📸',
