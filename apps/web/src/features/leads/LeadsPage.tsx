@@ -279,7 +279,8 @@ function BoardCard({
       <CardRow
         icon={Handshake}
         label={tr('שם')}
-        iconClassName={stageColor(lead.stage, stages).dot.replace('bg-', 'text-')}
+        // One colour per kind of fact on every card; the column already shows the stage.
+        iconClassName="text-amber-500"
       >
         <h3 className="truncate font-medium">
           <Link
