@@ -23,7 +23,7 @@ async function ownerWithLead(page: Page) {
   const api = (url: string, data?: object, method: 'post' | 'patch' = 'post') =>
     page.request[method](url, { headers: API_HEADERS, data });
   const { business } = await (
-    await api('/api/v1/businesses', { name: 'שיפוצי הצפון', industry: 'trades' })
+    await api('/api/v1/businesses', { name: 'שיפוצי הצפון', industry: 'renovation' })
   ).json();
   await api(`/api/v1/businesses/${business.id}`, { phone: '04-8123456' }, 'patch');
   await api(`/api/v1/businesses/${business.id}/onboarding/complete`);

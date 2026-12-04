@@ -108,7 +108,8 @@ describe('LoginPage', () => {
     await screen.findByRole('button', { name: 'כניסה' });
     await fill(user, 'dana@example.com', 'correct-horse');
     await user.click(screen.getByRole('button', { name: 'כניסה' }));
-    await waitFor(() => expect(location()).toBe('/app'));
+    // `/app` only passes through to the business, so wait for where it ends up.
+    await waitFor(() => expect(location()).toBe(testBusinessHome));
   });
 
   it('disables the submit button while signing in (no double submit)', async () => {
