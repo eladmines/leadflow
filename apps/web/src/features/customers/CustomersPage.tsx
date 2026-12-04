@@ -42,7 +42,7 @@ export function CustomersPage() {
   return (
     <section
       aria-label={tr('לקוחות')}
-      className="max-w-2xl overflow-hidden rounded-2xl border border-surface-border bg-surface shadow-card"
+      className="overflow-hidden rounded-2xl border border-surface-border bg-surface shadow-card"
     >
       <PageHeader
         inPanel
@@ -148,7 +148,8 @@ export function CustomersPage() {
 }
 
 /** Table-like columns on wide screens (D-236). */
-const ROW = 'lg:grid lg:grid-cols-[1.5rem_minmax(0,1fr)_11rem_8.5rem_6rem_1.25rem] lg:items-center';
+const ROW =
+  'lg:grid lg:grid-cols-[1.5rem_minmax(0,1.5fr)_minmax(0,1.2fr)_minmax(0,1fr)_minmax(0,1fr)_1.25rem] lg:items-center';
 const CELL = 'lg:flex lg:min-h-11 lg:items-center lg:border-s lg:border-surface-border lg:px-3';
 
 /** "2 purchases · one booking": what this person has with the business. */
