@@ -69,7 +69,7 @@ export function DiscoveryPage() {
           aria-expanded={showSettings}
           onClick={() => setShowSettings((v) => !v)}
         >
-          <SlidersHorizontal aria-hidden className="h-4 w-4 text-sky-500" />
+          <SlidersHorizontal aria-hidden className="h-4 w-4 !text-sky-500" />
           {tr('הגדרות האיתור')}
         </Button>
       }
@@ -233,19 +233,19 @@ function LeadItem({
         </a>
         {lead.status !== 'saved' && (
           <Button variant="secondary" disabled={busy} onClick={() => onStatus('saved')}>
-            <Bookmark aria-hidden className="h-4 w-4 text-amber-500" />
+            <Bookmark aria-hidden className="h-4 w-4 !text-amber-500" />
             {tr('שמירה')}
           </Button>
         )}
         {lead.status !== 'dismissed' && (
           <Button variant="secondary" disabled={busy} onClick={() => onStatus('dismissed')}>
-            <EyeOff aria-hidden className="h-4 w-4 text-rose-500" />
+            <EyeOff aria-hidden className="h-4 w-4 !text-rose-500" />
             {tr('לא רלוונטי')}
           </Button>
         )}
         {lead.status !== 'new' && (
           <Button variant="secondary" disabled={busy} onClick={() => onStatus('new')}>
-            <Undo2 aria-hidden className="h-4 w-4 text-sky-500 rtl:-scale-x-100" />
+            <Undo2 aria-hidden className="h-4 w-4 !text-sky-500 rtl:-scale-x-100" />
             {tr('החזרה לחדשים')}
           </Button>
         )}
