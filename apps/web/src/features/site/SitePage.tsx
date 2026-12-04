@@ -33,7 +33,12 @@ export function SitePage() {
     // The business already has a website elsewhere (D-094): show it, and keep the option open.
     if (business.websiteUrl) {
       return (
-        <PagePanel title={tr('האתר שלי')} description={tr('האתר הקיים של העסק, לצפייה בלבד.')}>
+        <PagePanel
+          title={tr('האתר שלי')}
+          description={tr(
+            'הנה האתר שלכם, כמו שהוא בחוץ. כאן רק מסתכלים ומתפעלים, את השינויים עושה מי שבנה אותו.',
+          )}
+        >
           <ExistingWebsite business={business} canEdit={canEdit} />
         </PagePanel>
       );

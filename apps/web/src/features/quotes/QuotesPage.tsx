@@ -66,7 +66,9 @@ export function QuotesPage() {
           inPanel
           refresh
           title={tr('הצעות מחיר')}
-          description={tr('כל ההצעות של העסק. אפשר ליצור הצעה חדשה גם מכרטיס הליד.')}
+          description={tr(
+            'כאן המספרים הופכים לעסקאות. כל ההצעות שלכם, ואפשר להכין חדשה גם ישר מכרטיס הליד.',
+          )}
           actions={
             <Link to={`${base}/new`} className={buttonClasses('primary', 'md')}>
               <Plus aria-hidden className="h-4 w-4" />

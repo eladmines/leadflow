@@ -236,7 +236,7 @@ export function TeamPage() {
         <PageHeader
           inPanel
           title={tr('צוות')}
-          description={tr('האנשים שיש להם גישה לעסק ותפקידם.')}
+          description={tr('הנבחרת שלכם: מי בפנים ומה מותר לכל אחד ואחת.')}
           actions={
             allowed &&
             manage && (

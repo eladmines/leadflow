@@ -102,7 +102,7 @@ describe('lead discovery page', () => {
     mockApi({ ...routes(), [`GET ${apiPaths.discovery.overview(id)}`]: () => json(200, off) });
     renderApp(page);
     expect(await screen.findByText('השירות לא מופעל לעסק שלכם')).toBeInTheDocument();
-    expect(screen.queryByRole('link', { name: 'הזדמנויות' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('link', { name: 'מחפשים עכשיו' })).not.toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'הגדרות האיתור' })).not.toBeInTheDocument();
   });
 

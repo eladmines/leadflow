@@ -101,7 +101,7 @@ export const navItems: NavItem[] = [
     segment: 'discovery',
     color: { icon: 'text-sky-500', tile: 'bg-sky-500' },
     group: 'sales',
-    label: tr('הזדמנויות'),
+    label: tr('מחפשים עכשיו'),
     icon: Radar,
     permission: 'discovery.view',
   },

@@ -26,7 +26,12 @@ export function AiPage() {
   const business = useCurrentBusiness();
   const canEdit = can(business.role, 'business.update');
   return (
-    <PagePanel title={tr('עוזר AI')} description={tr('מה העוזר ידע על העסק כדי לענות ללקוחות.')}>
+    <PagePanel
+      title={tr('עוזר AI')}
+      description={tr(
+        'כאן מלמדים את העוזר מי אתם. ככל שתספרו לו יותר, כך הוא ינחש פחות כשהוא עונה ללקוחות.',
+      )}
+    >
       {!canEdit && (
         <Alert tone="info">
           {tr('רק בעל/ת העסק יכול/ה לשנות את הגדרות העוזר ואת הידע. אפשר לצפות בהם.')}

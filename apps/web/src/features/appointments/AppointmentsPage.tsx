@@ -220,7 +220,9 @@ export function AppointmentsPage() {
           inPanel
           refresh
           title={tr('יומן')}
-          description={tr('היומן של העסק: פגישות, בקשות מהאתר ושירותים.')}
+          description={tr(
+            'מי מגיע, מתי ולמה. פגישות, בקשות מהאתר והשירותים שלכם, בלי פתקים על המקרר.',
+          )}
           actions={
             <div className="flex flex-wrap items-center gap-2">
               <Button onClick={() => setNewOpen(true)}>

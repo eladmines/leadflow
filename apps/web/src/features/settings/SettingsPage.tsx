@@ -155,7 +155,12 @@ export function SettingsPage() {
   }
 
   return (
-    <PagePanel title={tr('הגדרות')} description={tr('פרטי העסק כפי שיוצגו ללקוחות באתר ובפניות.')}>
+    <PagePanel
+      title={tr('הגדרות')}
+      description={tr(
+        'תעודת הזהות של העסק. מה שכתוב כאן הוא מה שהלקוחות רואים, אז כדאי שהטלפון יהיה הנכון.',
+      )}
+    >
       {!canEdit && tab !== 'fields' && (
         <Alert tone="info">{tr('רק בעל/ת העסק יכול/ה לשנות את ההגדרות. אפשר לצפות בפרטים.')}</Alert>
       )}

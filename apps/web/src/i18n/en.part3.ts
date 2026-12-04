@@ -126,8 +126,6 @@ export const enPart3: Record<string, string> = {
   'אתר שמנוהל כאן: פניות נכנסות ישר למערכת, ועורכים הכול לבד. בחרו תבנית כדי להתחיל. האתר הקיים לא ישתנה.':
     "A website managed here: inquiries go straight into SimpleCatch, and you edit everything yourself. Choose a template to start. The existing website won't change.",
   'בואו נבנה את האתר שלך': "Let's build your website",
-  'בחרו תבנית. נמלא אותה מראש בפרטי העסק ובתמונות לדוגמה, ואחר כך תוכלו לשנות כל טקסט, תמונה, צבע וסדר מקטעים.':
-    "Choose a template. We'll pre-fill it with your business details and sample photos, then you can change every text, photo, colour and section order.",
   'תצוגה מקדימה של תבנית {0}': '{0} template preview',
   'מומלץ לעסק שלך': 'Recommended for you',
   'בחירת התבנית': 'Choose template',
@@ -151,8 +149,6 @@ export const enPart3: Record<string, string> = {
   '· באיחור': '· overdue',
   'מחיקת המשימה: {0}': 'Delete task: {0}',
   בהמשך: 'Upcoming',
-  'מעקב אחרי מה שצריך לעשות ומתי. תזכורת נשלחת באימייל כשמגיע המועד.':
-    "Keep track of what needs doing and when. A reminder is emailed when it's due.",
   'של מי': 'Whose',
   שלי: 'Mine',
   'של כל הצוות': "Everyone's",
@@ -205,7 +201,6 @@ export const enPart3: Record<string, string> = {
   'הסרת {0} מהצוות': 'Remove {0} from the team',
   'הגישה לעסק תיחסם מיד. הלידים וההיסטוריה יישמרו.':
     'Access to the business is blocked immediately. Leads and history are kept.',
-  'האנשים שיש להם גישה לעסק ותפקידם.': 'The people with access to the business, and their roles.',
   'רשימת הצוות': 'Team list',
   'טוענים את הצוות…': 'Loading the team…',
   'לא הצלחנו לטעון את הצוות': "We couldn't load the team",
@@ -476,8 +471,6 @@ export const enPart3: Record<string, string> = {
   'יש לכם כבר אתר?': 'Already have a website?',
   'בוחרים תבנית מוכנה, והיא מתמלאת בפרטי העסק.':
     'Pick a ready-made template and it fills in with your business details.',
-  'האתר הוא הכרטיס של העסק באינטרנט: לקוחות רואים מה אתם מציעים, איך להגיע ואיך ליצור קשר. כל מי שממלא בו את הטופס מגיע ישר ל"לידים", כך שאף פנייה לא הולכת לאיבוד.':
-    'Your website is your business card online: customers see what you offer, where to find you and how to get in touch. Everyone who fills in its form lands straight in "Leads", so no inquiry gets lost.',
   המשך: 'Continue',
   חזרה: 'Back',
   'מה הכתובת של האתר שלכם?': "What's your website's address?",
@@ -734,8 +727,6 @@ export const enPart3: Record<string, string> = {
   'שליחת מייל עוד לא הוגדרה בשרת, ולכן אי אפשר לענות כאן.':
     'Sending email isn’t set up on the server, so replies can’t go out from here.',
   'ליד חדש ממייל': 'New lead from email',
-  'מי שקנה מכם (ליד בשלב "נסגר" או הצעת מחיר שאושרה) ומי שקבע פגישה, גם אם ביטל.':
-    'People who bought (a lead in "Won" or an accepted quote) and people who booked, even if they cancelled.',
   'כשליד יעבור לשלב "נסגר", יאשר הצעת מחיר או יקבע פגישה, הוא יופיע כאן.':
     'When a lead reaches "Won", accepts a quote or books an appointment, they appear here.',
   'פגישה אחת': 'One booking',
@@ -1009,11 +1000,6 @@ export const enPart3: Record<string, string> = {
   '(לפי שעון העסק)': "(by the business's clock)",
   '"סוף היום" ו"מחר בבוקר" לפי שעון העסק ({0}), לא לפי המכשיר שלכם.':
     '"End of the day" and "tomorrow morning" follow the business\'s clock ({0}), not your device.',
-  'כל ההודעות מוואטסאפ ומפייסבוק במקום אחד.':
-    'All your WhatsApp and Facebook messages in one place.',
-  'מה קורה כשלקוח כותב בוואטסאפ: מענה לפי הסטטוס שלך, קביעת פגישות והצצה לעסק.':
-    'What happens when a customer writes on WhatsApp: a reply based on your status, booking appointments and a peek at your business.',
-  'האתר הקיים של העסק, לצפייה בלבד.': "The business's existing website, view only.",
   'מצאו את ה-id של הטופס. בקוד של הטופס יש תגית form, והמילה אחרי id= היא ה-id. למשל, כאן ה-id הוא contact-form:':
     "Find the form's id. In the form's code there is a form tag, and the word after id= is the id. For example, here the id is contact-form:",
   'תוקף הטופס פג. רעננו את הדף ונסו שוב.': 'The form has expired. Refresh the page and try again.',
@@ -1048,8 +1034,6 @@ export const enPart3: Record<string, string> = {
   'הוספת לקוח': 'Add customer',
   'חיפוש ברשימת הלקוחות': 'Search the customer list',
   'לא נמצא לקוח. אפשר להוסיף לקוח חדש.': 'No customer found. You can add a new one.',
-  'כל ההצעות של העסק. אפשר ליצור הצעה חדשה גם מכרטיס הליד.':
-    "All the business's quotes. You can also create a new quote from a lead's page.",
   'לוחצים על "הצעת מחיר חדשה", בוחרים לקוח, ובונים את ההצעה.':
     'Click "New quote", choose a customer, and build the quote.',
   'קודם יוצרים הצעת מחיר': 'Create a quote first',

@@ -104,7 +104,7 @@ export function notificationText(n: Pick<Notification, 'type' | 'data'>): {
     case 'task.due':
       return { title: 'הגיע הזמן למשימה', body: str(d.title) };
     case 'discovery.lead':
-      return { title: 'נמצאה הזדמנות חדשה', body: str(d.preview) };
+      return { title: 'מישהו מחפש עכשיו', body: str(d.preview) };
     case 'domain.expiring': {
       const days = typeof d.days === 'number' ? d.days : 0;
       return {

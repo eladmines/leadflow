@@ -166,8 +166,6 @@ export const enPart2: Record<string, string> = {
   '30 יום': '30 days',
   '90 יום': '90 days',
   דוחות: 'Reports',
-  'איך העסק עובד עם הפניות: כמה מגיעות, מאיפה, כמה מהר עונים ומה נסגר.':
-    'How the business handles inquiries: how many arrive, from where, how fast you reply and what closes.',
   'טווח זמן': 'Time range',
   'טוענים דוחות…': 'Loading reports…',
   'פניות חדשות': 'New inquiries',
@@ -194,8 +192,6 @@ export const enPart2: Record<string, string> = {
   'יום אחד': '1 day',
   '{0} ימים': '{0} days',
   'השינויים נשמרו': 'Changes saved',
-  'פרטי העסק כפי שיוצגו ללקוחות באתר ובפניות.':
-    'Business details as customers see them on the website and in inquiries.',
   'רק בעל/ת העסק יכול/ה לשנות את ההגדרות. אפשר לצפות בפרטים.':
     'Only the business owner can change the settings. You can view the details.',
   'מנוי וחיוב': 'Plan & billing',

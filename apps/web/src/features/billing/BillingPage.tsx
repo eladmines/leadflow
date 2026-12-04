@@ -16,7 +16,10 @@ export function BillingPage() {
     return <NoPermission what={tr('מנוי והחיוב')} />;
   }
   return (
-    <PagePanel title={tr('מנוי וחיוב')} description={<bdi>{business.name}</bdi>}>
+    <PagePanel
+      title={tr('מנוי וחיוב')}
+      description={tr('איפה שמדברים על כסף: המסלול והחיוב של {0}.', business.name)}
+    >
       <div className="max-w-3xl">
         <Section title={tr('מנוי וחיוב')} icon={CreditCard} tone="bg-violet-500">
           <p className="text-sm text-ink-muted">

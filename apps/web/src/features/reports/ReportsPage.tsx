@@ -35,7 +35,7 @@ function Reports({ businessId }: { businessId: string }) {
     <PagePanel
       refresh
       title={tr('דוחות')}
-      description={tr('איך העסק עובד עם הפניות: כמה מגיעות, מאיפה, כמה מהר עונים ומה נסגר.')}
+      description={tr('רגע האמת, עם גרפים: כמה פניות מגיעות, מאיפה, כמה מהר עונים ומה נסגר.')}
       actions={
         <div
           role="group"

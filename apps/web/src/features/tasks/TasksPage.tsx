@@ -102,7 +102,9 @@ export function TasksPage() {
           inPanel
           refresh
           title={tr('משימות')}
-          description={tr('מעקב אחרי מה שצריך לעשות ומתי. תזכורת נשלחת באימייל כשמגיע המועד.')}
+          description={tr(
+            'כל ה"אני אחזור אליך" במקום אחד, כדי שבאמת תחזרו. כשמגיע המועד נשלח תזכורת באימייל.',
+          )}
           actions={
             <Button onClick={() => setAdding((a) => !a)} aria-expanded={adding}>
               <Plus aria-hidden className="h-4 w-4" />

@@ -152,7 +152,7 @@ describe('leads page', () => {
         json(200, { business: { ...testBusiness, role: 'EMPLOYEE' } as Business }),
     });
     renderApp(businessWebPaths.section(id, 'leads'));
-    expect(await screen.findByText('הפניות שהוקצו לך.')).toBeInTheDocument();
+    expect(await screen.findByText('הפניות שבאחריותך. הן מחכות לשמוע ממך.')).toBeInTheDocument();
     expect(await screen.findByText('כשיוקצו לך פניות, הן יופיעו כאן.')).toBeInTheDocument();
   });
 });

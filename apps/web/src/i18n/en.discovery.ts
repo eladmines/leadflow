@@ -1,8 +1,6 @@
 /** F36: lead discovery. */
 export const enDiscovery: Record<string, string> = {
-  הזדמנויות: 'Opportunities',
-  'פוסטים ציבוריים שבהם מחפשים את מה שאתם מציעים. הכותבים לא פנו אליכם.':
-    'Public posts looking for what you offer. Their writers have not contacted you.',
+  'מחפשים עכשיו': 'Looking now',
   'הגדרות האיתור': 'Discovery settings',
   'עדיין לא מחוברים מקורות מידע בשרת, ולכן לא נאספים פוסטים.':
     'No data sources are connected on this server yet, so no posts are collected.',
@@ -22,7 +20,7 @@ export const enDiscovery: Record<string, string> = {
   'מילים לסינון החוצה (מופרדות בפסיק)': 'Words to filter out (comma separated)',
   'ההגדרות נשמרו': 'Settings saved',
   // Shared messages and notification title.
-  'נמצאה הזדמנות חדשה': 'New opportunity found',
+  'מישהו מחפש עכשיו': 'Someone is looking now',
   'אפשר להוסיף עד 20 מילים': 'Add up to 20 words',
   'כל מילה או ביטוי: 2 עד 40 תווים': 'Each word or phrase: 2 to 40 characters',
   'בחרו תחום אחד לפחות או הוסיפו מילת חיפוש': 'Choose at least one trade or add a search word',

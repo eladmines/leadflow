@@ -756,7 +756,11 @@ export function LeadsPage() {
           inPanel
           title={tr('לידים')}
           description={
-            seesAll ? tr('כל הפניות של העסק, לפי שלב בתהליך המכירה.') : tr('הפניות שהוקצו לך.')
+            seesAll
+              ? tr(
+                  'כל מי שהרים יד ואמר "מעניין אותי", מסודרים לפי שלב. המשימה: להזיז אותם קדימה לפני שיתקררו.',
+                )
+              : tr('הפניות שבאחריותך. הן מחכות לשמוע ממך.')
           }
           actions={
             <div className="flex flex-wrap items-center gap-2">

@@ -45,7 +45,9 @@ function Inbox({ businessId }: { businessId: string }) {
       <PageHeader
         inPanel
         title={tr('שיחות')}
-        description={tr('כל ההודעות מוואטסאפ ומפייסבוק במקום אחד.')}
+        description={tr(
+          'וואטסאפ, פייסבוק, אינסטגרם ומייל נכנסים לאותו חדר. אפשר להפסיק לקפוץ בין אפליקציות.',
+        )}
         actions={
           <div className="flex flex-wrap items-center gap-2">
             {on !== null && (

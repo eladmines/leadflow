@@ -386,8 +386,6 @@ export const enPart4: Record<string, string> = {
   'כתבו כאן בשפה חופשית על העסק. אפשר להיעזר בשאלות ובדוגמה שמתחת.':
     'Write freely about the business here. The questions and the example below can help.',
   'עוזר AI': 'AI assistant',
-  'מה העוזר ידע על העסק כדי לענות ללקוחות.':
-    'What the assistant will know about the business to answer customers.',
   // F16: the assistant's card and the composer's "suggest a reply".
   'העוזר החכם': 'The AI assistant',
   'טוענים את הגדרות העוזר…': 'Loading the assistant settings…',
@@ -454,7 +452,7 @@ export const enPart4: Record<string, string> = {
   // Lead quotes table.
   הצעה: 'Quote',
   סכום: 'Amount',
-  // Opportunity card labels.
+  // Lead discovery table labels.
   פורסם: 'Posted',
   עיר: 'City',
   'קבוצת פייסבוק': 'Facebook group',
@@ -474,4 +472,41 @@ export const enPart4: Record<string, string> = {
   'למחוק את הסרטון?': 'Delete the video?',
   'למחוק את {0}?': 'Delete {0}?',
   'למחוק את הפריט?': 'Delete this item?',
+  // Page descriptions.
+  'הנה האתר שלכם, כמו שהוא בחוץ. כאן רק מסתכלים ומתפעלים, את השינויים עושה מי שבנה אותו.':
+    "Here's your website, just as the world sees it. Look and admire; changes are made by whoever built it.",
+  'האתר הוא חלון הראווה שלכם, שפתוח גם בשלוש בלילה: מה אתם מציעים, איך מגיעים ואיך יוצרים קשר. מי שממלא את הטופס נוחת ישר ב"לידים", בלי ללכת לאיבוד בדרך.':
+    'Your website is a shop window that stays open at 3am: what you offer, how to find you and how to get in touch. Whoever fills in the form lands straight in "Leads", with no getting lost on the way.',
+  'בחרו תבנית, ואנחנו נעשה את העבודה המשעממת: פרטי העסק ותמונות לדוגמה כבר בפנים. אחר כך משנים טקסטים, תמונות, צבעים וסדר כאוות נפשכם.':
+    "Pick a template and we'll do the boring part: your details and sample photos are already in. Then change texts, photos, colours and order to your heart's content.",
+  'האנשים שכבר אמרו לכם "כן": מי שקנה (ליד שנסגר או הצעה שאושרה) ומי שקבע פגישה, גם אם בסוף ביטל. שווה לשמור עליהם קרוב.':
+    'The people who already said yes: those who bought (a closed lead or an approved quote) and those who booked, even if they cancelled later. Keep them close.',
+  'תעודת הזהות של העסק. מה שכתוב כאן הוא מה שהלקוחות רואים, אז כדאי שהטלפון יהיה הנכון.':
+    "Your business's ID card. What's written here is what customers see, so make sure that phone number is the right one.",
+  'כל ה"אני אחזור אליך" במקום אחד, כדי שבאמת תחזרו. כשמגיע המועד נשלח תזכורת באימייל.':
+    'Every "I\'ll get back to you" in one place, so you actually do. When it\'s due, we email you a reminder.',
+  'כאן המספרים הופכים לעסקאות. כל ההצעות שלכם, ואפשר להכין חדשה גם ישר מכרטיס הליד.':
+    "Where numbers turn into deals. All your quotes, and you can start a new one right from a lead's card.",
+  'מי מגיע, מתי ולמה. פגישות, בקשות מהאתר והשירותים שלכם, בלי פתקים על המקרר.':
+    "Who's coming, when and what for. Appointments, website requests and your services, no sticky notes on the fridge.",
+  'כל מי שהרים יד ואמר "מעניין אותי", מסודרים לפי שלב. המשימה: להזיז אותם קדימה לפני שיתקררו.':
+    'Everyone who raised a hand and said "I\'m interested", sorted by stage. The mission: move them forward before they cool off.',
+  'הפניות שבאחריותך. הן מחכות לשמוע ממך.':
+    "The leads in your care. They're waiting to hear from you.",
+  'הנבחרת שלכם: מי בפנים ומה מותר לכל אחד ואחת.':
+    "Your dream team: who's in, and what each one is allowed to do.",
+  'כאן מלמדים את העוזר מי אתם. ככל שתספרו לו יותר, כך הוא ינחש פחות כשהוא עונה ללקוחות.':
+    'This is where the assistant gets to know you. The more you tell it, the less it guesses when answering customers.',
+  'הפינה האישית שלך: פרטים, סיסמה, ועל מה להקפיץ לך התראה.':
+    "Your own little corner: details, password, and what's worth pinging you about.",
+  'וואטסאפ, פייסבוק, אינסטגרם ומייל נכנסים לאותו חדר. אפשר להפסיק לקפוץ בין אפליקציות.':
+    'WhatsApp, Facebook, Instagram and email all walk into one room. You can stop hopping between apps.',
+  'העובד שלא יוצא להפסקה: כשלקוח כותב בוואטסאפ הוא עונה לפי הסטטוס שלך, קובע פגישות ונותן הצצה לעסק.':
+    'The teammate who never takes a break: when a customer writes on WhatsApp, it replies by your status, books appointments and gives a peek at your business.',
+  'רגע האמת, עם גרפים: כמה פניות מגיעות, מאיפה, כמה מהר עונים ומה נסגר.':
+    'The moment of truth, with charts: how many leads arrive, from where, how fast you reply and what closes.',
+  'מישהו שם בחוץ מחפש בדיוק אתכם, ועוד לא יודע. אלה פוסטים ציבוריים, והכותבים לא פנו אליכם.':
+    "Someone out there is looking for exactly you and doesn't know it yet. These are public posts; their writers haven't contacted you.",
+  'איפה שמדברים על כסף: המסלול והחיוב של {0}.':
+    'Where we talk money: the plan and billing for {0}.',
 };

@@ -195,7 +195,10 @@ function NotificationsCard() {
 export function AccountPage() {
   const business = useCurrentBusiness();
   return (
-    <PagePanel title={tr('החשבון שלי')} description={tr('הפרטים, הסיסמה וההתראות שלך.')}>
+    <PagePanel
+      title={tr('החשבון שלי')}
+      description={tr('הפינה האישית שלך: פרטים, סיסמה, ועל מה להקפיץ לך התראה.')}
+    >
       <div className="grid gap-6 lg:grid-cols-2">
         <ProfileCard />
         <PasswordCard />

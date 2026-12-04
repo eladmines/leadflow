@@ -55,11 +55,11 @@ export function DiscoveryPage() {
   const [showSettings, setShowSettings] = useState(false);
   const [sort, setSort] = useState<Sort>({ key: 'posted', dir: 'desc' });
 
-  if (!allowed) return <NoPermission what={tr('הזדמנויות')} />;
+  if (!allowed) return <NoPermission what={tr('מחפשים עכשיו')} />;
   // Turned on per business by the operator (D-245).
   if (overview.data && !overview.data.settings.enabled) {
     return (
-      <PagePanel title={tr('הזדמנויות')}>
+      <PagePanel title={tr('מחפשים עכשיו')}>
         <EmptyState bare icon={Radar} title={tr('השירות לא מופעל לעסק שלכם')} />
       </PagePanel>
     );
@@ -67,8 +67,10 @@ export function DiscoveryPage() {
 
   return (
     <PagePanel
-      title={tr('הזדמנויות')}
-      description={tr('פוסטים ציבוריים שבהם מחפשים את מה שאתם מציעים. הכותבים לא פנו אליכם.')}
+      title={tr('מחפשים עכשיו')}
+      description={tr(
+        'מישהו שם בחוץ מחפש בדיוק אתכם, ועוד לא יודע. אלה פוסטים ציבוריים, והכותבים לא פנו אליכם.',
+      )}
       actions={
         <Button
           variant="secondary"
