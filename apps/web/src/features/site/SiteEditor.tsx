@@ -562,7 +562,8 @@ export function SiteEditor({
         </div>
       </div>
 
-      <div className="flex flex-col gap-4 p-4 sm:p-5">
+      {/* Flush on a computer: padding would squeeze the preview into the site's phone layout. */}
+      <div className="flex flex-col gap-4 p-3 lg:p-0">
         {state === 'conflict' && (
           <Alert tone="danger" title={tr('האתר נערך בחלון אחר')}>
             {tr('כדי לא לדרוס שינויים, השמירה האוטומטית הופסקה.')}{' '}

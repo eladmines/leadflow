@@ -138,6 +138,8 @@ test('the reminder email arrives when a task is due', async ({ page, isMobile })
   test.setTimeout(120_000);
   const { id, email } = await ownerWithLead(page);
   await page.goto(`/b/${id}/tasks`);
+  // The form opens from the panel's "משימה חדשה" button.
+  await page.getByRole('button', { name: 'משימה חדשה' }).click();
   const form = page.getByRole('form', { name: 'משימה חדשה' });
   await form.getByLabel('משימה חדשה').fill('לבדוק מלאי צמיגים');
   await form.getByLabel('מועד').fill(localIn(-1));
