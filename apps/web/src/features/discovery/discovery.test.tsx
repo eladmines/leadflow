@@ -97,6 +97,17 @@ describe('lead discovery page', () => {
     expect(texts()).toEqual([lead.text, 'מחיפה', 'בלי עיר']);
   });
 
+  it('searches the posts of the current tab', async () => {
+    mockApi(routes());
+    renderApp(page);
+    const search = await screen.findByRole('searchbox', { name: 'חיפוש פוסטים' });
+    await userEvent.type(search, 'חשמלאי');
+    expect(await screen.findByText('לא נמצאו פוסטים')).toBeInTheDocument();
+    await userEvent.clear(search);
+    await userEvent.type(search, 'תל אביב');
+    expect(await screen.findByText(lead.text)).toBeInTheDocument();
+  });
+
   it('is hidden until the operator turns it on', async () => {
     const off = { ...overview, settings: { ...overview.settings, enabled: false } };
     mockApi({ ...routes(), [`GET ${apiPaths.discovery.overview(id)}`]: () => json(200, off) });

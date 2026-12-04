@@ -52,4 +52,7 @@ export const enDiscovery: Record<string, string> = {
   אילת: 'Eilat',
   פוסט: 'Post',
   פחות: 'Less',
+  'חיפוש פוסטים': 'Search posts',
+  'חיפוש בפוסט, תחום, עיר או מקור': 'Search post, field, city or source',
+  'לא נמצאו פוסטים': 'No posts found',
 };

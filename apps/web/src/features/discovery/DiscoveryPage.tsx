@@ -19,6 +19,7 @@ import {
   EyeOff,
   MapPin,
   Radar,
+  Search,
   Settings2,
   SlidersHorizontal,
   Sparkles,
@@ -29,7 +30,9 @@ import {
 } from 'lucide-react';
 import { useState, type Dispatch, type ReactNode, type SetStateAction } from 'react';
 import { Alert, Button, EmptyState, Spinner } from '../../components/ui';
+import { inputClasses } from '../../components/ui/Field';
 import { HeadCell } from '../../components/ui/tableHead';
+import { useSearchParams } from 'react-router-dom';
 import { intlLocale, tr } from '../../i18n';
 import { cn } from '../../lib/cn';
 import { errorMessage } from '../auth/serverErrors';
@@ -54,6 +57,19 @@ export function DiscoveryPage() {
   const overview = useDiscoveryOverview(business.id, allowed);
   const [status, setStatus] = useState<DiscoveryStatus>('new');
   const [showSettings, setShowSettings] = useState(false);
+  // Search in the current tab, kept in the address like on the Tasks page.
+  const [params, setParams] = useSearchParams();
+  const q = params.get('q') ?? '';
+  const setQuery = (value: string) =>
+    setParams(
+      (p) => {
+        const next = new URLSearchParams(p);
+        if (value) next.set('q', value);
+        else next.delete('q');
+        return next;
+      },
+      { replace: true },
+    );
   const [sort, setSort] = useState<Sort>({ key: 'posted', dir: 'desc' });
 
   if (!allowed) return <NoPermission what={tr('מחפשים עכשיו')} />;
@@ -83,22 +99,40 @@ export function DiscoveryPage() {
         </Button>
       }
     >
-      {/* The same tab row as the Tasks page: full width under the header, the chosen one underlined. */}
+      {/* The same toolbar as the Tasks page: tabs at the start, search at the end. */}
       <div
-        role="group"
-        aria-label={tr('סינון לפי מצב')}
-        className="-mx-4 -mt-4 flex flex-wrap border-b border-surface-border px-4 pt-2 sm:-mx-5 sm:-mt-5"
+        data-toolbar
+        className="-mx-4 -mt-4 flex flex-wrap items-center justify-between gap-2 border-b border-surface-border px-4 pt-2 sm:-mx-5 sm:-mt-5"
       >
-        {TABS.map((tab) => (
-          <StatusTab
-            key={tab.status}
-            businessId={business.id}
-            tab={tab}
-            enabled={overview.data !== undefined}
-            selected={status === tab.status}
-            onSelect={() => setStatus(tab.status)}
+        <div role="group" aria-label={tr('סינון לפי מצב')} className="flex flex-wrap">
+          {TABS.map((tab) => (
+            <StatusTab
+              key={tab.status}
+              businessId={business.id}
+              tab={tab}
+              enabled={overview.data !== undefined}
+              selected={status === tab.status}
+              onSelect={() => setStatus(tab.status)}
+            />
+          ))}
+        </div>
+        <div role="search" className="relative mb-2 w-56">
+          <Search
+            aria-hidden
+            className="pointer-events-none absolute start-2.5 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-subtle"
           />
-        ))}
+          <label htmlFor="discovery-search" className="sr-only">
+            {tr('חיפוש פוסטים')}
+          </label>
+          <input
+            id="discovery-search"
+            type="search"
+            value={q}
+            onChange={(e) => setQuery(e.target.value)}
+            placeholder={tr('חיפוש בפוסט, תחום, עיר או מקור')}
+            className={cn(inputClasses(false), 'h-9 ps-8 text-sm')}
+          />
+        </div>
       </div>
       {overview.isPending && <Spinner size="sm" label={tr('טוענים…')} />}
       {overview.isError && <Alert tone="danger">{errorMessage(overview.error)}</Alert>}
@@ -115,7 +149,13 @@ export function DiscoveryPage() {
         </>
       )}
       {overview.data && (
-        <LeadList businessId={business.id} status={status} sort={sort} setSort={setSort} />
+        <LeadList
+          businessId={business.id}
+          status={status}
+          query={q}
+          sort={sort}
+          setSort={setSort}
+        />
       )}
     </PagePanel>
   );
@@ -165,11 +205,13 @@ function StatusTab({
 function LeadList({
   businessId,
   status,
+  query,
   sort,
   setSort,
 }: {
   businessId: string;
   status: DiscoveryStatus;
+  query: string;
   sort: Sort;
   setSort: Dispatch<SetStateAction<Sort>>;
 }) {
@@ -181,7 +223,16 @@ function LeadList({
   if (!list.data.leads.length) {
     return <EmptyState bare icon={Radar} title={tr('אין כאן פוסטים כרגע')} />;
   }
-  const rows = sortLeads(list.data.leads, sort);
+  const needle = query.trim().toLowerCase();
+  const found = list.data.leads.filter(
+    (lead) =>
+      !needle ||
+      [lead.text, categoryLabel(lead), cityLabel(lead), sourceLabel(lead.sourceName)].some((x) =>
+        x.toLowerCase().includes(needle),
+      ),
+  );
+  if (!found.length) return <EmptyState bare icon={Search} title={tr('לא נמצאו פוסטים')} />;
+  const rows = sortLeads(found, sort);
   const toggleSort = (key: SortKey) =>
     setSort((cur) => ({
       key,
@@ -193,7 +244,7 @@ function LeadList({
     <>
       {update.isError && <Alert tone="danger">{errorMessage(update.error)}</Alert>}
       {/* A table on wide screens; on a phone every row stacks and the titles become sort buttons. */}
-      <div className="-mx-4 -mb-4 border-t border-surface-border sm:-mx-5 sm:-mb-5">
+      <div className="-mx-4 -mb-4 sm:-mx-5 sm:-mb-5 [[data-toolbar]+&]:-mt-5 [[role=alert]+&]:border-t [[role=alert]+&]:border-surface-border">
         <table className="block w-full text-sm lg:table lg:table-fixed">
           <thead className="block border-b border-surface-border bg-surface-muted text-ink-muted lg:table-header-group">
             <tr className="flex flex-wrap lg:table-row">
@@ -204,7 +255,10 @@ function LeadList({
                   aria-sort={
                     sort.key === key ? (sort.dir === 'asc' ? 'ascending' : 'descending') : undefined
                   }
-                  className={cn('px-3 py-2 text-start font-medium', width)}
+                  className={cn(
+                    'border-surface-border px-3 py-2 text-start font-medium lg:[&:not(:first-child)]:border-s',
+                    width,
+                  )}
                 >
                   <button
                     type="button"
@@ -224,7 +278,7 @@ function LeadList({
               ))}
               <th
                 scope="col"
-                className="hidden w-40 px-3 py-2 text-start font-medium lg:table-cell"
+                className="hidden w-40 border-s border-surface-border px-3 py-2 text-start font-medium lg:table-cell"
               >
                 <HeadCell icon={Settings2}>{tr('פעולות')}</HeadCell>
               </th>
@@ -291,7 +345,8 @@ function sortLeads(leads: DiscoveryLead[], { key, dir }: Sort) {
 
 /** Posts longer than this are cut to two lines, with a button to read the rest. */
 const LONG_POST = 140;
-const CELL = 'lg:table-cell lg:px-3 lg:py-2.5 lg:align-top';
+const CELL =
+  'border-surface-border lg:table-cell lg:px-3 lg:py-2.5 lg:align-top lg:[&:not(:first-child)]:border-s';
 const rowAction =
   'inline-flex h-8 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-lg px-2 text-xs font-medium text-ink-muted hover:bg-surface-sunken hover:text-ink focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-400 disabled:opacity-40';
 
@@ -306,10 +361,9 @@ function LeadRow({
 }) {
   const [open, setOpen] = useState(false);
   const long = lead.text.length > LONG_POST || lead.text.split('\n').length > 2;
-  const when = new Intl.DateTimeFormat(intlLocale(), {
-    dateStyle: 'medium',
-    timeStyle: 'short',
-  }).format(new Date(lead.postedAt));
+  const posted = new Date(lead.postedAt);
+  const day = new Intl.DateTimeFormat(intlLocale(), { dateStyle: 'medium' }).format(posted);
+  const time = new Intl.DateTimeFormat(intlLocale(), { timeStyle: 'short' }).format(posted);
   const action = (label: string, tip: string, onClick: () => void, icon: ReactNode) => (
     <button type="button" data-tip={tip} disabled={busy} onClick={onClick} className={rowAction}>
       {icon}
@@ -349,7 +403,10 @@ function LeadRow({
         </span>
       </td>
       <td className={cn('text-ink-muted', CELL)}>
-        <time dateTime={lead.postedAt}>{when}</time>
+        <time dateTime={lead.postedAt} className="inline-flex gap-1 lg:flex-col lg:gap-0">
+          <span className="whitespace-nowrap">{day}</span>
+          <span className="text-xs text-ink-subtle">{time}</span>
+        </time>
       </td>
       <td className={cn('w-full', CELL)}>
         <div className="flex flex-wrap items-center gap-1 lg:flex-col lg:items-start">
