@@ -136,8 +136,12 @@ test('desktop editing happens on the page: sections, list items and settings', a
 
   // Delete the first service from its card.
   await cards.first().hover();
-  saved = nextSave(page);
   await cards.first().locator('[data-act="del"]').click();
+  // Deleting asks first.
+  const warning = page.getByRole('dialog', { name: 'למחוק את הפריט?' });
+  await expect(warning).toBeVisible();
+  saved = nextSave(page);
+  await warning.getByRole('button', { name: 'מחיקה' }).click();
   await saved;
   await expect(cards).toHaveCount(3);
   await previewReady(page);
