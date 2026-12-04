@@ -1,17 +1,14 @@
 import { useEffect, useId, useLayoutEffect, useRef, useState } from 'react';
-import { tooltipTexts } from './tooltipTexts';
 
-const TARGETS = 'button, [role="button"], [role="tab"], [role="switch"], a.btn, a[data-tip]';
+const TARGETS = 'button, [role="button"], [role="tab"], [role="switch"], a.btn, a[aria-label]';
 const DELAY_MS = 300;
 const GAP = 8;
 
 const tidy = (text: string | null | undefined) => (text ?? '').replace(/\s+/g, ' ').trim();
 
-/** What the bubble says: an explicit tip, an explanation of the label, or the button's name. */
+/** What the bubble says: the button's name. */
 export function tipFor(el: Element): string {
-  const shown = tidy(el.textContent);
-  const name = tidy(el.getAttribute('aria-label') ?? el.getAttribute('title')) || shown;
-  return tidy(el.getAttribute('data-tip')) || (tooltipTexts.get(shown) ?? name);
+  return tidy(el.getAttribute('aria-label') ?? el.getAttribute('title')) || tidy(el.textContent);
 }
 
 /**

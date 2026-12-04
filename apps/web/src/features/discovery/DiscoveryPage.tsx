@@ -278,7 +278,7 @@ function LeadList({
               ))}
               <th
                 scope="col"
-                className="hidden w-40 border-s border-surface-border px-3 py-2 text-start font-medium lg:table-cell"
+                className="hidden w-36 border-s border-surface-border px-3 py-2 text-start font-medium lg:table-cell"
               >
                 <HeadCell icon={Settings2}>{tr('פעולות')}</HeadCell>
               </th>
@@ -348,7 +348,7 @@ const LONG_POST = 140;
 const CELL =
   'border-surface-border lg:table-cell lg:px-3 lg:py-2.5 lg:align-top lg:[&:not(:first-child)]:border-s';
 const rowAction =
-  'inline-flex h-8 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-lg px-2 text-xs font-medium text-ink-muted hover:bg-surface-sunken hover:text-ink focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-400 disabled:opacity-40';
+  'flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-ink-muted hover:bg-surface-sunken hover:text-ink focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-400 disabled:opacity-40';
 
 function LeadRow({
   lead,
@@ -364,10 +364,15 @@ function LeadRow({
   const posted = new Date(lead.postedAt);
   const day = new Intl.DateTimeFormat(intlLocale(), { dateStyle: 'medium' }).format(posted);
   const time = new Intl.DateTimeFormat(intlLocale(), { timeStyle: 'short' }).format(posted);
-  const action = (label: string, tip: string, onClick: () => void, icon: ReactNode) => (
-    <button type="button" data-tip={tip} disabled={busy} onClick={onClick} className={rowAction}>
+  const action = (label: string, onClick: () => void, icon: ReactNode) => (
+    <button
+      type="button"
+      aria-label={label}
+      disabled={busy}
+      onClick={onClick}
+      className={rowAction}
+    >
       {icon}
-      {label}
     </button>
   );
   return (
@@ -409,35 +414,31 @@ function LeadRow({
         </time>
       </td>
       <td className={cn('w-full', CELL)}>
-        <div className="flex flex-wrap items-center gap-1 lg:flex-col lg:items-start">
+        <div className="flex items-center gap-1">
           <a
             href={lead.url}
             target="_blank"
             rel="noopener noreferrer nofollow"
             className={rowAction}
-            data-tip={tr('פותחים את הפוסט בלשונית חדשה')}
+            aria-label={tr('לפוסט המקורי')}
           >
             <ExternalLink aria-hidden className="h-4 w-4" />
-            {tr('לפוסט המקורי')}
           </a>
           {lead.status !== 'saved' &&
             action(
               tr('שמירה'),
-              tr('שומרים את הפוסט בלשונית "שמורים"'),
               () => onStatus('saved'),
               <Check aria-hidden className="h-4 w-4 text-emerald-600" />,
             )}
           {lead.status !== 'dismissed' &&
             action(
               tr('לא רלוונטי'),
-              tr('מעבירים ללשונית "לא רלוונטיים"'),
               () => onStatus('dismissed'),
               <EyeOff aria-hidden className="h-4 w-4 text-rose-500" />,
             )}
           {lead.status !== 'new' &&
             action(
               tr('החזרה לחדשים'),
-              tr('מחזירים את הפוסט ללשונית "חדשים"'),
               () => onStatus('new'),
               <Undo2 aria-hidden className="h-4 w-4 text-sky-500 rtl:-scale-x-100" />,
             )}

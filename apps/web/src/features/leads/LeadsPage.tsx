@@ -273,7 +273,7 @@ function BoardCard({
         e.dataTransfer.setData('text/lead-id', lead.id);
         e.dataTransfer.effectAllowed = 'move';
       }}
-      className="flex cursor-grab flex-col gap-1.5 rounded-lg border border-surface-border bg-surface p-2.5 shadow-sm transition-colors hover:border-brand-300 active:cursor-grabbing"
+      className="flex cursor-grab flex-col gap-2.5 rounded-xl border border-surface-border bg-surface p-4 shadow-sm transition-colors hover:border-brand-300 active:cursor-grabbing"
     >
       {/* One fact per row, each with its icon (owner, 2026-11-29). */}
       <CardRow
@@ -316,9 +316,9 @@ function BoardCard({
       )}
       <CardFieldValues fields={cardFields} values={lead.customFields} />
       {/* Bottom: the stage picker (the keyboard/touch way to move it), then when it arrived. */}
-      <div className="flex flex-col items-start gap-1">
+      <div className="mt-1 flex flex-col items-start gap-2.5 border-t border-surface-border pt-3">
         <SelectMenu
-          className="w-36 shrink-0"
+          className="w-full"
           id={`move-${lead.id}`}
           compact
           labelHidden
@@ -331,7 +331,7 @@ function BoardCard({
           options={stages.map((x) => ({ value: x.id, label: tr(x.name) }))}
         />
         <span
-          className="-mb-1 -me-1 inline-flex self-end shrink-0 items-center gap-1 text-[11px] italic text-ink-subtle"
+          className="-mb-1 inline-flex self-end shrink-0 items-center gap-1 text-[11px] italic text-ink-subtle"
           title={tr('הגיע')}
         >
           <Clock aria-hidden strokeWidth={1.75} className="h-3 w-3" />
@@ -523,7 +523,7 @@ function Board({
         className="scrollbar-visible relative -mx-4 overflow-x-auto px-4 pb-3 md:h-[calc(100dvh-17rem)] md:min-h-72 md:overflow-auto"
       >
         {/* min-h-full: the columns reach the bottom of the board even when they're short. */}
-        <ol aria-label={tr('לוח לידים')} className="flex min-w-max gap-2 md:min-h-full">
+        <ol aria-label={tr('לוח לידים')} className="flex min-w-max gap-3 md:min-h-full">
           {stages
             .filter((stage) => !hidden.includes(stage.id))
             .map((stage) => {
@@ -545,14 +545,14 @@ function Board({
                   onDragLeave={() => setOver((o) => (o === stage.id ? null : o))}
                   onDrop={(e) => onDrop(e, stage)}
                   className={cn(
-                    'relative flex w-56 shrink-0 flex-col gap-2 rounded-xl bg-surface-muted p-2 transition-colors',
+                    'relative flex w-64 shrink-0 flex-col gap-3 rounded-xl bg-surface-muted p-2.5 transition-colors',
                     over === stage.id && 'bg-brand-50 ring-2 ring-brand-300',
                   )}
                 >
                   {/* The stage's soft colour behind its name; the name still says which it is. */}
                   <div
                     className={cn(
-                      '-mx-2 -mt-2 flex items-center justify-between rounded-t-xl px-2.5 py-1.5 text-sm',
+                      '-mx-2.5 -mt-2.5 flex items-center justify-between rounded-t-xl px-3 py-2 text-sm',
                       color.tag,
                     )}
                   >
@@ -580,7 +580,7 @@ function Board({
                       )}
                     </span>
                   </div>
-                  <ul className="flex min-h-24 flex-col gap-2">
+                  <ul className="flex min-h-24 flex-col gap-3">
                     {items.map((lead) => (
                       <li key={lead.id}>
                         <BoardCard
