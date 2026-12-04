@@ -2,6 +2,7 @@ from app.integrations.llm.adapters import (
     DisabledLlmClient,
     MemoryLlmClient,
     OllamaLlmClient,
+    create_discovery_llm,
     create_llm,
 )
 from app.integrations.llm.types import (
@@ -33,5 +34,6 @@ __all__ = [
     "SuggestResult",
     "ThreadMessage",
     "TokenUsage",
+    "create_discovery_llm",
     "create_llm",
 ]

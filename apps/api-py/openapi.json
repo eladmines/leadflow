@@ -3302,6 +3302,13 @@
    },
    "DiscoveryLeadOut": {
     "properties": {
+     "categories": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Categories",
+      "type": "array"
+     },
      "category": {
       "anyOf": [
        {
@@ -3374,6 +3381,7 @@
      "url",
      "sourceName",
      "category",
+     "categories",
      "city",
      "confidence",
      "postedAt",

@@ -133,6 +133,7 @@ def _lead_out(
         url=post.url,
         sourceName=source_name,
         category=post.category,
+        categories=post.categories,
         city=post.city,
         confidence=round(post.confidence or 0, 2),
         postedAt=iso(post.posted_at),

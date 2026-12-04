@@ -323,8 +323,11 @@ const COLUMNS: { key: SortKey; label: string; icon: LucideIcon; width?: string }
 const sourceLabel = (name: string) =>
   /^Facebook group \d+$/i.test(name) ? tr('קבוצת פייסבוק') : name;
 const categoryLabel = (lead: DiscoveryLead) => {
-  const label = lead.category && industryLabels[lead.category as Industry];
-  return label ? tr(label) : tr('לפי מילת חיפוש');
+  const labels = lead.categories
+    .map((c) => industryLabels[c as Industry])
+    .filter(Boolean)
+    .map((label) => tr(label));
+  return labels.length ? labels.join(', ') : tr('לפי מילת חיפוש');
 };
 const cityLabel = (lead: DiscoveryLead) => {
   const label = lead.city && discoveryCityLabels[lead.city as DiscoveryCity];

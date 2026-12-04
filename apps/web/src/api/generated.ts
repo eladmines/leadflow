@@ -3103,6 +3103,8 @@ export interface components {
         };
         /** DiscoveryLeadOut */
         DiscoveryLeadOut: {
+            /** Categories */
+            categories: string[];
             /** Category */
             category: string | null;
             /** City */

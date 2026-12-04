@@ -1,6 +1,7 @@
 """Copy the collected discovery sources and posts from one database to another (F36).
 
     uv run python scripts/discovery_data.py reclassify      # after the keyword rules changed
+    uv run python scripts/discovery_data.py reclassify --ai # the model reads what only the rules read
     uv run python scripts/discovery_data.py export ~/Downloads/discovery.json
     DATABASE_URL='postgresql://…' uv run python scripts/discovery_data.py import <file>
 
@@ -33,7 +34,13 @@ from app.db.models import (  # noqa: E402
     DiscoveryWatch,
 )
 from app.db.session import make_engine, make_sessionmaker  # noqa: E402
-from app.modules.discovery.pipeline import backfill, default_watch, reclassify  # noqa: E402
+from app.integrations.llm import create_discovery_llm  # noqa: E402
+from app.modules.discovery.pipeline import (  # noqa: E402
+    backfill,
+    default_watch,
+    reclassify,
+    reclassify_with_model,
+)
 
 TABLES = (("sources", DiscoverySource), ("posts", DiscoveryPost))  # in this order: posts need sources
 
@@ -95,12 +102,22 @@ async def match_all(db: AsyncSession, settings: Settings) -> None:
     await db.commit()
 
 
-async def run(command: str, path: Path | None) -> None:
+async def run(command: str, path: Path | None, ai: bool = False) -> None:
     settings = get_settings()
     engine = make_engine(settings.DATABASE_URL)
     try:
         async with make_sessionmaker(engine)() as db:
-            if command == "reclassify":
+            if command == "reclassify" and ai:
+                if not settings.DISCOVERY_AI:
+                    raise SystemExit("Set DISCOVERY_AI=true first")
+                llm = create_discovery_llm(settings)
+                try:
+                    read, failed = await reclassify_with_model(db, settings, llm)
+                finally:
+                    await llm.close()
+                await match_all(db, settings)
+                print(f"The model read {read} posts, {failed} failed")
+            elif command == "reclassify":
                 changed = await reclassify(db)
                 await match_all(db, settings)
                 print(f"Reclassified {changed} posts")
@@ -120,10 +137,11 @@ def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawTextHelpFormatter)
     parser.add_argument("command", choices=("export", "import", "reclassify"))
     parser.add_argument("file", type=Path, nargs="?")
+    parser.add_argument("--ai", action="store_true", help="reclassify with the model (DISCOVERY_AI)")
     args = parser.parse_args()
     if args.command != "reclassify" and args.file is None:
         parser.error("export and import need a file")
-    asyncio.run(run(args.command, args.file.expanduser() if args.file else None))
+    asyncio.run(run(args.command, args.file.expanduser() if args.file else None, args.ai))
 
 
 if __name__ == "__main__":

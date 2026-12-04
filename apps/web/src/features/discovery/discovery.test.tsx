@@ -36,6 +36,7 @@ const lead: DiscoveryLead = {
   url: 'https://example.com/p/1',
   sourceName: 'פורום',
   category: 'plumber',
+  categories: ['plumber'],
   city: 'tel_aviv',
   confidence: 0.7,
   postedAt: '2026-12-04T10:00:00.000Z',

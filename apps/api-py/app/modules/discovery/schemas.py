@@ -74,6 +74,7 @@ class DiscoveryLeadOut(BaseModel):
     url: str
     sourceName: str
     category: str | None
+    categories: list[str]
     city: str | None
     confidence: float
     postedAt: str

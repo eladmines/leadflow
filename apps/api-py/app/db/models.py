@@ -1701,6 +1701,8 @@ class DiscoveryPost(Base):
     external_id: Mapped[str] = mapped_column(String(200), nullable=False)
     content_hash: Mapped[str] = mapped_column(CHAR(64), nullable=False)
     url: Mapped[str] = mapped_column(String(2000), nullable=False)
+    # Every service the post asks for (D-252); `category` is the first of them.
+    categories: Mapped[list] = mapped_column(JSONB, nullable=False, server_default=text("'[]'::jsonb"))
     text: Mapped[str] = mapped_column(String(4000), nullable=False)
     posted_at: Mapped[datetime.datetime] = mapped_column(DateTime(True), nullable=False)
     collected_at: Mapped[datetime.datetime] = mapped_column(

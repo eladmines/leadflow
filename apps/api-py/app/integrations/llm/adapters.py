@@ -9,6 +9,7 @@ from typing import Any
 import httpx
 
 from app.config import Settings
+from app.integrations.llm.anthropic_classifier import AnthropicClassifier
 from app.integrations.llm.prompt import (
     ASK_OUTPUT_SCHEMA,
     MAX_TOKENS,
@@ -180,19 +181,26 @@ def ollama_classify_body(req: ClassifyRequest, model: str) -> dict[str, Any]:
     }
 
 
+MAX_CATEGORIES = 5
+
+
 def parse_classification(content: str, req: ClassifyRequest, usage: TokenUsage) -> Classification:
     try:
         data = json.loads(content)
         is_request = data["is_request"]
         confidence = float(data["confidence"])
-        category, city = data.get("category"), data.get("city")
+        city = data.get("city")
+        # A list (D-252), or one code from a model asked for one.
+        asked = data["categories"] if "categories" in data else [data.get("category")]
+        found = tuple(dict.fromkeys(c for c in asked if c in req.categories))[:MAX_CATEGORIES]
     except (ValueError, KeyError, TypeError, AttributeError):
         raise LlmError("bad_output", usage) from None
     if not isinstance(is_request, bool):
         raise LlmError("bad_output", usage)
     return Classification(
         is_request=is_request,
-        category=category if category in req.categories else None,
+        category=found[0] if found else None,
+        categories=found,
         city=city if city in req.cities else None,
         confidence=min(1.0, max(0.0, confidence)),
     )
@@ -265,3 +273,11 @@ def create_llm(settings: Settings) -> LlmClient:
     if settings.AI_PROVIDER == "local":
         return MemoryLlmClient(usage=TokenUsage())
     return DisabledLlmClient()
+
+
+def create_discovery_llm(settings: Settings) -> LlmClient:
+    """The model that classifies discovered posts (D-251)."""
+    if settings.DISCOVERY_AI_PROVIDER == "anthropic":
+        assert settings.ANTHROPIC_API_KEY, "ANTHROPIC_API_KEY is required"
+        return AnthropicClassifier(settings.ANTHROPIC_API_KEY.get_secret_value(), settings.DISCOVERY_AI_MODEL)
+    return create_llm(settings)

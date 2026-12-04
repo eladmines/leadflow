@@ -116,6 +116,10 @@ class Settings(BaseSettings):
     DISCOVERY_CLASSIFY_CONCURRENCY: int = Field(default=2, ge=1)  # per worker process
     DISCOVERY_MIN_INTERVAL_S: int = Field(default=300, ge=60)  # no source is read more often
     DISCOVERY_AI: bool = False  # off: keyword rules only, no model calls
+    # D-251: `anthropic` classifies posts with Claude (paid); `default` uses AI_PROVIDER.
+    DISCOVERY_AI_PROVIDER: Literal["default", "anthropic"] = "default"
+    ANTHROPIC_API_KEY: SecretStr | None = None
+    DISCOVERY_AI_MODEL: str = "claude-haiku-5-5"
     DISCOVERY_AI_DAILY_CALLS: int = Field(default=500, ge=0)  # per UTC day; then keyword rules
     DISCOVERY_DAILY_LEADS_PER_BUSINESS: int = Field(default=50, ge=0)
     DISCOVERY_RETENTION_DAYS: int = Field(default=30, ge=1)
@@ -168,6 +172,7 @@ class Settings(BaseSettings):
         "EMAIL_INBOUND_DOMAIN",
         "EMAIL_INBOUND_SECRET",
         "OLLAMA_URL",
+        "ANTHROPIC_API_KEY",
         mode="before",
     )
     @classmethod
@@ -181,6 +186,8 @@ class Settings(BaseSettings):
             raise ValueError("BREVO_API_KEY is required when EMAIL_TRANSPORT is 'brevo'")
         if self.AI_PROVIDER == "ollama" and not self.OLLAMA_URL:
             raise ValueError("OLLAMA_URL is required when AI_PROVIDER is 'ollama'")
+        if self.DISCOVERY_AI_PROVIDER == "anthropic" and not self.ANTHROPIC_API_KEY:
+            raise ValueError("ANTHROPIC_API_KEY is required when DISCOVERY_AI_PROVIDER is 'anthropic'")
         if self.NODE_ENV != "production":
             return self
         if not (self.APP_URL or self.RENDER_EXTERNAL_URL):

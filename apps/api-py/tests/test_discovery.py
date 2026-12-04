@@ -2,6 +2,7 @@
 
 import uuid
 from datetime import UTC, datetime, timedelta
+from types import SimpleNamespace
 
 import httpx
 import pytest
@@ -11,7 +12,8 @@ from app.db import models
 from app.integrations.discovery import SourceError, create_adapters
 from app.integrations.discovery.redact import redact
 from app.integrations.discovery.rss import RssAdapter, parse_feed
-from app.integrations.llm import Classification, LlmError, MemoryLlmClient
+from app.integrations.llm import Classification, ClassifyRequest, LlmError, MemoryLlmClient
+from app.integrations.llm.anthropic_classifier import AnthropicClassifier
 from app.integrations.llm.rules import classify_by_rules
 from app.modules.discovery import pipeline
 from app.modules.discovery.pipeline import Deps
@@ -315,7 +317,11 @@ def test_event_planning_is_related_for_event_trades_only():
     def post(text):
         found = classify_by_rules(text)
         return models.DiscoveryPost(
-            text=text, is_request=found.is_request, category=found.category, city=found.city
+            text=text,
+            is_request=found.is_request,
+            category=found.category,
+            categories=list(found.categories),
+            city=found.city,
         )
 
     def dj(**extra):
@@ -331,6 +337,64 @@ def test_event_planning_is_related_for_event_trades_only():
     plumber = models.DiscoveryWatch(categories=["plumber"], areas=[], keywords=[], exclude_keywords=[])
     assert pipeline.match_kind(plumber, manager) is None
     assert pipeline.match_kind(dj(), post("(לא רלוונטי) מחפשת די ג'יי")) is None
+    # One post, several services (D-252): each trade sees it as its own.
+    both = post("מחפשים די ג'יי וצלם לחתונה")
+    assert set(both.categories) == {"events", "photo"}
+    photographer = models.DiscoveryWatch(categories=["photo"], areas=[], keywords=[], exclude_keywords=[])
+    assert pipeline.match_kind(dj(), both) == pipeline.match_kind(photographer, both) == "direct"
+
+
+class _FakeAnthropic:
+    def __init__(self, text: str, stop: str = "end_turn") -> None:
+        self.sent: list[dict] = []
+        reply = SimpleNamespace(
+            stop_reason=stop,
+            content=[SimpleNamespace(type="text", text=text)],
+            usage=SimpleNamespace(input_tokens=10, output_tokens=5),
+        )
+
+        async def create(**body):
+            self.sent.append(body)
+            return reply
+
+        self.messages = SimpleNamespace(create=create)
+
+
+async def test_claude_reads_every_post_when_chosen(app, db):
+    fake = _FakeAnthropic(
+        '{"is_request": true, "categories": ["events", "x", "photo"], "city": null, "confidence": 0.9}'
+    )
+    deps = make_deps(app, DISCOVERY_AI_PROVIDER="anthropic", ANTHROPIC_API_KEY="test-key")
+    llm = AnthropicClassifier("test-key", "claude-haiku-5-5", client=fake)
+    result = await llm.classify_post(
+        ClassifyRequest(text="מי שם מוזיקה בחתונות?", categories=("events", "photo"), cities=("haifa",))
+    )
+    assert (result.is_request, result.category, result.city) == (True, "events", None)
+    assert result.categories == ("events", "photo")  # unknown codes are dropped
+    assert fake.sent[0]["model"] == "claude-haiku-5-5"
+    # No request wording at all, and the model is still asked.
+    assert pipeline._ask_model(deps.settings, "מוזיקה לחתונה") is True
+    assert pipeline._ask_model(make_deps(app, DISCOVERY_AI=False).settings, "מחפשת די ג'יי") is False
+
+    cut = AnthropicClassifier("test-key", "m", client=_FakeAnthropic("{", stop="max_tokens"))
+    with pytest.raises(LlmError):
+        await cut.classify_post(ClassifyRequest(text="x", categories=(), cities=()))
+
+
+async def test_the_model_rereads_what_only_the_rules_read(app, db):
+    source_id = await make_source(db)
+    deps = make_deps(app, DISCOVERY_AI=False)
+    new = await pipeline.collect(db, deps.settings, deps.adapters, source_id)
+    for post_id in new:
+        await pipeline.classify(db, deps.settings, deps.llm, post_id)
+    llm = MemoryLlmClient()
+    llm.classification = Classification(is_request=False, category=None, city=None, confidence=0.9)
+    read, failed = await pipeline.reclassify_with_model(db, make_deps(app).settings, llm)
+    assert (read, failed) == (len(new), 0)
+    asked = await db.execute(select(models.DiscoveryPost.classified_by).distinct())
+    assert asked.scalars().all() == ["ai"]
+    # Read once: nothing is left for a second run.
+    assert await pipeline.reclassify_with_model(db, make_deps(app).settings, llm) == (0, 0)
 
 
 async def test_old_posts_are_purged_unless_saved(app, client, db):

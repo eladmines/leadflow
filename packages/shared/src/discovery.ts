@@ -121,6 +121,8 @@ export const discoveryLeadSchema = z.object({
   url: z.string().url(),
   sourceName: z.string(),
   category: z.string().nullable(),
+  /** Every service asked for, the main one first (D-252). */
+  categories: z.array(z.string()),
   city: z.string().nullable(),
   confidence: z.number(),
   postedAt: z.string().datetime(),

@@ -231,6 +231,16 @@ async def _reserve_ai_call(db: AsyncSession, cap: int) -> bool:
     return taken
 
 
+def _ask_model(settings: Settings, text: str) -> bool:
+    if not settings.DISCOVERY_AI:
+        return False
+    # Claude is cheap enough to read every post, including requests the keywords would miss (D-251).
+    if settings.DISCOVERY_AI_PROVIDER == "anthropic":
+        return True
+    # Otherwise only text that reads like a request is worth a model call.
+    return settings.AI_PROVIDER != "off" and has_intent(text)
+
+
 async def classify(db: AsyncSession, settings: Settings, llm: LlmClient, post_id: uuid.UUID) -> int:
     """Classifies one post (once, for everyone) and matches it; returns the matches made."""
     post = await db.get(DiscoveryPost, post_id)
@@ -241,8 +251,7 @@ async def classify(db: AsyncSession, settings: Settings, llm: LlmClient, post_id
 
     by = "rules"
     result: Classification = classify_by_rules(text)
-    # Only text that reads like a request is worth a model call.
-    if settings.DISCOVERY_AI and has_intent(text) and settings.AI_PROVIDER != "off":
+    if _ask_model(settings, text):
         if await _reserve_ai_call(db, settings.DISCOVERY_AI_DAILY_CALLS):
             try:
                 result = await llm.classify_post(
@@ -266,11 +275,52 @@ async def classify(db: AsyncSession, settings: Settings, llm: LlmClient, post_id
     post.classified_by = by
     post.is_request = result.is_request
     post.category = result.category
+    post.categories = list(result.categories)
     post.city = result.city
     post.confidence = result.confidence
     matched = await match_post(db, settings, post)
     await db.commit()
     return matched
+
+
+async def reclassify_with_model(db: AsyncSession, settings: Settings, llm: LlmClient) -> tuple[int, int]:
+    """Asks the model about posts only the keywords have read. Returns (read, failed). Within the
+    daily cap. Untouched (`new`) matches of posts that turn out not to be requests are removed.
+    The caller matches."""
+    rows = await db.execute(
+        select(DiscoveryPost.id, DiscoveryPost.text).where(DiscoveryPost.classified_by == "rules")
+    )
+    read = failed = 0
+    for post_id, text in rows.all():
+        if not await _reserve_ai_call(db, settings.DISCOVERY_AI_DAILY_CALLS):
+            break
+        try:
+            result = await llm.classify_post(
+                ClassifyRequest(text=text, categories=INDUSTRIES, cities=tuple(CITY_WORDS))
+            )
+        except LlmError as err:
+            log.warning("discovery classification failed", extra={"kind": err.kind})
+            failed += 1
+            continue
+        await db.execute(
+            update(DiscoveryPost)
+            .where(DiscoveryPost.id == post_id)
+            .values(
+                classified_by="ai",
+                is_request=result.is_request,
+                category=result.category,
+                categories=list(result.categories),
+                city=result.city,
+                confidence=result.confidence,
+            )
+        )
+        if not result.is_request:
+            await db.execute(
+                delete(DiscoveryLead).where(DiscoveryLead.post_id == post_id, DiscoveryLead.status == "new")
+            )
+        await db.commit()
+        read += 1
+    return read, failed
 
 
 async def reclassify(db: AsyncSession) -> int:
@@ -280,10 +330,10 @@ async def reclassify(db: AsyncSession) -> int:
     changed = 0
     for post in posts:
         result = classify_by_rules(post.text)
-        new = (result.is_request, result.category, result.city)
+        new = (result.is_request, result.category, result.city, list(result.categories))
         # Confidence follows from these (and is stored too coarsely to compare).
-        if new != (post.is_request, post.category, post.city):
-            post.is_request, post.category, post.city = new
+        if new != (post.is_request, post.category, post.city, post.categories):
+            post.is_request, post.category, post.city, post.categories = new
             post.confidence = result.confidence
             changed += 1
     return changed
@@ -321,12 +371,13 @@ def match_kind(watch: DiscoveryWatch, post: DiscoveryPost) -> str | None:
     # A post that names no city is shown (and says so) rather than lost.
     if watch.areas and post.city and post.city not in watch.areas:
         return None
-    if post.category in watch.categories or any(normalize(k) in plain for k in watch.keywords):
+    asked = set(post.categories or ([post.category] if post.category else []))
+    if asked.intersection(watch.categories) or any(normalize(k) in plain for k in watch.keywords):
         return "direct"
     # None is a watch not saved yet: the column's default is on.
     if (
         watch.include_related is not False
-        and post.category in EVENT_SIGNALS
+        and asked & EVENT_SIGNALS
         and EVENT_TRADES.intersection(watch.categories)
     ):
         return "related"

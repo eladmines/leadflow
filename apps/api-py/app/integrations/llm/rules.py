@@ -144,9 +144,14 @@ def _first(text: str, table: dict[str, tuple[str, ...]]) -> str | None:
 def classify_by_rules(text: str) -> Classification:
     is_request = has_intent(text)
     category = _first(text, CATEGORY_WORDS)
+    plain = f" {normalize(text)} "
+    named = [c for c, words in CATEGORY_WORDS.items() if any(normalize(w) in plain for w in words)]
+    # The longest word's trade first (so it is the one shown as the main one).
+    categories = tuple(sorted(named, key=lambda c: c != category))
     return Classification(
         is_request=is_request,
         category=category,
+        categories=categories,
         city=_first(text, CITY_WORDS),
         confidence=0.7 if is_request and category else 0.3,
     )

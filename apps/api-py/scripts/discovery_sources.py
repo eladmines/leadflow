@@ -28,7 +28,7 @@ from app.config import Settings, get_settings  # noqa: E402
 from app.db.models import Business, DiscoverySource, DiscoveryWatch  # noqa: E402
 from app.db.session import make_engine, make_sessionmaker  # noqa: E402
 from app.integrations.discovery import SourceError, create_adapters  # noqa: E402
-from app.integrations.llm import create_llm  # noqa: E402
+from app.integrations.llm import create_discovery_llm  # noqa: E402
 from app.modules.discovery import pipeline  # noqa: E402
 from app.modules.discovery.service import set_enabled  # noqa: E402
 
@@ -44,7 +44,7 @@ async def collect_now(db: AsyncSession, settings: Settings, which: str) -> int:
     if not sources:
         print("No such enabled source")
         return 1
-    adapters, llm = create_adapters(settings), create_llm(settings)
+    adapters, llm = create_adapters(settings), create_discovery_llm(settings)
     failed = False
     try:
         for source_id, name in sources:

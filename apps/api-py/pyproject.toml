@@ -25,6 +25,7 @@ dependencies = [
   "opentelemetry-instrumentation-fastapi>=0.66b2",
   "opentelemetry-instrumentation-httpx>=0.66b2",
   "beautifulsoup4>=4.15.0",
+  "anthropic>=1",
 ]
 
 [dependency-groups]

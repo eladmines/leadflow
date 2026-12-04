@@ -20,7 +20,7 @@ from app.config import Settings, get_settings
 from app.core.log_privacy import install_log_privacy
 from app.db.session import make_engine, make_sessionmaker
 from app.integrations.discovery import create_adapters
-from app.integrations.llm import create_llm
+from app.integrations.llm import create_discovery_llm
 from app.integrations.queue import ACK, DEAD, MessageBus, Outcome, RabbitMessageBus
 from app.modules.discovery import pipeline
 from app.modules.discovery.pipeline import Deps
@@ -106,7 +106,7 @@ async def run(role: str, settings: Settings, stop: asyncio.Event) -> None:
         settings=settings,
         sessionmaker=make_sessionmaker(engine),
         adapters=create_adapters(settings),
-        llm=create_llm(settings),
+        llm=create_discovery_llm(settings),
     )
     buses: list[RabbitMessageBus] = []
 

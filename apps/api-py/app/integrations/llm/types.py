@@ -92,6 +92,12 @@ class Classification:
     category: str | None
     city: str | None
     confidence: float  # 0..1
+    # Every service asked for, the main one first (D-252); `category` is that first one.
+    categories: tuple[str, ...] = ()
+
+    def __post_init__(self) -> None:
+        if not self.categories and self.category:
+            object.__setattr__(self, "categories", (self.category,))
 
 
 class LlmError(Exception):
