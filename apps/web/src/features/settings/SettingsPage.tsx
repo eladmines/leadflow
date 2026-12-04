@@ -24,7 +24,7 @@ import {
 import { useEffect, useState, type FormEvent, type ReactNode } from 'react';
 import { Navigate, useSearchParams } from 'react-router-dom';
 import { Controller, useForm } from 'react-hook-form';
-import { BackgroundIcon } from '../../components/ui/BackgroundIcon';
+import { BackgroundIcon, withBackgroundIcon } from '../../components/ui/BackgroundIcon';
 import {
   Alert,
   browserCountry,
@@ -78,7 +78,7 @@ export function Section({
   const [folded, toggle] = useCollapsed(collapseKey ?? 'unused');
   const collapsed = collapseKey !== undefined && folded;
   return (
-    <Card id={id} className="relative flex scroll-mt-4 flex-col gap-4 p-4 sm:p-5">
+    <Card id={id} className={cn(withBackgroundIcon, 'flex scroll-mt-4 flex-col gap-4 p-4 sm:p-5')}>
       {/* As on the Reports page: the icon is a faint picture behind the card, not a coloured box. */}
       <BackgroundIcon icon={Icon} tone={tone} />
       <div className="relative flex items-center gap-3">
