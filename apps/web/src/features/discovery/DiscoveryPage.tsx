@@ -12,6 +12,7 @@ import {
   ArrowUp,
   ArrowUpDown,
   Bookmark,
+  Check,
   Clock,
   Compass,
   ExternalLink,
@@ -223,7 +224,7 @@ function LeadList({
               ))}
               <th
                 scope="col"
-                className="hidden w-36 px-3 py-2 text-start font-medium lg:table-cell"
+                className="hidden w-40 px-3 py-2 text-start font-medium lg:table-cell"
               >
                 <HeadCell icon={Settings2}>{tr('פעולות')}</HeadCell>
               </th>
@@ -291,8 +292,8 @@ function sortLeads(leads: DiscoveryLead[], { key, dir }: Sort) {
 /** Posts longer than this are cut to two lines, with a button to read the rest. */
 const LONG_POST = 140;
 const CELL = 'lg:table-cell lg:px-3 lg:py-2.5 lg:align-top';
-const iconAction =
-  'flex h-8 w-8 shrink-0 items-center justify-center rounded-lg hover:bg-surface-sunken focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-400 disabled:opacity-40';
+const rowAction =
+  'inline-flex h-8 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-lg px-2 text-xs font-medium text-ink-muted hover:bg-surface-sunken hover:text-ink focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-400 disabled:opacity-40';
 
 function LeadRow({
   lead,
@@ -309,16 +310,10 @@ function LeadRow({
     dateStyle: 'medium',
     timeStyle: 'short',
   }).format(new Date(lead.postedAt));
-  const action = (label: string, onClick: () => void, icon: ReactNode) => (
-    <button
-      type="button"
-      aria-label={label}
-      title={label}
-      disabled={busy}
-      onClick={onClick}
-      className={iconAction}
-    >
+  const action = (label: string, tip: string, onClick: () => void, icon: ReactNode) => (
+    <button type="button" data-tip={tip} disabled={busy} onClick={onClick} className={rowAction}>
       {icon}
+      {label}
     </button>
   );
   return (
@@ -357,32 +352,35 @@ function LeadRow({
         <time dateTime={lead.postedAt}>{when}</time>
       </td>
       <td className={cn('w-full', CELL)}>
-        <div className="flex items-center gap-1">
+        <div className="flex flex-wrap items-center gap-1 lg:flex-col lg:items-start">
           <a
             href={lead.url}
             target="_blank"
             rel="noopener noreferrer nofollow"
-            aria-label={tr('לפוסט המקורי')}
-            title={tr('לפוסט המקורי')}
-            className={cn(iconAction, 'text-ink-muted')}
+            className={rowAction}
+            data-tip={tr('פותחים את הפוסט בלשונית חדשה')}
           >
             <ExternalLink aria-hidden className="h-4 w-4" />
+            {tr('לפוסט המקורי')}
           </a>
           {lead.status !== 'saved' &&
             action(
               tr('שמירה'),
+              tr('שומרים את הפוסט בלשונית "שמורים"'),
               () => onStatus('saved'),
-              <Bookmark aria-hidden className="h-4 w-4 text-amber-500" />,
+              <Check aria-hidden className="h-4 w-4 text-emerald-600" />,
             )}
           {lead.status !== 'dismissed' &&
             action(
               tr('לא רלוונטי'),
+              tr('מעבירים ללשונית "לא רלוונטיים"'),
               () => onStatus('dismissed'),
               <EyeOff aria-hidden className="h-4 w-4 text-rose-500" />,
             )}
           {lead.status !== 'new' &&
             action(
               tr('החזרה לחדשים'),
+              tr('מחזירים את הפוסט ללשונית "חדשים"'),
               () => onStatus('new'),
               <Undo2 aria-hidden className="h-4 w-4 text-sky-500 rtl:-scale-x-100" />,
             )}

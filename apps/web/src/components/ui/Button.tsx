@@ -26,7 +26,7 @@ const sizes: Record<Size, string> = {
 /** Button look for elements that aren't buttons (e.g. a router Link that acts as a CTA). */
 export function buttonClasses(variant: Variant = 'primary', size: Size = 'md', className?: string) {
   return cn(
-    'inline-flex items-center justify-center gap-2 rounded-xl font-medium transition-colors disabled:cursor-not-allowed',
+    'btn inline-flex items-center justify-center gap-2 rounded-xl font-medium transition-colors disabled:cursor-not-allowed',
     variants[variant],
     sizes[size],
     className,
