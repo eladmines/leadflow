@@ -19,6 +19,7 @@ import {
   SquareCheck,
   UserRound,
   type LucideIcon,
+  Settings2,
 } from 'lucide-react';
 import { useRef, useState, type ReactNode } from 'react';
 import { Link } from 'react-router-dom';
@@ -136,21 +137,24 @@ export function LeadTasks({
             <div
               aria-hidden
               className={cn(
-                'hidden gap-3 border-b border-surface-border bg-surface-muted px-4 py-2 text-sm font-medium text-ink-muted',
+                'hidden gap-3 border-b border-surface-border bg-surface-muted px-4 text-sm font-medium text-ink-muted',
                 TASK_ROW,
               )}
             >
-              <HeadCell icon={SquareCheck} className="col-span-2 gap-3 py-2.5">
+              <HeadCell icon={SquareCheck} className="py-2.5">
                 {tr('משימה')}
               </HeadCell>
-              <HeadCell icon={AlarmClock} className="px-3">
+              <HeadCell icon={AlarmClock} className="border-s border-surface-border px-3 py-2.5">
                 {tr('מועד')}
               </HeadCell>
-              <HeadCell icon={Link2} className="px-3">
+              <HeadCell icon={Link2} className="border-s border-surface-border px-3 py-2.5">
                 {tr('קשור ל')}
               </HeadCell>
-              <HeadCell icon={UserRound} className="px-3">
+              <HeadCell icon={UserRound} className="border-s border-surface-border px-3 py-2.5">
                 {tr('אחראי')}
+              </HeadCell>
+              <HeadCell icon={Settings2} className="border-s border-surface-border px-3 py-2.5">
+                {tr('פעולות')}
               </HeadCell>
             </div>
             <ul aria-label={tr('משימות הליד')} className="divide-y divide-surface-border">

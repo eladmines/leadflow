@@ -814,8 +814,6 @@ export const enPart3: Record<string, string> = {
   'הכתובת {0} תוסר מ-SimpleCatch. האתר עצמו לא ייפגע והוא ימשיך לעבוד כרגיל. אפשר להוסיף אותו שוב בכל זמן.':
     '{0} will be removed from SimpleCatch. The website itself isn’t affected and keeps working. You can add it again any time.',
   'כן, להסיר': 'Yes, remove',
-  'סימון הכול כבוצע': 'Mark all done',
-  'סימון כל המשימות כבוצעו: {0}': 'Mark all tasks done: {0}',
   'שיוך ללקוח': 'Linked customer',
   'שיוך ללקוח (לא חובה)': 'Link to a customer (optional)',
   'הסרת השיוך ללקוח': 'Remove the customer link',

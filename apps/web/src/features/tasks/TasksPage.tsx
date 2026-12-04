@@ -2,7 +2,6 @@ import { can, type Task } from '@simplecatch/shared';
 import {
   AlertTriangle,
   CalendarDays,
-  CheckCheck,
   CircleCheck,
   ListTodo,
   Plus,
@@ -13,6 +12,7 @@ import {
   AlarmClock,
   Link2,
   UserRound,
+  Settings2,
 } from 'lucide-react';
 import { useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
@@ -23,16 +23,16 @@ import { cn } from '../../lib/cn';
 import { errorMessage } from '../auth/serverErrors';
 import { useCurrentBusiness } from '../shell/CurrentBusiness';
 import { PageHeader } from '../shell/PageHeader';
-import { groupTasks, useCompleteTasks, useTasks } from './api';
+import { groupTasks, useTasks } from './api';
 import { NewTaskForm } from './NewTaskForm';
 import { TASK_ROW, TaskItem } from './TaskItem';
 import { tr } from '../../i18n';
 
-// Each group has its colour (D-139); the title says it too.
-const sections: { key: keyof ReturnType<typeof groupTasks>; title: string; dot: string }[] = [
-  { key: 'overdue', title: tr('באיחור'), dot: 'bg-rose-500' },
-  { key: 'today', title: tr('היום'), dot: 'bg-amber-500' },
-  { key: 'upcoming', title: tr('בהמשך'), dot: 'bg-sky-500' },
+// Each group has its colour (D-139) behind its title, which names it too.
+const sections: { key: keyof ReturnType<typeof groupTasks>; title: string; tone: string }[] = [
+  { key: 'overdue', title: tr('באיחור'), tone: 'bg-rose-50 text-rose-700' },
+  { key: 'today', title: tr('היום'), tone: 'bg-amber-50 text-amber-800' },
+  { key: 'upcoming', title: tr('בהמשך'), tone: 'bg-sky-50 text-sky-700' },
 ];
 
 /** Tabs by time (owner, 2026-11-28): what's urgent, not where a task came from. */
@@ -72,7 +72,6 @@ export function TasksPage() {
       { replace: true },
     );
   const tasks = useTasks(business.id, scope === 'mine' ? { assigneeId: 'me' } : {});
-  const complete = useCompleteTasks(business.id);
   const [adding, setAdding] = useState(false);
   // Search (owner, 2026-11-28): title, lead, assignee or quote number, inside the current tab.
   const q = params.get('q') ?? '';
@@ -201,17 +200,20 @@ export function TasksPage() {
                 TASK_ROW,
               )}
             >
-              <HeadCell icon={SquareCheck} className="col-span-2 gap-3 py-2.5">
+              <HeadCell icon={SquareCheck} className="py-2.5">
                 {tr('משימה')}
               </HeadCell>
-              <HeadCell icon={AlarmClock} className="px-3">
+              <HeadCell icon={AlarmClock} className="border-s border-surface-border px-3 py-2.5">
                 {tr('מועד')}
               </HeadCell>
-              <HeadCell icon={Link2} className="px-3">
+              <HeadCell icon={Link2} className="border-s border-surface-border px-3 py-2.5">
                 {tr('קשור ל')}
               </HeadCell>
-              <HeadCell icon={UserRound} className="px-3">
+              <HeadCell icon={UserRound} className="border-s border-surface-border px-3 py-2.5">
                 {tr('אחראי')}
+              </HeadCell>
+              <HeadCell icon={Settings2} className="border-s border-surface-border px-3 py-2.5">
+                {tr('פעולות')}
               </HeadCell>
             </div>
           )}
@@ -221,7 +223,6 @@ export function TasksPage() {
             <Alert tone="danger">{errorMessage(tasks.error)}</Alert>
           ) : (
             <>
-              {complete.isError && <Alert tone="danger">{errorMessage(complete.error)}</Alert>}
               {view !== 'done' && countOf(view) === 0 && (
                 <EmptyState
                   bare
@@ -238,28 +239,18 @@ export function TasksPage() {
                 />
               )}
               {view !== 'done' &&
-                shownSections.map(({ key, title, dot }) =>
+                shownSections.map(({ key, title, tone }) =>
                   groups[key].length > 0 ? (
                     <div key={key} className="flex flex-col">
-                      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-surface-border bg-surface-muted px-4 py-1">
-                        <h2 className="flex items-center gap-2 text-sm font-semibold text-ink">
-                          <span aria-hidden className={cn('h-2.5 w-2.5 rounded-full', dot)} />
-                          {title}{' '}
-                          <span className="text-sm font-normal text-ink-muted">
-                            ({groups[key].length})
-                          </span>
+                      <div
+                        className={cn(
+                          'flex flex-wrap items-center justify-between gap-2 border-b border-surface-border px-4 py-1',
+                          tone,
+                        )}
+                      >
+                        <h2 className="text-sm font-semibold">
+                          {title} <span className="font-normal">({groups[key].length})</span>
                         </h2>
-                        {/* One tap for the whole group; each task can still be put back. */}
-                        <Button
-                          variant="ghost"
-                          size="sm"
-                          loading={complete.isPending}
-                          onClick={() => complete.mutate(groups[key].map((t: Task) => t.id))}
-                          aria-label={tr('סימון כל המשימות כבוצעו: {0}', title)}
-                        >
-                          <CheckCheck aria-hidden className="h-4 w-4" />
-                          {tr('סימון הכול כבוצע')}
-                        </Button>
                       </div>
                       <ul
                         aria-label={title}

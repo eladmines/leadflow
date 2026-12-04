@@ -19,6 +19,7 @@ import {
   Type,
   UserRound,
   Users,
+  Settings2,
   type LucideIcon,
 } from 'lucide-react';
 import type { ReactNode } from 'react';
@@ -46,6 +47,7 @@ const COLORS = new Map<LucideIcon, string>([
   [SquareCheck, 'text-indigo-500'],
   [Briefcase, 'text-orange-500'],
   [Hash, 'text-slate-500'],
+  [Settings2, 'text-slate-500'],
 ]);
 
 /** A column title of a record table: a coloured icon and the name. */

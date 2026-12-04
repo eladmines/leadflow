@@ -10,7 +10,7 @@ import { tr } from '../../i18n';
 
 /** Column widths shared by the header and the rows of the Tasks page. */
 export const TASK_ROW =
-  'lg:grid lg:grid-cols-[1rem_minmax(0,1fr)_12rem_14rem_10rem_2rem_2rem] lg:items-center';
+  'lg:grid lg:grid-cols-[minmax(0,1fr)_12rem_14rem_10rem_9rem] lg:items-stretch';
 const CELL =
   'lg:flex lg:min-h-10 lg:items-center lg:border-s lg:border-surface-border lg:px-3 lg:ps-9';
 
@@ -69,11 +69,50 @@ export function TaskItem({
       {task.autoKind && <AutoBadge kind={task.autoKind} />}
     </>
   );
-  const assignee = showAssignee && (
+  const assignee = (showAssignee || columns) && (
     <span className="inline-flex items-center gap-1">
       <UserRound aria-hidden className="h-3.5 w-3.5" />
       {task.assignee.name}
     </span>
+  );
+
+  const checkbox = (
+    <input
+      type="checkbox"
+      checked={done}
+      onChange={() => update.mutate({ id: task.id, body: { status: done ? 'OPEN' : 'DONE' } })}
+      aria-label={`${done ? tr('החזרה לפתוחה') : tr('סימון כבוצעה')}: ${task.title}`}
+      title={done ? tr('החזרה לפתוחה') : tr('סימון כבוצעה')}
+      className={cn(
+        'h-4 w-4 shrink-0 cursor-pointer rounded accent-brand-600',
+        !columns && 'mt-0.5',
+      )}
+    />
+  );
+
+  const actions = (
+    <>
+      {columns && checkbox}
+      <button
+        type="button"
+        onClick={() => setEditing(true)}
+        aria-label={tr('עריכת המשימה: {0}', task.title)}
+        className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-ink-subtle hover:bg-surface-sunken hover:text-ink"
+      >
+        <Pencil aria-hidden className="h-4 w-4" />
+      </button>
+      <button
+        type="button"
+        onClick={() => remove.mutate(task.id)}
+        aria-label={tr('מחיקת המשימה: {0}', task.title)}
+        className={cn(
+          'flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-ink-subtle hover:bg-surface-sunken hover:text-danger-600',
+          !columns && 'opacity-0 focus:opacity-100 group-hover:opacity-100',
+        )}
+      >
+        <Trash2 aria-hidden className="h-4 w-4" />
+      </button>
+    </>
   );
 
   return (
@@ -83,19 +122,10 @@ export function TaskItem({
         columns ? cn(TASK_ROW, 'px-4 py-2.5 hover:bg-surface-muted lg:py-0') : 'py-3',
       )}
     >
-      <input
-        type="checkbox"
-        checked={done}
-        onChange={() => update.mutate({ id: task.id, body: { status: done ? 'OPEN' : 'DONE' } })}
-        aria-label={`${done ? tr('החזרה לפתוחה') : tr('סימון כבוצעה')}: ${task.title}`}
-        className={cn(
-          'mt-0.5 h-4 w-4 shrink-0 cursor-pointer rounded accent-brand-600',
-          columns && 'lg:mt-0',
-        )}
-      />
+      {!columns && checkbox}
       {columns ? (
         <div className="min-w-0 flex-1 lg:contents">
-          <div className="min-w-0 lg:py-2">
+          <div className="min-w-0 lg:flex lg:flex-col lg:justify-center lg:py-2">
             {title}
             {notes}
           </div>
@@ -120,22 +150,11 @@ export function TaskItem({
           </div>
         </div>
       )}
-      <button
-        type="button"
-        onClick={() => setEditing(true)}
-        aria-label={tr('עריכת המשימה: {0}', task.title)}
-        className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-ink-subtle hover:bg-surface-sunken hover:text-ink"
-      >
-        <Pencil aria-hidden className="h-4 w-4" />
-      </button>
-      <button
-        type="button"
-        onClick={() => remove.mutate(task.id)}
-        aria-label={tr('מחיקת המשימה: {0}', task.title)}
-        className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-ink-subtle opacity-0 hover:bg-surface-sunken hover:text-danger-600 focus:opacity-100 group-hover:opacity-100"
-      >
-        <Trash2 aria-hidden className="h-4 w-4" />
-      </button>
+      {columns ? (
+        <div className={cn(CELL, 'flex items-center gap-2 lg:ps-9')}>{actions}</div>
+      ) : (
+        actions
+      )}
       {editing && <EditTaskDialog task={task} open onOpenChange={setEditing} />}
     </li>
   );
