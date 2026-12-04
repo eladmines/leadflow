@@ -59,11 +59,14 @@ test('logo + gallery image upload, preview, publish, and load on the live site',
     await page.getByRole('button', { name: 'בחירת לוגו' }).click();
   } else {
     // Desktop: the logo opens the site design window.
-    await preview.locator('.nav [data-img="$theme:logoAssetId"]').click();
-    await page
-      .getByRole('dialog', { name: 'עיצוב האתר' })
-      .getByRole('button', { name: 'בחירת לוגו' })
-      .click();
+    // The preview takes clicks only once its frame has loaded (and again after each reload), so a
+    // click that lands too early does nothing: repeat it until the window opens.
+    const design = page.getByRole('dialog', { name: 'עיצוב האתר' });
+    await expect(async () => {
+      await preview.locator('.nav [data-img="$theme:logoAssetId"]').click();
+      await expect(design).toBeVisible({ timeout: 1000 });
+    }).toPass();
+    await design.getByRole('button', { name: 'בחירת לוגו' }).click();
   }
   await library
     .getByLabel(/העלאת תמונה/)
