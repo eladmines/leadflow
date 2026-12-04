@@ -501,8 +501,8 @@ export function SiteEditor({
     >
       <div className="flex flex-wrap items-center justify-between gap-3 border-b border-surface-border p-3 sm:px-4">
         <div className="flex items-start gap-2">
-          <span aria-hidden className="flex h-7 shrink-0 items-center text-ink-muted">
-            <Globe className="h-4 w-4" />
+          <span aria-hidden className="flex h-7 shrink-0 items-center text-sky-500">
+            <Globe className="h-5 w-5" />
           </span>
           <div className="flex flex-col gap-1">
             <div className="flex flex-wrap items-center gap-3">
