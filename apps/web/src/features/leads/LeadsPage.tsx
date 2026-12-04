@@ -146,12 +146,6 @@ function LeadCard({
     <article className="flex flex-col gap-2 px-4 py-2.5 hover:bg-surface-muted lg:grid lg:grid-cols-[minmax(0,16rem)_minmax(0,22rem)_minmax(0,1fr)_9rem] lg:items-center lg:gap-3">
       <header className="flex flex-wrap items-center justify-between gap-2 lg:contents">
         <div className="flex items-center gap-3">
-          <span
-            aria-hidden
-            className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-surface-sunken text-xs font-semibold text-ink-muted"
-          >
-            {lead.contact.name.trim().charAt(0)}
-          </span>
           <div className="flex flex-col">
             <h2 className="text-sm text-ink">
               <Link to={leadPath(businessId, lead.id)} className="record-link">
@@ -234,7 +228,11 @@ function BoardCard({
       className="flex cursor-grab flex-col gap-3 rounded-xl border border-surface-border bg-surface p-4 shadow-sm transition-colors hover:border-brand-300 active:cursor-grabbing"
     >
       {/* One fact per row, each with its icon (owner, 2026-11-29). */}
-      <CardRow icon={Handshake} label={tr('שם')}>
+      <CardRow
+        icon={Handshake}
+        label={tr('שם')}
+        iconClassName={stageColor(lead.stage, stages).dot.replace('bg-', 'text-')}
+      >
         <h3 className="truncate font-medium">
           <Link
             to={leadPath(businessId, lead.id)}
@@ -244,38 +242,30 @@ function BoardCard({
           </Link>
         </h3>
       </CardRow>
-      <CardRow icon={CalendarDays} label={tr('נוצר')}>
+      <CardRow icon={CalendarDays} label={tr('נוצר')} iconClassName="text-amber-500">
         <time dateTime={lead.createdAt} title={timeAgo(lead.createdAt)}>
           {cardDate.format(new Date(lead.createdAt))}
         </time>
       </CardRow>
       {amount > 0 && (
-        <CardRow icon={Coins} label={tr('לפי הצעות המחיר')}>
+        <CardRow icon={Coins} label={tr('לפי הצעות המחיר')} iconClassName="text-emerald-600">
           <span className="font-medium">{shekel.format(amount)}</span>
         </CardRow>
       )}
       {lead.owner && (
-        <CardRow icon={UserRound} label={tr('אחראי')}>
-          <span className="flex min-w-0 items-center gap-2">
-            <span
-              aria-hidden
-              className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-accent-500 text-[11px] font-semibold text-white"
-            >
-              {lead.owner.name.trim().charAt(0)}
-            </span>
-            <span className="truncate">{lead.owner.name}</span>
-          </span>
+        <CardRow icon={UserRound} label={tr('אחראי')} iconClassName="text-violet-500">
+          <span className="block truncate">{lead.owner.name}</span>
         </CardRow>
       )}
       {phone && (
-        <CardRow icon={Phone} label={tr('טלפון')}>
+        <CardRow icon={Phone} label={tr('טלפון')} iconClassName="text-emerald-600">
           <a href={`tel:${phone}`} className="hover:underline">
             <bdi dir="ltr">{formatIsraeliPhone(phone)}</bdi>
           </a>
         </CardRow>
       )}
       {lead.contact.email && (
-        <CardRow icon={Mail} label={tr('אימייל')}>
+        <CardRow icon={Mail} label={tr('אימייל')} iconClassName="text-sky-500">
           <a href={`mailto:${lead.contact.email}`} className="block truncate hover:underline">
             <bdi dir="ltr">{lead.contact.email}</bdi>
           </a>
@@ -283,8 +273,10 @@ function BoardCard({
       )}
       <CardFieldValues fields={cardFields} values={lead.customFields} />
       {/* Bottom line: the stage picker (the keyboard/touch way to move it) and its age. */}
-      <div className="flex items-center justify-between gap-2 pt-1">
+      {/* The picker keeps room for the stage's name; the age moves to its own line when needed. */}
+      <div className="flex flex-wrap items-center justify-between gap-2 pt-1">
         <SelectMenu
+          className="w-40 shrink-0"
           id={`move-${lead.id}`}
           compact
           labelHidden
