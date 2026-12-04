@@ -20,7 +20,7 @@ import {
   Undo2,
   type LucideIcon,
 } from 'lucide-react';
-import { useState } from 'react';
+import { useState, type ReactNode } from 'react';
 import { Alert, Button, buttonClasses, EmptyState, Spinner } from '../../components/ui';
 import { intlLocale, tr } from '../../i18n';
 import { cn } from '../../lib/cn';
@@ -32,14 +32,12 @@ import { useDiscoveryLeads, useDiscoveryOverview, useSetDiscoveryStatus } from '
 import { DiscoverySettingsForm } from './DiscoverySettingsForm';
 import { PostSourceIcon } from './PostSourceIcon';
 
-// Colour is decoration here: every tab and chip also says what it is in words or with its icon.
+// Colour is decoration here: every tab and detail also says what it is in words or with its icon.
 const TABS: { status: DiscoveryStatus; label: string; icon: LucideIcon; color: string }[] = [
   { status: 'new', label: tr('חדשים'), icon: Sparkles, color: 'text-sky-500' },
   { status: 'saved', label: tr('שמורים'), icon: Bookmark, color: 'text-amber-500' },
   { status: 'dismissed', label: tr('לא רלוונטיים'), icon: EyeOff, color: 'text-slate-500' },
 ];
-
-const CHIP = 'inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-medium';
 
 /** F36: posts where people ask for what this business does, with a link to the original. */
 export function DiscoveryPage() {
@@ -177,6 +175,10 @@ function LeadList({ businessId, status }: { businessId: string; status: Discover
   );
 }
 
+function Fact({ children }: { children: ReactNode }) {
+  return <li className="flex items-center gap-2 break-words">{children}</li>;
+}
+
 function LeadItem({
   lead,
   busy,
@@ -193,62 +195,60 @@ function LeadItem({
   const category = lead.category && industryLabels[lead.category as Industry];
   const city = lead.city && discoveryCityLabels[lead.city as DiscoveryCity];
   return (
-    <li className="flex flex-col gap-3 rounded-xl border border-surface-border bg-surface p-4 shadow-card transition-shadow hover:shadow-lift">
-      <p className="flex flex-wrap items-center gap-2">
-        <span className={cn(CHIP, 'bg-violet-50 text-violet-700')}>
-          <Tag aria-hidden className="h-3.5 w-3.5" />
+    <li className="flex flex-col gap-3 rounded-xl border border-surface-border bg-surface p-4 shadow-card transition-shadow hover:shadow-lift sm:flex-row sm:gap-5">
+      {/* The facts in a column of their own, above the post on a phone. */}
+      <ul className="flex shrink-0 flex-col gap-2 text-sm text-ink-muted sm:w-56 sm:border-e sm:border-surface-border sm:pe-4">
+        <Fact>
+          <Tag aria-hidden className="h-4 w-4 shrink-0 text-violet-500" />
           {category ? tr(category) : tr('לפי מילת חיפוש')}
-        </span>
-        <span
-          className={cn(
-            CHIP,
-            city ? 'bg-emerald-50 text-emerald-700' : 'bg-surface-muted text-ink-muted',
-          )}
-        >
-          <MapPin aria-hidden className="h-3.5 w-3.5" />
+        </Fact>
+        <Fact>
+          <MapPin aria-hidden className="h-4 w-4 shrink-0 text-emerald-600" />
           {city ? tr(city) : tr('לא צוינה עיר')}
-        </span>
-        <span className={cn(CHIP, 'bg-sky-50 text-sky-700')}>
+        </Fact>
+        <Fact>
           <PostSourceIcon url={lead.url} />
           {lead.sourceName}
-        </span>
-        <span className="ms-auto inline-flex items-center gap-1.5 text-xs text-ink-muted">
-          <Clock aria-hidden className="h-3.5 w-3.5 text-amber-500" />
+        </Fact>
+        <Fact>
+          <Clock aria-hidden className="h-4 w-4 shrink-0 text-amber-500" />
           {when}
-        </span>
-      </p>
-      {/* The post is in its writer's language, whatever the app's is. */}
-      <p dir="auto" className="whitespace-pre-wrap break-words text-sm text-ink">
-        {lead.text}
-      </p>
-      <div className="flex flex-wrap gap-2">
-        <a
-          href={lead.url}
-          target="_blank"
-          rel="noopener noreferrer nofollow"
-          className={buttonClasses()}
-        >
-          <ExternalLink aria-hidden className="h-4 w-4" />
-          {tr('לפוסט המקורי')}
-        </a>
-        {lead.status !== 'saved' && (
-          <Button variant="secondary" disabled={busy} onClick={() => onStatus('saved')}>
-            <Bookmark aria-hidden className="h-4 w-4 !text-amber-500" />
-            {tr('שמירה')}
-          </Button>
-        )}
-        {lead.status !== 'dismissed' && (
-          <Button variant="secondary" disabled={busy} onClick={() => onStatus('dismissed')}>
-            <EyeOff aria-hidden className="h-4 w-4 !text-rose-500" />
-            {tr('לא רלוונטי')}
-          </Button>
-        )}
-        {lead.status !== 'new' && (
-          <Button variant="secondary" disabled={busy} onClick={() => onStatus('new')}>
-            <Undo2 aria-hidden className="h-4 w-4 !text-sky-500 rtl:-scale-x-100" />
-            {tr('החזרה לחדשים')}
-          </Button>
-        )}
+        </Fact>
+      </ul>
+      <div className="flex min-w-0 flex-1 flex-col gap-3">
+        {/* The post is in its writer's language, whatever the app's is. */}
+        <p dir="auto" className="whitespace-pre-wrap break-words text-sm text-ink">
+          {lead.text}
+        </p>
+        <div className="flex flex-wrap gap-2">
+          <a
+            href={lead.url}
+            target="_blank"
+            rel="noopener noreferrer nofollow"
+            className={buttonClasses()}
+          >
+            <ExternalLink aria-hidden className="h-4 w-4" />
+            {tr('לפוסט המקורי')}
+          </a>
+          {lead.status !== 'saved' && (
+            <Button variant="secondary" disabled={busy} onClick={() => onStatus('saved')}>
+              <Bookmark aria-hidden className="h-4 w-4 !text-amber-500" />
+              {tr('שמירה')}
+            </Button>
+          )}
+          {lead.status !== 'dismissed' && (
+            <Button variant="secondary" disabled={busy} onClick={() => onStatus('dismissed')}>
+              <EyeOff aria-hidden className="h-4 w-4 !text-rose-500" />
+              {tr('לא רלוונטי')}
+            </Button>
+          )}
+          {lead.status !== 'new' && (
+            <Button variant="secondary" disabled={busy} onClick={() => onStatus('new')}>
+              <Undo2 aria-hidden className="h-4 w-4 !text-sky-500 rtl:-scale-x-100" />
+              {tr('החזרה לחדשים')}
+            </Button>
+          )}
+        </div>
       </div>
     </li>
   );
