@@ -515,12 +515,18 @@ function Board({
                     over === stage.id && 'bg-brand-50 ring-2 ring-brand-300',
                   )}
                 >
-                  <div className="flex items-center justify-between px-1">
-                    <h2 className="flex items-center gap-2 font-semibold text-ink">
+                  {/* The stage's soft colour behind its name; the name still says which it is. */}
+                  <div
+                    className={cn(
+                      'flex items-center justify-between rounded-lg px-2 py-1.5 ring-1 ring-inset',
+                      color.tag,
+                    )}
+                  >
+                    <h2 className="flex items-center gap-2 font-semibold">
                       {/* Each stage in its colour (D-138). */}
                       <span aria-hidden className={cn('h-3 w-3 rounded-full', color.dot)} />
                       {tr(stage.name)}
-                      <span className="rounded-md bg-surface-sunken px-1.5 py-0.5 text-xs font-medium text-ink-muted ring-1 ring-surface-border">
+                      <span className="rounded-md bg-surface px-1.5 py-0.5 text-xs font-medium text-ink-muted ring-1 ring-surface-border">
                         {items.length}
                       </span>
                     </h2>
