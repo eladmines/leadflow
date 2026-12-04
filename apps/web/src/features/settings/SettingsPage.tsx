@@ -42,7 +42,7 @@ import { useUpdateBusiness } from '../businesses/api';
 import { HoursFields } from '../businesses/HoursFields';
 import { ServiceAreasEditor } from '../businesses/ServiceAreasEditor';
 import { useCurrentBusiness } from '../shell/CurrentBusiness';
-import { PageHeader } from '../shell/PageHeader';
+import { PagePanel } from '../shell/PagePanel';
 import { tr } from '../../i18n';
 import { NoPermission } from '../shell/NoPermission';
 import { LeadFieldsSection } from '../leadFields/LeadFieldsSection';
@@ -158,11 +158,7 @@ export function SettingsPage() {
   }
 
   return (
-    <>
-      <PageHeader
-        title={tr('הגדרות')}
-        description={tr('פרטי העסק כפי שיוצגו ללקוחות באתר ובפניות.')}
-      />
+    <PagePanel title={tr('הגדרות')} description={tr('פרטי העסק כפי שיוצגו ללקוחות באתר ובפניות.')}>
       {!canEdit && tab !== 'fields' && (
         <Alert tone="info">{tr('רק בעל/ת העסק יכול/ה לשנות את ההגדרות. אפשר לצפות בפרטים.')}</Alert>
       )}
@@ -219,7 +215,7 @@ export function SettingsPage() {
         {tab === 'fields' &&
           (canFields ? <LeadFieldsSection /> : <NoPermission what={tr('שדות הלידים')} />)}
       </div>
-    </>
+    </PagePanel>
   );
 }
 

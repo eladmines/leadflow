@@ -8,7 +8,7 @@ import { errorMessage } from '../auth/serverErrors';
 import { shekel } from '../leads/api';
 import { useCurrentBusiness } from '../shell/CurrentBusiness';
 import { NoPermission } from '../shell/NoPermission';
-import { PageHeader } from '../shell/PageHeader';
+import { PagePanel } from '../shell/PagePanel';
 import { durationLabel, shortDate, useReportSummary } from './api';
 import { BehaviorCard } from './BehaviorCard';
 import { CustomerSources } from './CustomerSources';
@@ -32,34 +32,33 @@ function Reports({ businessId }: { businessId: string }) {
   const report = useReportSummary(businessId, days);
 
   return (
-    <>
-      <PageHeader
-        refresh
-        title={tr('דוחות')}
-        description={tr('איך העסק עובד עם הפניות: כמה מגיעות, מאיפה, כמה מהר עונים ומה נסגר.')}
-        actions={
-          <div
-            role="group"
-            aria-label={tr('טווח זמן')}
-            className="flex rounded-xl bg-surface-sunken p-1"
-          >
-            {REPORT_RANGES.map((d) => (
-              <button
-                key={d}
-                type="button"
-                aria-pressed={days === d}
-                onClick={() => setParams(d === 30 ? {} : { days: String(d) }, { replace: true })}
-                className={cn(
-                  'rounded-lg px-3 py-1.5 text-sm',
-                  days === d ? 'bg-surface text-ink shadow-sm' : 'text-ink-muted',
-                )}
-              >
-                {rangeLabels[d]}
-              </button>
-            ))}
-          </div>
-        }
-      />
+    <PagePanel
+      refresh
+      title={tr('דוחות')}
+      description={tr('איך העסק עובד עם הפניות: כמה מגיעות, מאיפה, כמה מהר עונים ומה נסגר.')}
+      actions={
+        <div
+          role="group"
+          aria-label={tr('טווח זמן')}
+          className="flex rounded-xl bg-surface-sunken p-1"
+        >
+          {REPORT_RANGES.map((d) => (
+            <button
+              key={d}
+              type="button"
+              aria-pressed={days === d}
+              onClick={() => setParams(d === 30 ? {} : { days: String(d) }, { replace: true })}
+              className={cn(
+                'rounded-lg px-3 py-1.5 text-sm',
+                days === d ? 'bg-surface text-ink shadow-sm' : 'text-ink-muted',
+              )}
+            >
+              {rangeLabels[d]}
+            </button>
+          ))}
+        </div>
+      }
+    >
       {report.isPending ? (
         <Spinner center label={tr('טוענים דוחות…')} />
       ) : report.isError ? (
@@ -67,7 +66,7 @@ function Reports({ businessId }: { businessId: string }) {
       ) : (
         <ReportBody r={report.data} businessId={businessId} />
       )}
-    </>
+    </PagePanel>
   );
 }
 

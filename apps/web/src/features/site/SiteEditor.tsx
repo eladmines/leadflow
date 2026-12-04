@@ -494,13 +494,14 @@ export function SiteEditor({
   ];
 
   return (
-    <div className="flex flex-col gap-4">
-      <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-surface-border bg-surface p-3 shadow-card sm:px-4">
-        <div className="flex items-start gap-3">
-          <span
-            aria-hidden
-            className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-surface-border text-ink-muted shadow-card"
-          >
+    // No overflow-hidden here: it would stop the settings panel from sticking.
+    <section
+      aria-label={tr('האתר שלי')}
+      className="rounded-2xl border border-surface-border bg-surface shadow-card"
+    >
+      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-surface-border p-3 sm:px-4">
+        <div className="flex items-start gap-2">
+          <span aria-hidden className="flex h-7 shrink-0 items-center text-ink-muted">
             <Globe className="h-4 w-4" />
           </span>
           <div className="flex flex-col gap-1">
@@ -561,497 +562,499 @@ export function SiteEditor({
         </div>
       </div>
 
-      {state === 'conflict' && (
-        <Alert tone="danger" title={tr('האתר נערך בחלון אחר')}>
-          {tr('כדי לא לדרוס שינויים, השמירה האוטומטית הופסקה.')}{' '}
-          <button
-            type="button"
-            className="font-medium underline"
-            onClick={() => window.location.reload()}
-          >
-            {tr('טעינה מחדש')}
-          </button>
-        </Alert>
-      )}
-      {!editable && (
-        <Alert tone="info">
-          {tr('רק בעל/ת העסק יכול/ה לערוך את האתר. כאן אפשר לצפות בטיוטה.')}
-        </Alert>
-      )}
-
-      {canPublish && (
-        <PublishDialog
-          open={publishOpen}
-          onOpenChange={setPublishOpen}
-          site={site}
-          businessId={business.id}
-          saveState={state}
-          revision={revision}
-        />
-      )}
-      {editable && <BusinessDetailsDialog open={bizOpen} onOpenChange={setBizOpen} />}
-      {editable && (
-        <MediaPicker
-          open={imagePick !== null}
-          onOpenChange={(open) => !open && setImagePick(null)}
-          title={tr('בחירת תמונה')}
-          onSelect={(asset) => {
-            if (imagePick) setField(imagePick.id, imagePick.path, asset.id);
-            setImagePick(null);
-          }}
-        />
-      )}
-      {editable && canPublish && (
-        <SiteOptionsDialog
-          open={optionsOpen}
-          onOpenChange={setOptionsOpen}
-          site={site}
-          businessId={business.id}
-          saving={state !== 'saved'}
-          revision={revision}
-          onReplaced={() => onReplaced?.()}
-        />
-      )}
-      <VersionsDialog
-        open={historyOpen}
-        onOpenChange={setHistoryOpen}
-        site={site}
-        businessId={business.id}
-        canPublish={canPublish}
-      />
-
-      <div className={cn('grid gap-5', panelOpen && 'lg:grid-cols-[340px_minmax(0,1fr)]')}>
-        {/* Phones edit through this panel; on a computer everything is on the page (D-084). */}
-        {editable && (!isDesktop || panelOpen) && (
-          <aside
-            aria-label={tr('הגדרות האתר')}
-            className={cn(
-              'flex max-h-none flex-col rounded-3xl border border-surface-border bg-surface shadow-card lg:sticky lg:top-6 lg:max-h-[calc(100vh-3rem)]',
-              !panelOpen && 'lg:hidden',
-            )}
-          >
-            <div className="hidden items-center justify-between border-b border-surface-border px-4 py-2.5 lg:flex">
-              <span className="text-sm font-semibold text-ink">{tr('הגדרות')}</span>
-              <button
-                type="button"
-                aria-label={tr('סגירת ההגדרות')}
-                onClick={() => {
-                  setPanelOpen(false);
-                  setSelected(null);
-                }}
-                className={iconBtn}
-              >
-                <X aria-hidden className="h-4 w-4" />
-              </button>
-            </div>
-            {!current && (
-              <div
-                role="tablist"
-                aria-label={tr('עריכת האתר')}
-                className="flex gap-1 border-b border-surface-border p-2"
-              >
-                {tabs.map((t) => (
-                  <button
-                    key={t.key}
-                    role="tab"
-                    id={`tab-${t.key}`}
-                    aria-selected={tab === t.key}
-                    aria-controls={`panel-${t.key}`}
-                    onClick={() => setTab(t.key)}
-                    className={cn(
-                      'flex-1 rounded-xl px-3 py-2 text-sm font-medium transition-colors',
-                      tab === t.key
-                        ? 'bg-brand-50 text-brand-800'
-                        : 'text-ink-muted hover:bg-surface-sunken',
-                    )}
-                  >
-                    {t.label}
-                  </button>
-                ))}
-              </div>
-            )}
-
-            <div className="flex-1 overflow-y-auto p-4">
-              {current ? (
-                <div className="flex flex-col gap-4">
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setSelected(null);
-                      setConfirmDelete(false);
-                    }}
-                    className="inline-flex items-center gap-1.5 self-start text-sm font-medium text-brand-700 hover:underline"
-                  >
-                    <ArrowRight aria-hidden className="h-4 w-4 ltr:rotate-180" />
-                    {tr('כל המקטעים')}
-                  </button>
-                  <h2 className="text-lg font-semibold text-ink">
-                    {tr(sectionTypeLabels[current.type])}
-                  </h2>
-                  <SectionForm section={current} onChange={(p) => updateSection(current.id, p)} />
-                  <div className="border-t border-surface-border pt-4">
-                    {confirmDelete ? (
-                      <div
-                        className="flex flex-wrap items-center gap-2"
-                        role="group"
-                        aria-label={tr('אישור מחיקה')}
-                      >
-                        <span className="text-sm text-ink">{tr('למחוק את המקטע?')}</span>
-                        <Button
-                          variant="danger"
-                          size="sm"
-                          onClick={() => {
-                            setSections((ss) => ss.filter((s) => s.id !== current.id));
-                            setSelected(null);
-                            setConfirmDelete(false);
-                          }}
-                        >
-                          {tr('מחיקה')}
-                        </Button>
-                        <Button variant="ghost" size="sm" onClick={() => setConfirmDelete(false)}>
-                          {tr('ביטול')}
-                        </Button>
-                      </div>
-                    ) : (
-                      <Button variant="ghost" size="sm" onClick={() => setConfirmDelete(true)}>
-                        {tr('מחיקת המקטע')}
-                      </Button>
-                    )}
-                  </div>
-                </div>
-              ) : tab === 'sections' ? (
-                <div
-                  id="panel-sections"
-                  role="tabpanel"
-                  aria-labelledby="tab-sections"
-                  className="flex flex-col gap-4"
-                >
-                  <p className="rounded-2xl bg-brand-50 px-3 py-2.5 text-sm text-brand-800">
-                    {tr(
-                      'אפשר ללחוץ על כל חלק באתר שבתצוגה המקדימה כדי לערוך, להזיז או להסתיר אותו.',
-                    )}
-                  </p>
-                  <ol aria-label={tr('מקטעי האתר')} className="flex flex-col gap-2">
-                    {sections.map((s, i) => (
-                      <li
-                        key={s.id}
-                        className={cn(
-                          'flex items-center gap-1 rounded-2xl border border-surface-border p-1.5 ps-3',
-                          !s.visible && 'bg-surface-muted',
-                        )}
-                      >
-                        <button
-                          type="button"
-                          onClick={() => setSelected(s.id)}
-                          className="flex min-w-0 flex-1 flex-col items-start rounded-lg py-1 text-start"
-                        >
-                          <span
-                            className={cn(
-                              'text-sm font-medium',
-                              s.visible ? 'text-ink' : 'text-ink-subtle',
-                            )}
-                          >
-                            {tr(sectionTypeLabels[s.type])}
-                          </span>
-                          <span className="w-full truncate text-xs text-ink-muted">
-                            {s.title || tr('ללא כותרת')}
-                          </span>
-                        </button>
-                        <button
-                          type="button"
-                          className={iconBtn}
-                          aria-pressed={!s.visible}
-                          aria-label={
-                            s.visible
-                              ? tr('הסתרת {0}', tr(sectionTypeLabels[s.type]))
-                              : tr('הצגת {0}', tr(sectionTypeLabels[s.type]))
-                          }
-                          onClick={() => updateSection(s.id, { visible: !s.visible })}
-                        >
-                          {s.visible ? (
-                            <Eye aria-hidden className="h-4 w-4" />
-                          ) : (
-                            <EyeOff aria-hidden className="h-4 w-4" />
-                          )}
-                        </button>
-                        <button
-                          type="button"
-                          className={iconBtn}
-                          disabled={i === 0}
-                          onClick={() => move(i, -1)}
-                          aria-label={tr('הזזת {0} למעלה', tr(sectionTypeLabels[s.type]))}
-                        >
-                          <ArrowUp aria-hidden className="h-4 w-4" />
-                        </button>
-                        <button
-                          type="button"
-                          className={iconBtn}
-                          disabled={i === sections.length - 1}
-                          onClick={() => move(i, 1)}
-                          aria-label={tr('הזזת {0} למטה', tr(sectionTypeLabels[s.type]))}
-                        >
-                          <ArrowDown aria-hidden className="h-4 w-4" />
-                        </button>
-                      </li>
-                    ))}
-                  </ol>
-                  {sections.length < SITE_LIMITS.sections && (
-                    <div className="flex items-end gap-2 rounded-2xl bg-surface-muted p-3">
-                      <div className="flex-1">
-                        <Select
-                          label={tr('הוספת מקטע')}
-                          options={SECTION_TYPES.map((t) => ({
-                            value: t,
-                            label: tr(sectionTypeLabels[t]),
-                          }))}
-                          value={adding}
-                          onChange={(e) => setAdding(e.target.value as SectionType)}
-                        />
-                      </div>
-                      <Button
-                        variant="secondary"
-                        onClick={() => {
-                          const s = newSection(adding, newId(), language);
-                          setSections((ss) => [...ss, s]);
-                          setSelected(s.id);
-                        }}
-                      >
-                        <Plus aria-hidden className="h-4 w-4" />
-                        {tr('הוספה')}
-                      </Button>
-                    </div>
-                  )}
-                </div>
-              ) : tab === 'design' ? (
-                <div
-                  id="panel-design"
-                  role="tabpanel"
-                  aria-labelledby="tab-design"
-                  className="flex flex-col gap-6"
-                >
-                  {renderDesign('panel-')}
-                </div>
-              ) : (
-                <div
-                  id="panel-seo"
-                  role="tabpanel"
-                  aria-labelledby="tab-seo"
-                  className="flex flex-col gap-4"
-                >
-                  <p className="text-sm text-ink-muted">
-                    {tr('כך האתר יופיע בתוצאות החיפוש בגוגל.')}
-                  </p>
-                  <Field
-                    label={tr('כותרת בגוגל')}
-                    maxLength={70}
-                    hint={`${seo.title.length}/70`}
-                    value={seo.title}
-                    onChange={(e) => setSeo({ title: e.target.value })}
-                  />
-                  <Textarea
-                    label={tr('תיאור בגוגל')}
-                    maxLength={160}
-                    hint={`${seo.description.length}/160`}
-                    value={seo.description}
-                    onChange={(e) => setSeo({ description: e.target.value })}
-                  />
-                  <div className="rounded-2xl border border-surface-border p-4">
-                    <p className="truncate text-base text-[#1a0dab]">
-                      {seo.title || business.name}
-                    </p>
-                    <p className="line-clamp-2 text-sm text-ink-muted">{seo.description}</p>
-                  </div>
-                </div>
-              )}
-            </div>
-          </aside>
+      <div className="flex flex-col gap-4 p-4 sm:p-5">
+        {state === 'conflict' && (
+          <Alert tone="danger" title={tr('האתר נערך בחלון אחר')}>
+            {tr('כדי לא לדרוס שינויים, השמירה האוטומטית הופסקה.')}{' '}
+            <button
+              type="button"
+              className="font-medium underline"
+              onClick={() => window.location.reload()}
+            >
+              {tr('טעינה מחדש')}
+            </button>
+          </Alert>
+        )}
+        {!editable && (
+          <Alert tone="info">
+            {tr('רק בעל/ת העסק יכול/ה לערוך את האתר. כאן אפשר לצפות בטיוטה.')}
+          </Alert>
         )}
 
-        <section aria-label={tr('תצוגה מקדימה')} className="flex flex-col gap-3">
-          <div className="flex flex-col gap-1.5">
-            {/* One clear editing toolbar: pages · sections · screen size (D-085). */}
-            <div
-              role="group"
-              aria-label={tr('כלי עריכה')}
-              className="flex flex-wrap items-center gap-x-3 gap-y-2 rounded-xl border border-surface-border bg-surface p-1.5 shadow-card"
-            >
-              <PagesBar
-                language={language}
-                pages={draft.pages}
-                pageId={pageId}
-                editable={editable}
-                onSelect={goToPage}
-                onAdd={addPage}
-                onUpdate={(id, patch) =>
-                  setDraft((d) => ({
-                    ...d,
-                    pages: d.pages.map((p) => (p.id === id ? { ...p, ...patch } : p)),
-                  }))
-                }
-                onDelete={(id) => {
-                  setDraft((d) => ({ ...d, pages: d.pages.filter((p) => p.id !== id) }));
-                  goToPage('');
-                }}
-                seo={seo}
-                onSeo={(next) => setSeo(next)}
-              />
-              {editable && (
-                <>
-                  <span aria-hidden className="hidden h-6 w-px bg-surface-border lg:block" />
-                  <SectionsMenu
-                    sections={sections}
-                    onAdd={addSectionAtEnd}
-                    onShow={(id) => updateSection(id, { visible: true })}
-                  />
-                </>
+        {canPublish && (
+          <PublishDialog
+            open={publishOpen}
+            onOpenChange={setPublishOpen}
+            site={site}
+            businessId={business.id}
+            saveState={state}
+            revision={revision}
+          />
+        )}
+        {editable && <BusinessDetailsDialog open={bizOpen} onOpenChange={setBizOpen} />}
+        {editable && (
+          <MediaPicker
+            open={imagePick !== null}
+            onOpenChange={(open) => !open && setImagePick(null)}
+            title={tr('בחירת תמונה')}
+            onSelect={(asset) => {
+              if (imagePick) setField(imagePick.id, imagePick.path, asset.id);
+              setImagePick(null);
+            }}
+          />
+        )}
+        {editable && canPublish && (
+          <SiteOptionsDialog
+            open={optionsOpen}
+            onOpenChange={setOptionsOpen}
+            site={site}
+            businessId={business.id}
+            saving={state !== 'saved'}
+            revision={revision}
+            onReplaced={() => onReplaced?.()}
+          />
+        )}
+        <VersionsDialog
+          open={historyOpen}
+          onOpenChange={setHistoryOpen}
+          site={site}
+          businessId={business.id}
+          canPublish={canPublish}
+        />
+
+        <div className={cn('grid gap-5', panelOpen && 'lg:grid-cols-[340px_minmax(0,1fr)]')}>
+          {/* Phones edit through this panel; on a computer everything is on the page (D-084). */}
+          {editable && (!isDesktop || panelOpen) && (
+            <aside
+              aria-label={tr('הגדרות האתר')}
+              className={cn(
+                'flex max-h-none flex-col rounded-3xl border border-surface-border bg-surface shadow-card lg:sticky lg:top-6 lg:max-h-[calc(100vh-3rem)]',
+                !panelOpen && 'lg:hidden',
               )}
-              <div
-                role="group"
-                aria-label={tr('גודל מסך')}
-                className="ms-auto flex rounded-lg bg-surface-sunken p-0.5"
-              >
-                {(['desktop', 'mobile'] as const).map((d) => (
-                  <button
-                    key={d}
-                    type="button"
-                    aria-pressed={device === d}
-                    onClick={() => setDevice(d)}
-                    className={cn(
-                      'inline-flex items-center gap-1.5 rounded-md px-2.5 py-1 text-sm',
-                      device === d ? 'bg-surface text-ink shadow-card' : 'text-ink-muted',
-                    )}
-                  >
-                    {d === 'desktop' ? (
-                      <Monitor aria-hidden className="h-4 w-4" />
-                    ) : (
-                      <Smartphone aria-hidden className="h-4 w-4" />
-                    )}
-                    {d === 'desktop' ? tr('מחשב') : tr('נייד')}
-                  </button>
-                ))}
-              </div>
-            </div>
-            {outOfMenuPage && (
-              <div
-                role="status"
-                className="flex flex-wrap items-center gap-2 rounded-lg bg-brand-50 px-3 py-2 text-sm text-brand-800"
-              >
-                <span className="flex-1">
-                  {tr('העמוד "')}
-                  {outOfMenuPage.title}
-                  {tr(
-                    '" נוסף, אבל לא מופיע בתפריט האתר (מתאים למבצע או לפרסום: משתפים את הקישור',
-                  )}{' '}
-                  <bdi dir="ltr">/{outOfMenuPage.slug}</bdi>).
-                </span>
-                <Button
-                  size="sm"
-                  variant="secondary"
-                  onClick={() => {
-                    setDraft((d) => ({
-                      ...d,
-                      pages: d.pages.map((p) =>
-                        p.id === outOfMenuPage.id ? { ...p, inMenu: true } : p,
-                      ),
-                    }));
-                    setOutOfMenu(null);
-                  }}
-                >
-                  {tr('הוספה לתפריט')}
-                </Button>
+            >
+              <div className="hidden items-center justify-between border-b border-surface-border px-4 py-2.5 lg:flex">
+                <span className="text-sm font-semibold text-ink">{tr('הגדרות')}</span>
                 <button
                   type="button"
-                  aria-label={tr('סגירת ההודעה')}
-                  onClick={() => setOutOfMenu(null)}
-                  className="flex h-7 w-7 items-center justify-center rounded-md hover:bg-brand-100"
+                  aria-label={tr('סגירת ההגדרות')}
+                  onClick={() => {
+                    setPanelOpen(false);
+                    setSelected(null);
+                  }}
+                  className={iconBtn}
                 >
                   <X aria-hidden className="h-4 w-4" />
                 </button>
               </div>
-            )}
-            {editable && (
-              <p className="px-1 text-xs text-ink-muted">
-                {tr(
-                  'טיפ: לחצו על טקסט, תמונה או מקטע באתר כדי לערוך אותם. לחיצה על הלוגו פותחת את עיצוב האתר.',
-                )}
-              </p>
-            )}
-          </div>
-          <div className="h-[70vh] min-h-[480px] lg:h-[calc(100vh-12rem)]">
-            {editable ? (
-              <EditablePreview
-                html={html}
-                device={device}
-                sections={sections}
-                selected={selected}
-                onSelect={select}
-                onMove={moveById}
-                onHide={(id) => updateSection(id, { visible: false })}
-                onInsert={insertAfter}
-                onItem={itemAction}
-                onAddSection={addSectionAtEnd}
-                onBusiness={() => setBizOpen(true)}
-                onNavigate={navigate}
-                onDeselect={() => {
-                  setSelected(null);
-                  setDesignOpen(false);
-                }}
-                textTools={textTools}
-                onDesign={() => {
-                  setSelected(null);
-                  setDesignOpen(true);
-                }}
-                inspector={
-                  // One place at a time: when the side panel is open, it shows the section.
-                  !isDesktop || panelOpen ? null : designOpen ? (
-                    <div className="flex flex-col gap-5">
-                      <div className="flex items-center justify-between">
-                        <h2 className="text-sm font-semibold text-ink">{tr('עיצוב האתר')}</h2>
-                        <button
-                          type="button"
-                          aria-label={tr('סגירה')}
-                          onClick={() => setDesignOpen(false)}
-                          className="flex h-7 w-7 items-center justify-center rounded-md text-ink-muted hover:bg-surface-sunken"
+              {!current && (
+                <div
+                  role="tablist"
+                  aria-label={tr('עריכת האתר')}
+                  className="flex gap-1 border-b border-surface-border p-2"
+                >
+                  {tabs.map((t) => (
+                    <button
+                      key={t.key}
+                      role="tab"
+                      id={`tab-${t.key}`}
+                      aria-selected={tab === t.key}
+                      aria-controls={`panel-${t.key}`}
+                      onClick={() => setTab(t.key)}
+                      className={cn(
+                        'flex-1 rounded-xl px-3 py-2 text-sm font-medium transition-colors',
+                        tab === t.key
+                          ? 'bg-brand-50 text-brand-800'
+                          : 'text-ink-muted hover:bg-surface-sunken',
+                      )}
+                    >
+                      {t.label}
+                    </button>
+                  ))}
+                </div>
+              )}
+
+              <div className="flex-1 overflow-y-auto p-4">
+                {current ? (
+                  <div className="flex flex-col gap-4">
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setSelected(null);
+                        setConfirmDelete(false);
+                      }}
+                      className="inline-flex items-center gap-1.5 self-start text-sm font-medium text-brand-700 hover:underline"
+                    >
+                      <ArrowRight aria-hidden className="h-4 w-4 ltr:rotate-180" />
+                      {tr('כל המקטעים')}
+                    </button>
+                    <h2 className="text-lg font-semibold text-ink">
+                      {tr(sectionTypeLabels[current.type])}
+                    </h2>
+                    <SectionForm section={current} onChange={(p) => updateSection(current.id, p)} />
+                    <div className="border-t border-surface-border pt-4">
+                      {confirmDelete ? (
+                        <div
+                          className="flex flex-wrap items-center gap-2"
+                          role="group"
+                          aria-label={tr('אישור מחיקה')}
                         >
-                          <X aria-hidden className="h-4 w-4" />
-                        </button>
-                      </div>
-                      {renderDesign('window-')}
+                          <span className="text-sm text-ink">{tr('למחוק את המקטע?')}</span>
+                          <Button
+                            variant="danger"
+                            size="sm"
+                            onClick={() => {
+                              setSections((ss) => ss.filter((s) => s.id !== current.id));
+                              setSelected(null);
+                              setConfirmDelete(false);
+                            }}
+                          >
+                            {tr('מחיקה')}
+                          </Button>
+                          <Button variant="ghost" size="sm" onClick={() => setConfirmDelete(false)}>
+                            {tr('ביטול')}
+                          </Button>
+                        </div>
+                      ) : (
+                        <Button variant="ghost" size="sm" onClick={() => setConfirmDelete(true)}>
+                          {tr('מחיקת המקטע')}
+                        </Button>
+                      )}
                     </div>
-                  ) : (
-                    current && (
-                      <SectionInspector
-                        section={current}
-                        palette={resolvePalette(draft.theme)}
-                        index={sections.findIndex((x) => x.id === current.id)}
-                        count={sections.length}
-                        onChange={(p) => updateSection(current.id, p)}
-                        onMove={(dir) => moveById(current.id, dir)}
-                        onHide={() => {
-                          updateSection(current.id, { visible: false });
-                          setSelected(null);
-                        }}
-                        onDuplicate={() => duplicate(current.id)}
-                        onDelete={() => {
-                          setSections((ss) => ss.filter((x) => x.id !== current.id));
-                          setSelected(null);
-                        }}
-                        onClose={() => setSelected(null)}
-                      />
+                  </div>
+                ) : tab === 'sections' ? (
+                  <div
+                    id="panel-sections"
+                    role="tabpanel"
+                    aria-labelledby="tab-sections"
+                    className="flex flex-col gap-4"
+                  >
+                    <p className="rounded-2xl bg-brand-50 px-3 py-2.5 text-sm text-brand-800">
+                      {tr(
+                        'אפשר ללחוץ על כל חלק באתר שבתצוגה המקדימה כדי לערוך, להזיז או להסתיר אותו.',
+                      )}
+                    </p>
+                    <ol aria-label={tr('מקטעי האתר')} className="flex flex-col gap-2">
+                      {sections.map((s, i) => (
+                        <li
+                          key={s.id}
+                          className={cn(
+                            'flex items-center gap-1 rounded-2xl border border-surface-border p-1.5 ps-3',
+                            !s.visible && 'bg-surface-muted',
+                          )}
+                        >
+                          <button
+                            type="button"
+                            onClick={() => setSelected(s.id)}
+                            className="flex min-w-0 flex-1 flex-col items-start rounded-lg py-1 text-start"
+                          >
+                            <span
+                              className={cn(
+                                'text-sm font-medium',
+                                s.visible ? 'text-ink' : 'text-ink-subtle',
+                              )}
+                            >
+                              {tr(sectionTypeLabels[s.type])}
+                            </span>
+                            <span className="w-full truncate text-xs text-ink-muted">
+                              {s.title || tr('ללא כותרת')}
+                            </span>
+                          </button>
+                          <button
+                            type="button"
+                            className={iconBtn}
+                            aria-pressed={!s.visible}
+                            aria-label={
+                              s.visible
+                                ? tr('הסתרת {0}', tr(sectionTypeLabels[s.type]))
+                                : tr('הצגת {0}', tr(sectionTypeLabels[s.type]))
+                            }
+                            onClick={() => updateSection(s.id, { visible: !s.visible })}
+                          >
+                            {s.visible ? (
+                              <Eye aria-hidden className="h-4 w-4" />
+                            ) : (
+                              <EyeOff aria-hidden className="h-4 w-4" />
+                            )}
+                          </button>
+                          <button
+                            type="button"
+                            className={iconBtn}
+                            disabled={i === 0}
+                            onClick={() => move(i, -1)}
+                            aria-label={tr('הזזת {0} למעלה', tr(sectionTypeLabels[s.type]))}
+                          >
+                            <ArrowUp aria-hidden className="h-4 w-4" />
+                          </button>
+                          <button
+                            type="button"
+                            className={iconBtn}
+                            disabled={i === sections.length - 1}
+                            onClick={() => move(i, 1)}
+                            aria-label={tr('הזזת {0} למטה', tr(sectionTypeLabels[s.type]))}
+                          >
+                            <ArrowDown aria-hidden className="h-4 w-4" />
+                          </button>
+                        </li>
+                      ))}
+                    </ol>
+                    {sections.length < SITE_LIMITS.sections && (
+                      <div className="flex items-end gap-2 rounded-2xl bg-surface-muted p-3">
+                        <div className="flex-1">
+                          <Select
+                            label={tr('הוספת מקטע')}
+                            options={SECTION_TYPES.map((t) => ({
+                              value: t,
+                              label: tr(sectionTypeLabels[t]),
+                            }))}
+                            value={adding}
+                            onChange={(e) => setAdding(e.target.value as SectionType)}
+                          />
+                        </div>
+                        <Button
+                          variant="secondary"
+                          onClick={() => {
+                            const s = newSection(adding, newId(), language);
+                            setSections((ss) => [...ss, s]);
+                            setSelected(s.id);
+                          }}
+                        >
+                          <Plus aria-hidden className="h-4 w-4" />
+                          {tr('הוספה')}
+                        </Button>
+                      </div>
+                    )}
+                  </div>
+                ) : tab === 'design' ? (
+                  <div
+                    id="panel-design"
+                    role="tabpanel"
+                    aria-labelledby="tab-design"
+                    className="flex flex-col gap-6"
+                  >
+                    {renderDesign('panel-')}
+                  </div>
+                ) : (
+                  <div
+                    id="panel-seo"
+                    role="tabpanel"
+                    aria-labelledby="tab-seo"
+                    className="flex flex-col gap-4"
+                  >
+                    <p className="text-sm text-ink-muted">
+                      {tr('כך האתר יופיע בתוצאות החיפוש בגוגל.')}
+                    </p>
+                    <Field
+                      label={tr('כותרת בגוגל')}
+                      maxLength={70}
+                      hint={`${seo.title.length}/70`}
+                      value={seo.title}
+                      onChange={(e) => setSeo({ title: e.target.value })}
+                    />
+                    <Textarea
+                      label={tr('תיאור בגוגל')}
+                      maxLength={160}
+                      hint={`${seo.description.length}/160`}
+                      value={seo.description}
+                      onChange={(e) => setSeo({ description: e.target.value })}
+                    />
+                    <div className="rounded-2xl border border-surface-border p-4">
+                      <p className="truncate text-base text-[#1a0dab]">
+                        {seo.title || business.name}
+                      </p>
+                      <p className="line-clamp-2 text-sm text-ink-muted">{seo.description}</p>
+                    </div>
+                  </div>
+                )}
+              </div>
+            </aside>
+          )}
+
+          <section aria-label={tr('תצוגה מקדימה')} className="flex flex-col gap-3">
+            <div className="flex flex-col gap-1.5">
+              {/* One clear editing toolbar: pages · sections · screen size (D-085). */}
+              <div
+                role="group"
+                aria-label={tr('כלי עריכה')}
+                className="flex flex-wrap items-center gap-x-3 gap-y-2 rounded-xl border border-surface-border bg-surface p-1.5 shadow-card"
+              >
+                <PagesBar
+                  language={language}
+                  pages={draft.pages}
+                  pageId={pageId}
+                  editable={editable}
+                  onSelect={goToPage}
+                  onAdd={addPage}
+                  onUpdate={(id, patch) =>
+                    setDraft((d) => ({
+                      ...d,
+                      pages: d.pages.map((p) => (p.id === id ? { ...p, ...patch } : p)),
+                    }))
+                  }
+                  onDelete={(id) => {
+                    setDraft((d) => ({ ...d, pages: d.pages.filter((p) => p.id !== id) }));
+                    goToPage('');
+                  }}
+                  seo={seo}
+                  onSeo={(next) => setSeo(next)}
+                />
+                {editable && (
+                  <>
+                    <span aria-hidden className="hidden h-6 w-px bg-surface-border lg:block" />
+                    <SectionsMenu
+                      sections={sections}
+                      onAdd={addSectionAtEnd}
+                      onShow={(id) => updateSection(id, { visible: true })}
+                    />
+                  </>
+                )}
+                <div
+                  role="group"
+                  aria-label={tr('גודל מסך')}
+                  className="ms-auto flex rounded-lg bg-surface-sunken p-0.5"
+                >
+                  {(['desktop', 'mobile'] as const).map((d) => (
+                    <button
+                      key={d}
+                      type="button"
+                      aria-pressed={device === d}
+                      onClick={() => setDevice(d)}
+                      className={cn(
+                        'inline-flex items-center gap-1.5 rounded-md px-2.5 py-1 text-sm',
+                        device === d ? 'bg-surface text-ink shadow-card' : 'text-ink-muted',
+                      )}
+                    >
+                      {d === 'desktop' ? (
+                        <Monitor aria-hidden className="h-4 w-4" />
+                      ) : (
+                        <Smartphone aria-hidden className="h-4 w-4" />
+                      )}
+                      {d === 'desktop' ? tr('מחשב') : tr('נייד')}
+                    </button>
+                  ))}
+                </div>
+              </div>
+              {outOfMenuPage && (
+                <div
+                  role="status"
+                  className="flex flex-wrap items-center gap-2 rounded-lg bg-brand-50 px-3 py-2 text-sm text-brand-800"
+                >
+                  <span className="flex-1">
+                    {tr('העמוד "')}
+                    {outOfMenuPage.title}
+                    {tr(
+                      '" נוסף, אבל לא מופיע בתפריט האתר (מתאים למבצע או לפרסום: משתפים את הקישור',
+                    )}{' '}
+                    <bdi dir="ltr">/{outOfMenuPage.slug}</bdi>).
+                  </span>
+                  <Button
+                    size="sm"
+                    variant="secondary"
+                    onClick={() => {
+                      setDraft((d) => ({
+                        ...d,
+                        pages: d.pages.map((p) =>
+                          p.id === outOfMenuPage.id ? { ...p, inMenu: true } : p,
+                        ),
+                      }));
+                      setOutOfMenu(null);
+                    }}
+                  >
+                    {tr('הוספה לתפריט')}
+                  </Button>
+                  <button
+                    type="button"
+                    aria-label={tr('סגירת ההודעה')}
+                    onClick={() => setOutOfMenu(null)}
+                    className="flex h-7 w-7 items-center justify-center rounded-md hover:bg-brand-100"
+                  >
+                    <X aria-hidden className="h-4 w-4" />
+                  </button>
+                </div>
+              )}
+              {editable && (
+                <p className="px-1 text-xs text-ink-muted">
+                  {tr(
+                    'טיפ: לחצו על טקסט, תמונה או מקטע באתר כדי לערוך אותם. לחיצה על הלוגו פותחת את עיצוב האתר.',
+                  )}
+                </p>
+              )}
+            </div>
+            <div className="h-[70vh] min-h-[480px] lg:h-[calc(100vh-12rem)]">
+              {editable ? (
+                <EditablePreview
+                  html={html}
+                  device={device}
+                  sections={sections}
+                  selected={selected}
+                  onSelect={select}
+                  onMove={moveById}
+                  onHide={(id) => updateSection(id, { visible: false })}
+                  onInsert={insertAfter}
+                  onItem={itemAction}
+                  onAddSection={addSectionAtEnd}
+                  onBusiness={() => setBizOpen(true)}
+                  onNavigate={navigate}
+                  onDeselect={() => {
+                    setSelected(null);
+                    setDesignOpen(false);
+                  }}
+                  textTools={textTools}
+                  onDesign={() => {
+                    setSelected(null);
+                    setDesignOpen(true);
+                  }}
+                  inspector={
+                    // One place at a time: when the side panel is open, it shows the section.
+                    !isDesktop || panelOpen ? null : designOpen ? (
+                      <div className="flex flex-col gap-5">
+                        <div className="flex items-center justify-between">
+                          <h2 className="text-sm font-semibold text-ink">{tr('עיצוב האתר')}</h2>
+                          <button
+                            type="button"
+                            aria-label={tr('סגירה')}
+                            onClick={() => setDesignOpen(false)}
+                            className="flex h-7 w-7 items-center justify-center rounded-md text-ink-muted hover:bg-surface-sunken"
+                          >
+                            <X aria-hidden className="h-4 w-4" />
+                          </button>
+                        </div>
+                        {renderDesign('window-')}
+                      </div>
+                    ) : (
+                      current && (
+                        <SectionInspector
+                          section={current}
+                          palette={resolvePalette(draft.theme)}
+                          index={sections.findIndex((x) => x.id === current.id)}
+                          count={sections.length}
+                          onChange={(p) => updateSection(current.id, p)}
+                          onMove={(dir) => moveById(current.id, dir)}
+                          onHide={() => {
+                            updateSection(current.id, { visible: false });
+                            setSelected(null);
+                          }}
+                          onDuplicate={() => duplicate(current.id)}
+                          onDelete={() => {
+                            setSections((ss) => ss.filter((x) => x.id !== current.id));
+                            setSelected(null);
+                          }}
+                          onClose={() => setSelected(null)}
+                        />
+                      )
                     )
-                  )
-                }
-                // Desktop: the section window opens next to the section (D-082); phones use the panel.
-                onSettings={select}
-                onText={setField}
-                onImage={(id, path) => setImagePick({ id, path })}
-              />
-            ) : (
-              <PreviewFrame html={html} title={tr('תצוגה מקדימה של האתר')} device={device} />
-            )}
-          </div>
-        </section>
+                  }
+                  // Desktop: the section window opens next to the section (D-082); phones use the panel.
+                  onSettings={select}
+                  onText={setField}
+                  onImage={(id, path) => setImagePick({ id, path })}
+                />
+              ) : (
+                <PreviewFrame html={html} title={tr('תצוגה מקדימה של האתר')} device={device} />
+              )}
+            </div>
+          </section>
+        </div>
       </div>
-    </div>
+    </section>
   );
 }

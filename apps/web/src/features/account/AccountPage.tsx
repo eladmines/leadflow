@@ -18,7 +18,7 @@ import { apiFetch } from '../../lib/api';
 import { meQueryKey, useMe } from '../auth/api';
 import { applyServerErrors, errorMessage } from '../auth/serverErrors';
 import { useCurrentBusiness } from '../shell/CurrentBusiness';
-import { PageHeader } from '../shell/PageHeader';
+import { PagePanel } from '../shell/PagePanel';
 import { tr } from '../../i18n';
 
 const passwordForm = changePasswordRequestSchema
@@ -195,13 +195,12 @@ function NotificationsCard() {
 export function AccountPage() {
   const business = useCurrentBusiness();
   return (
-    <>
-      <PageHeader title={tr('החשבון שלי')} description={tr('הפרטים, הסיסמה וההתראות שלך.')} />
+    <PagePanel title={tr('החשבון שלי')} description={tr('הפרטים, הסיסמה וההתראות שלך.')}>
       <div className="grid gap-6 lg:grid-cols-2">
         <ProfileCard />
         <PasswordCard />
         {can(business.role, 'leads.view.all') && <NotificationsCard />}
       </div>
-    </>
+    </PagePanel>
   );
 }

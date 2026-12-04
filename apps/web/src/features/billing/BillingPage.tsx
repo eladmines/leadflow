@@ -4,7 +4,7 @@ import { tr } from '../../i18n';
 import { Section } from '../settings/SettingsPage';
 import { useCurrentBusiness } from '../shell/CurrentBusiness';
 import { NoPermission } from '../shell/NoPermission';
-import { PageHeader } from '../shell/PageHeader';
+import { PagePanel } from '../shell/PagePanel';
 
 /**
  * `/b/:businessId/billing` (D-206): the business's plan and billing, from the user menu. Owners
@@ -16,8 +16,7 @@ export function BillingPage() {
     return <NoPermission what={tr('מנוי והחיוב')} />;
   }
   return (
-    <>
-      <PageHeader title={tr('מנוי וחיוב')} description={<bdi>{business.name}</bdi>} />
+    <PagePanel title={tr('מנוי וחיוב')} description={<bdi>{business.name}</bdi>}>
       <div className="max-w-3xl">
         <Section title={tr('מנוי וחיוב')} icon={CreditCard} tone="bg-violet-500">
           <p className="text-sm text-ink-muted">
@@ -27,6 +26,6 @@ export function BillingPage() {
           </p>
         </Section>
       </div>
-    </>
+    </PagePanel>
   );
 }

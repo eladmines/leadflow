@@ -13,7 +13,7 @@ import { cn } from '../../lib/cn';
 import { errorMessage } from '../auth/serverErrors';
 import { KnowledgeSection } from '../settings/KnowledgeSection';
 import { useCurrentBusiness } from '../shell/CurrentBusiness';
-import { PageHeader } from '../shell/PageHeader';
+import { PagePanel } from '../shell/PagePanel';
 import { useAiOverview, useUpdateAiSettings } from './api';
 import { AskBusiness } from './AskBusiness';
 
@@ -25,11 +25,7 @@ export function AiPage() {
   const business = useCurrentBusiness();
   const canEdit = can(business.role, 'business.update');
   return (
-    <>
-      <PageHeader
-        title={tr('עוזר AI')}
-        description={tr('מה העוזר ידע על העסק כדי לענות ללקוחות.')}
-      />
+    <PagePanel title={tr('עוזר AI')} description={tr('מה העוזר ידע על העסק כדי לענות ללקוחות.')}>
       {!canEdit && (
         <Alert tone="info">
           {tr('רק בעל/ת העסק יכול/ה לשנות את הגדרות העוזר ואת הידע. אפשר לצפות בהם.')}
@@ -38,7 +34,7 @@ export function AiPage() {
       <AiStatusCard canEdit={canEdit} />
       <AskBusiness />
       <KnowledgeSection canEdit={canEdit} />
-    </>
+    </PagePanel>
   );
 }
 

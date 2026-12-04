@@ -2,6 +2,7 @@ import type { Business } from '@simplecatch/shared';
 import { ArrowRight, Globe, Sparkles, type LucideIcon } from 'lucide-react';
 import { useState } from 'react';
 import { PageHeader } from '../shell/PageHeader';
+import { PagePanel } from '../shell/PagePanel';
 import { WebsiteForm } from './ExistingWebsite';
 import { TemplatePicker } from './TemplatePicker';
 import { tr } from '../../i18n';
@@ -21,9 +22,8 @@ export function SiteStart({ business }: { business: Business }) {
 
   if (choice === 'existing') {
     return (
-      <>
-        <PageHeader title={tr('חיבור אתר קיים')} />
-        <section className="flex max-w-2xl flex-col gap-5 rounded-2xl border border-surface-border bg-surface p-6 shadow-card">
+      <PagePanel title={tr('חיבור אתר קיים')}>
+        <div className="flex max-w-2xl flex-col gap-5">
           {back}
           <div className="flex items-center gap-3">
             <span
@@ -40,8 +40,8 @@ export function SiteStart({ business }: { business: Business }) {
             </div>
           </div>
           <WebsiteForm business={business} compact />
-        </section>
-      </>
+        </div>
+      </PagePanel>
     );
   }
 

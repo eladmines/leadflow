@@ -4,7 +4,7 @@ import { useState } from 'react';
 import { Alert, Button, Spinner } from '../../components/ui';
 import { errorMessage } from '../auth/serverErrors';
 import { useCurrentBusiness } from '../shell/CurrentBusiness';
-import { PageHeader } from '../shell/PageHeader';
+import { PagePanel } from '../shell/PagePanel';
 import { useSite } from './api';
 import { ExistingWebsite } from './ExistingWebsite';
 import { SiteStart } from './SiteStart';
@@ -33,33 +33,22 @@ export function SitePage() {
     // The business already has a website elsewhere (D-094): show it, and keep the option open.
     if (business.websiteUrl) {
       return (
-        <>
-          <section
-            aria-label={tr('האתר שלי')}
-            className="overflow-hidden rounded-2xl border border-surface-border bg-surface shadow-card"
-          >
-            <PageHeader
-              inPanel
-              title={tr('האתר שלי')}
-              description={tr('האתר הקיים של העסק, לצפייה בלבד.')}
-            />
-          </section>
+        <PagePanel title={tr('האתר שלי')} description={tr('האתר הקיים של העסק, לצפייה בלבד.')}>
           <ExistingWebsite business={business} canEdit={canEdit} />
-        </>
+        </PagePanel>
       );
     }
     if (canEdit) return <SiteStart business={business} />;
     return (
-      <>
-        <PageHeader title={tr('האתר שלי')} />
-        <section className="flex flex-col items-center gap-3 rounded-2xl border border-surface-border bg-surface px-6 py-16 text-center shadow-card">
+      <PagePanel title={tr('האתר שלי')}>
+        <div className="flex flex-col items-center gap-3 px-6 py-12 text-center">
           <Globe aria-hidden className="h-8 w-8 text-ink-subtle" />
           <h2 className="text-lg font-semibold text-ink">{tr('האתר עדיין לא נבנה')}</h2>
           <p className="text-sm text-ink-muted">
             {tr('בעל/ת העסק יכול/ה לבחור תבנית ולהתחיל לבנות.')}
           </p>
-        </section>
-      </>
+        </div>
+      </PagePanel>
     );
   }
 
