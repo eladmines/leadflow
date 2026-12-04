@@ -12,7 +12,6 @@ import {
   ArrowUp,
   ArrowUpDown,
   Bookmark,
-  Check,
   Clock,
   Compass,
   ExternalLink,
@@ -428,7 +427,7 @@ function LeadRow({
             action(
               tr('שמירה'),
               () => onStatus('saved'),
-              <Check aria-hidden className="h-4 w-4 text-emerald-600" />,
+              <Bookmark aria-hidden className="h-4 w-4 text-amber-500" />,
             )}
           {lead.status !== 'dismissed' &&
             action(
