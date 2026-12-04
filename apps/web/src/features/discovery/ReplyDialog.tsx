@@ -1,7 +1,7 @@
 import { formatIsraeliPhone, type Business, type DiscoveryLead } from '@simplecatch/shared';
 import { Copy } from 'lucide-react';
 import { useState } from 'react';
-import { Alert, Button, buttonClasses, DialogShell, Textarea } from '../../components/ui';
+import { Alert, Button, buttonClasses, DialogShell, EmojiTextarea } from '../../components/ui';
 import { tr } from '../../i18n';
 
 /** The business's own wording, remembered on this device (D-248). */
@@ -69,14 +69,14 @@ export function ReplyDialog({
       <p dir="auto" className="line-clamp-3 rounded-lg bg-surface-muted p-3 text-sm text-ink-muted">
         {lead.text}
       </p>
-      <Textarea
+      <EmojiTextarea
         label={tr('התגובה שלכם')}
         dir="auto"
         rows={4}
         value={text}
         hint={tr('מעתיקים, מדביקים בתגובה בפוסט ושולחים בשם שלכם.')}
-        onChange={(e) => {
-          setText(e.target.value);
+        onValueChange={(next) => {
+          setText(next);
           setResult(null);
         }}
       />

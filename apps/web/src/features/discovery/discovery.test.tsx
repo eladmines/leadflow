@@ -140,11 +140,13 @@ describe('lead discovery page', () => {
     );
     await user.clear(box);
     await user.type(box, 'נשמח לעזור');
+    await user.click(screen.getByRole('button', { name: 'הוספת אימוג׳י' }));
+    await user.click(screen.getByRole('button', { name: 'הוספת 🎧' }));
     const go = screen.getByRole('link', { name: 'העתקה ופתיחת הפוסט' });
     expect(go).toHaveAttribute('href', lead.url);
     await user.click(go);
     expect(await screen.findByText('הטקסט הועתק. הדביקו אותו בפוסט.')).toBeInTheDocument();
-    expect(await navigator.clipboard.readText()).toBe('נשמח לעזור');
+    expect(await navigator.clipboard.readText()).toBe('נשמח לעזור🎧');
   });
 
   it('marks a related post and drafts an offer for it', async () => {
