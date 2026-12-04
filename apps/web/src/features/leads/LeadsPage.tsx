@@ -474,7 +474,7 @@ function Board({
         className="scrollbar-visible relative -mx-4 overflow-x-auto px-4 pb-3 md:h-[calc(100dvh-17rem)] md:min-h-72 md:overflow-auto"
       >
         {/* min-h-full: the columns reach the bottom of the board even when they're short. */}
-        <ol aria-label={tr('לוח לידים')} className="flex min-w-max gap-4 md:min-h-full">
+        <ol aria-label={tr('לוח לידים')} className="flex min-w-max gap-2 md:min-h-full">
           {stages
             .filter((stage) => !hidden.includes(stage.id))
             .map((stage) => {
@@ -496,7 +496,7 @@ function Board({
                   onDragLeave={() => setOver((o) => (o === stage.id ? null : o))}
                   onDrop={(e) => onDrop(e, stage)}
                   className={cn(
-                    'relative flex w-72 shrink-0 flex-col gap-3 rounded-xl bg-surface-muted p-3 transition-colors',
+                    'relative flex w-64 shrink-0 flex-col gap-3 rounded-xl bg-surface-muted p-3 transition-colors',
                     over === stage.id && 'bg-brand-50 ring-2 ring-brand-300',
                   )}
                 >
