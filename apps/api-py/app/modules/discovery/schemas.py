@@ -15,7 +15,7 @@ Keywords = Annotated[list[str], Field(max_length=20)]
 
 class DiscoverySettings(BaseModel):
     enabled: bool
-    categories: Annotated[list[str], Field(max_length=10)]
+    categories: Annotated[list[str], Field(max_length=len(INDUSTRIES))]
     areas: Annotated[list[str], Field(max_length=25)]
     keywords: Keywords
     excludeKeywords: Keywords
@@ -24,7 +24,7 @@ class DiscoverySettings(BaseModel):
 class UpdateDiscoverySettingsRequest(BaseModel):
     """What to look for. Whether discovery is on at all is the operator's decision (D-245)."""
 
-    categories: Annotated[list[str], Field(max_length=10)]
+    categories: Annotated[list[str], Field(max_length=len(INDUSTRIES))]
     areas: Annotated[list[str], Field(max_length=25)]
     keywords: Keywords
     excludeKeywords: Keywords

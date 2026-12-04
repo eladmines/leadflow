@@ -5,7 +5,7 @@ import {
   can,
   defaultOpeningHours,
   formatIsraeliPhone,
-  INDUSTRIES,
+  groupedIndustries,
   industryLabels,
   LANGUAGES,
   languageLabels,
@@ -48,7 +48,11 @@ import { NoPermission } from '../shell/NoPermission';
 import { LeadFieldsSection } from '../leadFields/LeadFieldsSection';
 import { ChannelsSection } from './ChannelsSection';
 
-const industryOptions = INDUSTRIES.map((value) => ({ value, label: tr(industryLabels[value]) }));
+const industryOptions = groupedIndustries.map(({ value, group }) => ({
+  value,
+  label: tr(industryLabels[value]),
+  group: tr(group),
+}));
 
 export function Section({
   title,

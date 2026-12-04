@@ -64,13 +64,11 @@ export const discoveryCityLabels: Record<DiscoveryCity, string> = {
   eilat: 'אילת',
 };
 
-export const DISCOVERY_MAX_CATEGORIES = 10;
 export const DISCOVERY_MAX_AREAS = 25;
 export const DISCOVERY_MAX_KEYWORDS = 20;
 export const DISCOVERY_KEYWORD_MAX = 40;
 
 export const discoveryMessages = {
-  tooManyCategories: 'אפשר לבחור עד 10 תחומים',
   tooManyKeywords: 'אפשר להוסיף עד 20 מילים',
   keywordLength: 'כל מילה או ביטוי: 2 עד 40 תווים',
   needsTarget: 'בחרו תחום אחד לפחות או הוסיפו מילת חיפוש',
@@ -88,9 +86,7 @@ const keywords = z
 
 export const discoverySettingsSchema = z.object({
   enabled: z.boolean(),
-  categories: z
-    .array(z.enum(INDUSTRIES))
-    .max(DISCOVERY_MAX_CATEGORIES, discoveryMessages.tooManyCategories),
+  categories: z.array(z.enum(INDUSTRIES)).max(INDUSTRIES.length),
   /** Empty = everywhere. A post with no stated city matches any choice. */
   areas: z.array(z.enum(DISCOVERY_CITIES)).max(DISCOVERY_MAX_AREAS),
   keywords,

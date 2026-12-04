@@ -1,7 +1,7 @@
 import { zodResolver } from '@hookform/resolvers/zod';
 import {
   createBusinessRequestSchema,
-  INDUSTRIES,
+  groupedIndustries,
   industryLabels,
   type Business,
   type CreateBusinessRequest,
@@ -12,7 +12,11 @@ import { Alert, Button, Field, SelectMenu } from '../../components/ui';
 import { applyServerErrors } from '../auth/serverErrors';
 import { tr } from '../../i18n';
 
-const industryOptions = INDUSTRIES.map((value) => ({ value, label: tr(industryLabels[value]) }));
+const industryOptions = groupedIndustries.map(({ value, group }) => ({
+  value,
+  label: tr(industryLabels[value]),
+  group: tr(group),
+}));
 
 interface Props {
   /** Existing business when returning to step 1; undefined on first creation. */

@@ -8,11 +8,11 @@ import {
   type FocusEvent,
   type SelectHTMLAttributes,
 } from 'react';
-import { SelectMenu } from './SelectMenu';
+import { SelectMenu, type SelectOption } from './SelectMenu';
 
 interface SelectProps extends Omit<SelectHTMLAttributes<HTMLSelectElement>, 'size'> {
   label: string;
-  options: readonly { value: string; label: string }[];
+  options: readonly SelectOption[];
   /** Shown while nothing is selected. */
   placeholder?: string;
   hint?: string;

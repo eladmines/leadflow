@@ -23,7 +23,6 @@ export const enDiscovery: Record<string, string> = {
   'ההגדרות נשמרו': 'Settings saved',
   // Shared messages and notification title.
   'נמצאה הזדמנות חדשה': 'New opportunity found',
-  'אפשר לבחור עד 10 תחומים': 'Choose up to 10 trades',
   'אפשר להוסיף עד 20 מילים': 'Add up to 20 words',
   'כל מילה או ביטוי: 2 עד 40 תווים': 'Each word or phrase: 2 to 40 characters',
   'בחרו תחום אחד לפחות או הוסיפו מילת חיפוש': 'Choose at least one trade or add a search word',
