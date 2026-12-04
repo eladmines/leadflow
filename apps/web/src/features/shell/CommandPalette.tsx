@@ -21,7 +21,7 @@ import { useEffect, useId, useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { apiFetch } from '../../lib/api';
 import { cn } from '../../lib/cn';
-import { navItems } from './nav';
+import { useNavItems } from './useNavItems';
 import { tr } from '../../i18n';
 
 interface Command {
@@ -91,6 +91,7 @@ export function CommandPalette({
     enabled: open && debounced.length >= 2,
   });
 
+  const navPages = useNavItems(business);
   const commands = useMemo(() => {
     const section = (s: string) =>
       s ? businessWebPaths.section(business.id, s) : businessWebPaths.home(business.id);
@@ -111,8 +112,8 @@ export function CommandPalette({
       icon: Plus,
       to: section('tasks'),
     });
-    const pages: Command[] = navItems
-      .filter((i) => !i.comingSoon && (!i.permission || can(business.role, i.permission)))
+    const pages: Command[] = navPages
+      .filter((i) => !i.comingSoon)
       .map((i) => ({
         id: `page-${i.segment || 'home'}`,
         group: tr('מעבר לעמוד'),
@@ -156,7 +157,7 @@ export function CommandPalette({
       to: `${section('leads')}/${l.id}`,
     }));
     return [...found, ...actions.filter(match), ...pages.filter(match)];
-  }, [business.id, business.role, q, leads.data]);
+  }, [business.id, business.role, q, leads.data, navPages]);
 
   useEffect(() => setActive(0), [q, commands.length]);
 

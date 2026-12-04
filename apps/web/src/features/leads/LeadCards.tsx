@@ -205,7 +205,7 @@ export function LeadAppointments({
   );
 }
 
-export const leadQuotesNewestFirst = (a: Quote, b: Quote) =>
+const leadQuotesNewestFirst = (a: Quote, b: Quote) =>
   new Date(b.sentAt ?? b.createdAt).getTime() - new Date(a.sentAt ?? a.createdAt).getTime();
 
 export function useLeadQuotes(lead: Lead) {

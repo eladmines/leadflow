@@ -30,6 +30,7 @@ from app.modules.auth import routes as auth_routes
 from app.modules.businesses import routes as business_routes
 from app.modules.channels import routes as channel_routes
 from app.modules.conversations import routes as conversation_routes
+from app.modules.discovery import routes as discovery_routes
 from app.modules.domain import routes as domain_routes
 from app.modules.embed import routes as embed_routes
 from app.modules.inbound.service import start_outbox_relay
@@ -174,6 +175,7 @@ def create_app(
     app.include_router(lead_field_routes.tenant)
     app.include_router(knowledge_routes.tenant)
     app.include_router(ai_routes.tenant)
+    app.include_router(discovery_routes.tenant)
     app.include_router(quote_routes.public)
     app.include_router(quote_routes.tenant)
     app.include_router(report_routes.tenant)

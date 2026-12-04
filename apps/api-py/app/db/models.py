@@ -23,10 +23,14 @@ from sqlalchemy import (
     PrimaryKeyConstraint,
     String,
     Text,
+    UniqueConstraint,
     Uuid,
     text,
 )
-from sqlalchemy.dialects.postgresql import ARRAY, JSONB, TIMESTAMP
+from sqlalchemy import (
+    text as sql_text,
+)
+from sqlalchemy.dialects.postgresql import ARRAY, JSONB, REAL, TIMESTAMP
 from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column, relationship
 
 
@@ -1634,3 +1638,144 @@ class InboundEvent(Base):
     attempts: Mapped[int] = mapped_column(Integer, nullable=False, server_default=text("0"))
     last_error: Mapped[str | None] = mapped_column(String(200))
     traceparent: Mapped[str | None] = mapped_column(String(64))  # W3C trace context of the webhook
+
+
+# -- F36: lead discovery (migration 0010) -------------------------------------------------------
+
+
+class DiscoverySource(Base):
+    """A collection source shared by all businesses; added by the operator."""
+
+    __tablename__ = "discovery_sources"
+    __table_args__ = (
+        PrimaryKeyConstraint("id", name="discovery_sources_pkey"),
+        Index("discovery_sources_due_idx", "next_run_at", postgresql_where=text("enabled")),
+    )
+
+    id: Mapped[uuid.UUID] = mapped_column(Uuid, primary_key=True, default=uuid.uuid4)
+    adapter: Mapped[str] = mapped_column(String(30), nullable=False)
+    name: Mapped[str] = mapped_column(String(120), nullable=False)
+    config: Mapped[dict] = mapped_column(JSONB, nullable=False, server_default=text("'{}'::jsonb"))
+    authorization_note: Mapped[str] = mapped_column(String(500), nullable=False)
+    enabled: Mapped[bool] = mapped_column(Boolean, nullable=False, server_default=text("true"))
+    cursor: Mapped[str | None] = mapped_column(Text)
+    interval_s: Mapped[int] = mapped_column(Integer, nullable=False)
+    min_interval_s: Mapped[int] = mapped_column(Integer, nullable=False)
+    max_interval_s: Mapped[int] = mapped_column(Integer, nullable=False)
+    next_run_at: Mapped[datetime.datetime] = mapped_column(
+        DateTime(True), nullable=False, server_default=text("now()")
+    )
+    lease_until: Mapped[datetime.datetime | None] = mapped_column(DateTime(True))
+    failures: Mapped[int] = mapped_column(Integer, nullable=False, server_default=text("0"))
+    last_error: Mapped[str | None] = mapped_column(String(60))
+    last_collected_at: Mapped[datetime.datetime | None] = mapped_column(DateTime(True))
+    created_at: Mapped[datetime.datetime] = mapped_column(
+        DateTime(True), nullable=False, server_default=text("now()")
+    )
+
+
+class DiscoveryPost(Base):
+    """A collected post: redacted text and a link to the original, no author."""
+
+    __tablename__ = "discovery_posts"
+    __table_args__ = (
+        ForeignKeyConstraint(
+            ["source_id"],
+            ["discovery_sources.id"],
+            ondelete="CASCADE",
+            name="discovery_posts_source_id_fkey",
+        ),
+        PrimaryKeyConstraint("id", name="discovery_posts_pkey"),
+        UniqueConstraint("source_id", "external_id", name="discovery_posts_source_id_external_id_key"),
+        UniqueConstraint("content_hash", name="discovery_posts_content_hash_key"),
+        Index(
+            "discovery_posts_pending_idx",
+            "classify_after",
+            postgresql_where=sql_text("classified_at IS NULL"),
+        ),
+        Index("discovery_posts_collected_idx", "collected_at"),
+    )
+
+    id: Mapped[uuid.UUID] = mapped_column(Uuid, primary_key=True, default=uuid.uuid4)
+    source_id: Mapped[uuid.UUID] = mapped_column(Uuid, nullable=False)
+    external_id: Mapped[str] = mapped_column(String(200), nullable=False)
+    content_hash: Mapped[str] = mapped_column(CHAR(64), nullable=False)
+    url: Mapped[str] = mapped_column(String(2000), nullable=False)
+    text: Mapped[str] = mapped_column(String(4000), nullable=False)
+    posted_at: Mapped[datetime.datetime] = mapped_column(DateTime(True), nullable=False)
+    collected_at: Mapped[datetime.datetime] = mapped_column(
+        DateTime(True), nullable=False, server_default=sql_text("now()")
+    )
+    classified_at: Mapped[datetime.datetime | None] = mapped_column(DateTime(True))
+    classify_after: Mapped[datetime.datetime] = mapped_column(
+        DateTime(True), nullable=False, server_default=sql_text("now()")
+    )
+    attempts: Mapped[int] = mapped_column(Integer, nullable=False, server_default=sql_text("0"))
+    classified_by: Mapped[str | None] = mapped_column(String(10))
+    is_request: Mapped[bool | None] = mapped_column(Boolean)
+    category: Mapped[str | None] = mapped_column(String(40))
+    city: Mapped[str | None] = mapped_column(String(40))
+    confidence: Mapped[float | None] = mapped_column(REAL)
+
+
+class DiscoveryWatch(Base):
+    __tablename__ = "discovery_watches"
+    __table_args__ = (
+        ForeignKeyConstraint(
+            ["business_id"],
+            ["businesses.id"],
+            ondelete="CASCADE",
+            name="discovery_watches_business_id_fkey",
+        ),
+        PrimaryKeyConstraint("business_id", name="discovery_watches_pkey"),
+    )
+
+    business_id: Mapped[uuid.UUID] = mapped_column(Uuid, primary_key=True)
+    enabled: Mapped[bool] = mapped_column(Boolean, nullable=False, server_default=text("false"))
+    categories: Mapped[list] = mapped_column(JSONB, nullable=False, server_default=text("'[]'::jsonb"))
+    areas: Mapped[list] = mapped_column(JSONB, nullable=False, server_default=text("'[]'::jsonb"))
+    keywords: Mapped[list] = mapped_column(JSONB, nullable=False, server_default=text("'[]'::jsonb"))
+    exclude_keywords: Mapped[list] = mapped_column(JSONB, nullable=False, server_default=text("'[]'::jsonb"))
+    updated_at: Mapped[datetime.datetime] = mapped_column(
+        DateTime(True), nullable=False, server_default=text("now()")
+    )
+
+
+class DiscoveryLead(Base):
+    """A post matched to one business."""
+
+    __tablename__ = "discovery_leads"
+    __table_args__ = (
+        ForeignKeyConstraint(
+            ["business_id"],
+            ["businesses.id"],
+            ondelete="CASCADE",
+            name="discovery_leads_business_id_fkey",
+        ),
+        ForeignKeyConstraint(
+            ["post_id"],
+            ["discovery_posts.id"],
+            ondelete="CASCADE",
+            name="discovery_leads_post_id_fkey",
+        ),
+        PrimaryKeyConstraint("id", name="discovery_leads_pkey"),
+        UniqueConstraint("business_id", "post_id", name="discovery_leads_business_id_post_id_key"),
+        Index("discovery_leads_list_idx", "business_id", "status", "created_at"),
+        Index("discovery_leads_post_idx", "post_id"),
+    )
+
+    id: Mapped[uuid.UUID] = mapped_column(Uuid, primary_key=True, default=uuid.uuid4)
+    business_id: Mapped[uuid.UUID] = mapped_column(Uuid, nullable=False)
+    post_id: Mapped[uuid.UUID] = mapped_column(Uuid, nullable=False)
+    status: Mapped[str] = mapped_column(String(10), nullable=False, server_default=text("'new'"))
+    created_at: Mapped[datetime.datetime] = mapped_column(
+        DateTime(True), nullable=False, server_default=text("now()")
+    )
+
+
+class DiscoveryUsage(Base):
+    __tablename__ = "discovery_usage"
+    __table_args__ = (PrimaryKeyConstraint("day", name="discovery_usage_pkey"),)
+
+    day: Mapped[datetime.date] = mapped_column(Date, primary_key=True)
+    ai_calls: Mapped[int] = mapped_column(Integer, nullable=False, server_default=text("0"))

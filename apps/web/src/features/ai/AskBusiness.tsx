@@ -44,7 +44,7 @@ const SUGGESTED = [
  * The earlier turns sent with a question: the last `AI_HISTORY_MAX_TURNS`, oldest first, each cut
  * to `AI_HISTORY_TEXT_MAX` characters (the server refuses more).
  */
-export function historyFor(turns: readonly AiAskTurn[]): AiAskTurn[] {
+function historyFor(turns: readonly AiAskTurn[]): AiAskTurn[] {
   return turns
     .slice(-AI_HISTORY_MAX_TURNS)
     .map((t) => ({ role: t.role, text: t.text.slice(0, AI_HISTORY_TEXT_MAX).trim() }))

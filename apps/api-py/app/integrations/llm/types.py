@@ -77,6 +77,23 @@ class AskResult:
     usage: TokenUsage = field(default_factory=TokenUsage)
 
 
+@dataclass(frozen=True)
+class ClassifyRequest:
+    """F36: one public post, already redacted, and the codes the answer must come from."""
+
+    text: str
+    categories: tuple[str, ...]
+    cities: tuple[str, ...]
+
+
+@dataclass(frozen=True)
+class Classification:
+    is_request: bool  # someone is looking to buy or hire a service
+    category: str | None
+    city: str | None
+    confidence: float  # 0..1
+
+
 class LlmError(Exception):
     """A failed suggestion. Carries a kind (and the tokens used, if any), never provider text."""
 
@@ -93,5 +110,7 @@ class LlmClient(Protocol):
     async def suggest_reply(self, req: SuggestRequest) -> SuggestResult: ...
 
     async def ask(self, req: AskRequest) -> AskResult: ...
+
+    async def classify_post(self, req: ClassifyRequest) -> Classification: ...
 
     async def close(self) -> None: ...

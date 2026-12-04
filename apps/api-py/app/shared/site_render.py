@@ -350,7 +350,7 @@ def _section(s: dict[str, Any], c: _Ctx, alt: bool) -> str:
         )
         return f'<section id="{sid}"{cls}><div class="wrap narrow">{head}<div class="faq">{details}</div></div></section>'
     if t == "contact":
-        return _contact(s, c, sid, k, head_sub=True)
+        return _contact(s, c, sid, k)
     if t == "cta":
         href = tel_href(b["phone"]) if b.get("phone") else c.contact_href
         sub = f"<p>{esc(s['subtitle'])}</p>" if s["subtitle"] else ""
@@ -367,7 +367,7 @@ def _section(s: dict[str, Any], c: _Ctx, alt: bool) -> str:
     raise ValueError(f"unknown section type {t}")
 
 
-def _contact(s: dict[str, Any], c: _Ctx, sid: str, k: str, head_sub: bool) -> str:
+def _contact(s: dict[str, Any], c: _Ctx, sid: str, k: str) -> str:
     b, L = c.b, c.L
     rows: list[str] = []
     if s["showPhone"] and b.get("phone"):

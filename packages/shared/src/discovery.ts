@@ -1,0 +1,143 @@
+import { z } from 'zod';
+import { INDUSTRIES } from './business';
+
+/**
+ * Lead discovery (F36): posts where people ask for a service, collected from authorised sources
+ * shared by all businesses, classified once, and matched to each business by its settings.
+ */
+
+/** Cities a post can be located in and a business can ask for. Keep in step with the API's list. */
+export const DISCOVERY_CITIES = [
+  'jerusalem',
+  'tel_aviv',
+  'haifa',
+  'rishon',
+  'petah_tikva',
+  'ashdod',
+  'netanya',
+  'beer_sheva',
+  'bnei_brak',
+  'holon',
+  'ramat_gan',
+  'ashkelon',
+  'rehovot',
+  'bat_yam',
+  'herzliya',
+  'kfar_saba',
+  'hadera',
+  'modiin',
+  'raanana',
+  'givatayim',
+  'hod_hasharon',
+  'nahariya',
+  'afula',
+  'tiberias',
+  'eilat',
+] as const;
+export type DiscoveryCity = (typeof DISCOVERY_CITIES)[number];
+
+export const discoveryCityLabels: Record<DiscoveryCity, string> = {
+  jerusalem: 'ירושלים',
+  tel_aviv: 'תל אביב',
+  haifa: 'חיפה',
+  rishon: 'ראשון לציון',
+  petah_tikva: 'פתח תקווה',
+  ashdod: 'אשדוד',
+  netanya: 'נתניה',
+  beer_sheva: 'באר שבע',
+  bnei_brak: 'בני ברק',
+  holon: 'חולון',
+  ramat_gan: 'רמת גן',
+  ashkelon: 'אשקלון',
+  rehovot: 'רחובות',
+  bat_yam: 'בת ים',
+  herzliya: 'הרצליה',
+  kfar_saba: 'כפר סבא',
+  hadera: 'חדרה',
+  modiin: 'מודיעין',
+  raanana: 'רעננה',
+  givatayim: 'גבעתיים',
+  hod_hasharon: 'הוד השרון',
+  nahariya: 'נהריה',
+  afula: 'עפולה',
+  tiberias: 'טבריה',
+  eilat: 'אילת',
+};
+
+export const DISCOVERY_MAX_CATEGORIES = 10;
+export const DISCOVERY_MAX_AREAS = 25;
+export const DISCOVERY_MAX_KEYWORDS = 20;
+export const DISCOVERY_KEYWORD_MAX = 40;
+
+export const discoveryMessages = {
+  tooManyCategories: 'אפשר לבחור עד 10 תחומים',
+  tooManyKeywords: 'אפשר להוסיף עד 20 מילים',
+  keywordLength: 'כל מילה או ביטוי: 2 עד 40 תווים',
+  needsTarget: 'בחרו תחום אחד לפחות או הוסיפו מילת חיפוש',
+} as const;
+
+const keywords = z
+  .array(
+    z
+      .string()
+      .trim()
+      .min(2, discoveryMessages.keywordLength)
+      .max(DISCOVERY_KEYWORD_MAX, discoveryMessages.keywordLength),
+  )
+  .max(DISCOVERY_MAX_KEYWORDS, discoveryMessages.tooManyKeywords);
+
+export const discoverySettingsSchema = z.object({
+  enabled: z.boolean(),
+  categories: z
+    .array(z.enum(INDUSTRIES))
+    .max(DISCOVERY_MAX_CATEGORIES, discoveryMessages.tooManyCategories),
+  /** Empty = everywhere. A post with no stated city matches any choice. */
+  areas: z.array(z.enum(DISCOVERY_CITIES)).max(DISCOVERY_MAX_AREAS),
+  keywords,
+  excludeKeywords: keywords,
+});
+export type DiscoverySettings = z.infer<typeof discoverySettingsSchema>;
+
+/** What the business may change; `enabled` is set by the operator only (D-245). */
+export const updateDiscoverySettingsSchema = discoverySettingsSchema.omit({ enabled: true });
+export type UpdateDiscoverySettings = z.infer<typeof updateDiscoverySettingsSchema>;
+
+export const discoveryOverviewResponseSchema = z.object({
+  settings: discoverySettingsSchema,
+  /** Enabled sources on this server; 0 means nothing is being collected. */
+  activeSources: z.number().int(),
+  lastCollectedAt: z.string().datetime().nullable(),
+});
+export type DiscoveryOverviewResponse = z.infer<typeof discoveryOverviewResponseSchema>;
+
+export const DISCOVERY_STATUSES = ['new', 'saved', 'dismissed'] as const;
+export type DiscoveryStatus = (typeof DISCOVERY_STATUSES)[number];
+
+export const discoveryLeadSchema = z.object({
+  id: z.string().uuid(),
+  status: z.enum(DISCOVERY_STATUSES),
+  /** The post's text, with phone numbers, emails and handles removed. */
+  text: z.string(),
+  url: z.string().url(),
+  sourceName: z.string(),
+  category: z.string().nullable(),
+  city: z.string().nullable(),
+  confidence: z.number(),
+  postedAt: z.string().datetime(),
+  matchedAt: z.string().datetime(),
+});
+export type DiscoveryLead = z.infer<typeof discoveryLeadSchema>;
+
+export const discoveryLeadListResponseSchema = z.object({
+  /** Newest first, at most 100. */
+  leads: z.array(discoveryLeadSchema),
+});
+export type DiscoveryLeadListResponse = z.infer<typeof discoveryLeadListResponseSchema>;
+
+export const discoveryApiPaths = {
+  overview: (businessId: string) => `/api/v1/businesses/${businessId}/discovery`,
+  settings: (businessId: string) => `/api/v1/businesses/${businessId}/discovery/settings`,
+  leads: (businessId: string) => `/api/v1/businesses/${businessId}/discovery/leads`,
+  lead: (businessId: string, id: string) =>
+    `/api/v1/businesses/${businessId}/discovery/leads/${id}`,
+} as const;

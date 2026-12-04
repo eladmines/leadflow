@@ -43,6 +43,9 @@ PERMISSIONS: dict[str, tuple[Role, ...]] = {
     # F16 slice 2 (D-234): ask about the business; the answer uses business-wide numbers, so it
     # follows `reports.view`.
     "ai.ask": _OM,
+    # F36 (D-237): lead discovery.
+    "discovery.view": _OM,
+    "discovery.manage": _OM,
 }
 
 

@@ -29,6 +29,7 @@ NOTIFICATION_TYPES = (
     "quote.rejected",
     "task.due",
     "domain.expiring",
+    "discovery.lead",
 )
 
 # Owners and managers: they see every lead (`leads.view.all`).
@@ -48,6 +49,7 @@ class NotificationOut(BaseModel):
         "quote.rejected",
         "task.due",
         "domain.expiring",
+        "discovery.lead",
     ]
     data: dict[str, Any]
     readAt: str | None

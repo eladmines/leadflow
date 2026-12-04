@@ -16,6 +16,7 @@ export const NOTIFICATION_TYPES = [
   'quote.rejected',
   'task.due',
   'domain.expiring',
+  'discovery.lead',
 ] as const;
 export type NotificationType = (typeof NOTIFICATION_TYPES)[number];
 
@@ -26,6 +27,7 @@ export const URGENT_NOTIFICATION_TYPES: readonly NotificationType[] = [
   'whatsapp.new_number',
   'appointment.booked',
   'appointment.cancelled',
+  'discovery.lead',
 ];
 
 export const notificationSchema = z.object({
@@ -101,6 +103,8 @@ export function notificationText(n: Pick<Notification, 'type' | 'data'>): {
       return { title: 'הצעת מחיר נדחתה', body: `${str(d.name)} · הצעה מס׳ ${str(d.number)}` };
     case 'task.due':
       return { title: 'הגיע הזמן למשימה', body: str(d.title) };
+    case 'discovery.lead':
+      return { title: 'נמצאה הזדמנות חדשה', body: str(d.preview) };
     case 'domain.expiring': {
       const days = typeof d.days === 'number' ? d.days : 0;
       return {
@@ -126,6 +130,7 @@ export function notificationPath(businessId: string, n: Pick<Notification, 'type
   }
   if (n.type === 'task.due' && !str(d.leadId)) return `${base}/tasks`;
   if (n.type === 'domain.expiring') return `${base}/site`;
+  if (n.type === 'discovery.lead') return `${base}/discovery`;
   return `${base}/leads/${str(d.leadId)}`;
 }
 

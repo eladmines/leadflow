@@ -1,0 +1,85 @@
+"""Contract: packages/shared/src/discovery.ts."""
+
+from typing import Annotated, Literal
+
+from pydantic import BaseModel, Field, field_validator, model_validator
+
+from app.integrations.llm.rules import CITY_WORDS
+from app.shared.industries import INDUSTRIES
+
+KEYWORD_LENGTH = "כל מילה או ביטוי: 2 עד 40 תווים"
+
+Status = Literal["new", "saved", "dismissed"]
+Keywords = Annotated[list[str], Field(max_length=20)]
+
+
+class DiscoverySettings(BaseModel):
+    enabled: bool
+    categories: Annotated[list[str], Field(max_length=10)]
+    areas: Annotated[list[str], Field(max_length=25)]
+    keywords: Keywords
+    excludeKeywords: Keywords
+
+
+class UpdateDiscoverySettingsRequest(BaseModel):
+    """What to look for. Whether discovery is on at all is the operator's decision (D-245)."""
+
+    categories: Annotated[list[str], Field(max_length=10)]
+    areas: Annotated[list[str], Field(max_length=25)]
+    keywords: Keywords
+    excludeKeywords: Keywords
+
+    @field_validator("categories")
+    @classmethod
+    def _categories(cls, v: list[str]) -> list[str]:
+        if any(c not in INDUSTRIES for c in v):
+            raise ValueError("תחום לא מוכר")
+        return list(dict.fromkeys(v))
+
+    @field_validator("areas")
+    @classmethod
+    def _areas(cls, v: list[str]) -> list[str]:
+        if any(a not in CITY_WORDS for a in v):
+            raise ValueError("עיר לא מוכרת")
+        return list(dict.fromkeys(v))
+
+    @field_validator("keywords", "excludeKeywords")
+    @classmethod
+    def _keywords(cls, v: list[str]) -> list[str]:
+        words = [w.strip() for w in v]
+        if any(not 2 <= len(w) <= 40 or "\x00" in w for w in words):
+            raise ValueError(KEYWORD_LENGTH)
+        return list(dict.fromkeys(words))
+
+    @model_validator(mode="after")
+    def _target(self) -> "UpdateDiscoverySettingsRequest":
+        if not (self.categories or self.keywords):
+            raise ValueError("בחרו תחום אחד לפחות או הוסיפו מילת חיפוש")
+        return self
+
+
+class DiscoveryOverviewResponse(BaseModel):
+    settings: DiscoverySettings
+    activeSources: int
+    lastCollectedAt: str | None
+
+
+class DiscoveryLeadOut(BaseModel):
+    id: str
+    status: Status
+    text: str
+    url: str
+    sourceName: str
+    category: str | None
+    city: str | None
+    confidence: float
+    postedAt: str
+    matchedAt: str
+
+
+class DiscoveryLeadListResponse(BaseModel):
+    leads: list[DiscoveryLeadOut]
+
+
+class UpdateDiscoveryLeadRequest(BaseModel):
+    status: Status

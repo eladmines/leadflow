@@ -33,7 +33,7 @@ const decode = (v: string): SubjectRef | null => {
  * "12/02 10:00" in the business's time zone: day and month as the app's language orders them
  * (he-IL / en-GB both day first), one short form for both.
  */
-export function appointmentWhen(iso: string, timeZone: string) {
+function appointmentWhen(iso: string, timeZone: string) {
   const parts = new Intl.DateTimeFormat(intlLocale(), {
     day: '2-digit',
     month: '2-digit',
@@ -47,7 +47,7 @@ export function appointmentWhen(iso: string, timeZone: string) {
 }
 
 /** The visible label, e.g. "הצעה #12" / "פגישה 12/02 10:00", and its status in words. */
-export function subjectText(subject: TaskSubject, timeZone: string) {
+function subjectText(subject: TaskSubject, timeZone: string) {
   return subject.kind === 'quote'
     ? {
         label: tr('הצעה #{0}', subject.number),
@@ -62,7 +62,7 @@ export function subjectText(subject: TaskSubject, timeZone: string) {
 }
 
 /** Where a subject opens: the quote, or the appointments calendar on that day with it open. */
-export function subjectHref(businessId: string, subject: TaskSubject) {
+function subjectHref(businessId: string, subject: TaskSubject) {
   if (subject.kind === 'quote') {
     return `${businessWebPaths.section(businessId, 'quotes')}/${subject.id}`;
   }

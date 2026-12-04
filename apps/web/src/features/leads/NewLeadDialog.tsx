@@ -40,7 +40,7 @@ import { toRaw } from '../leadFields/format';
  * as the server (`buildCustomFieldsSchema` with `createLeadCustomFieldsOptions`: the full dialog
  * enforces required fields, D-205). Errors land on `customFields.<fieldId>`, the API's key too.
  */
-export function newLeadSchema(rules: readonly LeadFieldRule[]) {
+function newLeadSchema(rules: readonly LeadFieldRule[]) {
   const custom = buildCustomFieldsSchema(rules, createLeadCustomFieldsOptions({}));
   return createLeadRequestSchema
     .superRefine((v, ctx) => {

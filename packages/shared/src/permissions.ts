@@ -77,6 +77,9 @@ export const PERMISSIONS = {
    * `reports.view`: owners and managers, never employees.
    */
   'ai.ask': ['OWNER', 'MANAGER'],
+  /** F36 (D-237, Proposed): opportunities found outside the CRM are unassigned: owners and managers. */
+  'discovery.view': ['OWNER', 'MANAGER'],
+  'discovery.manage': ['OWNER', 'MANAGER'],
 } as const satisfies Record<string, readonly Role[]>;
 
 export type Permission = keyof typeof PERMISSIONS;
