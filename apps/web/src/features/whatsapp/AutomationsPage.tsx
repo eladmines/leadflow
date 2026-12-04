@@ -9,7 +9,7 @@ import {
   type LucideIcon,
 } from 'lucide-react';
 import { useId, type ReactNode } from 'react';
-import { BackgroundIcon } from '../../components/ui/BackgroundIcon';
+import { BackgroundIcon, withBackgroundIcon } from '../../components/ui/BackgroundIcon';
 import { Alert, Spinner, Switch } from '../../components/ui';
 import { cn } from '../../lib/cn';
 import { useCollapsed } from '../../lib/useCollapsed';
@@ -286,7 +286,8 @@ function FlowStep({
       <section
         aria-labelledby={`${uid}-title`}
         className={cn(
-          'relative flex flex-col gap-3 rounded-2xl border bg-surface p-4',
+          withBackgroundIcon,
+          'flex flex-col gap-3 rounded-2xl border bg-surface p-4',
           on ? 'border-emerald-300' : 'border-surface-border',
         )}
       >
