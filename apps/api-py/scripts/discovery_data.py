@@ -1,5 +1,6 @@
 """Copy the collected discovery sources and posts from one database to another (F36).
 
+    uv run python scripts/discovery_data.py reclassify      # after the keyword rules changed
     uv run python scripts/discovery_data.py export ~/Downloads/discovery.json
     DATABASE_URL='postgresql://…' uv run python scripts/discovery_data.py import <file>
 
@@ -32,7 +33,7 @@ from app.db.models import (  # noqa: E402
     DiscoveryWatch,
 )
 from app.db.session import make_engine, make_sessionmaker  # noqa: E402
-from app.modules.discovery.pipeline import backfill, default_watch  # noqa: E402
+from app.modules.discovery.pipeline import backfill, default_watch, reclassify  # noqa: E402
 
 TABLES = (("sources", DiscoverySource), ("posts", DiscoveryPost))  # in this order: posts need sources
 
@@ -76,6 +77,12 @@ async def import_data(db: AsyncSession, settings: Settings, data: dict[str, Any]
             statement = insert(model).values(**_typed(model, row)).on_conflict_do_nothing()
             new += (await db.execute(statement.returning(model.id))).first() is not None
         added.append(new)
+    await match_all(db, settings)
+    return added[0], added[1]
+
+
+async def match_all(db: AsyncSession, settings: Settings) -> None:
+    """Recent posts for every business that has discovery on, without notifications."""
     rows = await db.execute(
         select(Business, DiscoveryWatch)
         .outerjoin(DiscoveryWatch, DiscoveryWatch.business_id == Business.id)
@@ -86,15 +93,18 @@ async def import_data(db: AsyncSession, settings: Settings, data: dict[str, Any]
         if watch.enabled:
             await backfill(db, settings, watch)
     await db.commit()
-    return added[0], added[1]
 
 
-async def run(command: str, path: Path) -> None:
+async def run(command: str, path: Path | None) -> None:
     settings = get_settings()
     engine = make_engine(settings.DATABASE_URL)
     try:
         async with make_sessionmaker(engine)() as db:
-            if command == "export":
+            if command == "reclassify":
+                changed = await reclassify(db)
+                await match_all(db, settings)
+                print(f"Reclassified {changed} posts")
+            elif command == "export":
                 data = await export_data(db)
                 path.touch(mode=0o600)
                 path.write_text(json.dumps(data, ensure_ascii=False), "utf-8")
@@ -108,10 +118,12 @@ async def run(command: str, path: Path) -> None:
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawTextHelpFormatter)
-    parser.add_argument("command", choices=("export", "import"))
-    parser.add_argument("file", type=Path)
+    parser.add_argument("command", choices=("export", "import", "reclassify"))
+    parser.add_argument("file", type=Path, nargs="?")
     args = parser.parse_args()
-    asyncio.run(run(args.command, args.file.expanduser()))
+    if args.command != "reclassify" and args.file is None:
+        parser.error("export and import need a file")
+    asyncio.run(run(args.command, args.file.expanduser() if args.file else None))
 
 
 if __name__ == "__main__":
