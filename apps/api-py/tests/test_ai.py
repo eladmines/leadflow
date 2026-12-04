@@ -412,8 +412,10 @@ async def test_a_provider_failure_gives_the_unit_back_and_leaks_nothing(client, 
     row = await usage_row(db, bid)
     assert row.suggestions == 0  # given back
     assert row.input_tokens == 300  # what was used still counts
+    # Without the request id: it is random, and can hold "529" by chance.
+    shown = res.text.replace(res.json()["error"]["requestId"], "")
     for leaked in ("כמה עולה תספורת", "סוד העסק", "529"):
-        assert leaked not in res.text
+        assert leaked not in shown
     for record in caplog.records:
         line = record.getMessage() + repr(record.__dict__)
         assert "כמה עולה תספורת" not in line and "סוד העסק" not in line
