@@ -1,5 +1,13 @@
 import { Check, ChevronDown, Search } from 'lucide-react';
-import { useEffect, useId, useRef, useState, type FocusEvent, type KeyboardEvent } from 'react';
+import {
+  Fragment,
+  useEffect,
+  useId,
+  useRef,
+  useState,
+  type FocusEvent,
+  type KeyboardEvent,
+} from 'react';
 import { createPortal } from 'react-dom';
 import { cn } from '../../lib/cn';
 import { inputClasses } from './Field';
@@ -25,9 +33,16 @@ interface Placement {
   maxHeight: number;
 }
 
+export interface SelectOption {
+  value: string;
+  label: string;
+  /** A heading shown above the first of consecutive options that share it; search matches it too. */
+  group?: string;
+}
+
 interface SelectMenuProps {
   label: string;
-  options: readonly { value: string; label: string }[];
+  options: readonly SelectOption[];
   value: string;
   onChange: (value: string) => void;
   onBlur?: () => void;
@@ -100,7 +115,8 @@ export function SelectMenu({
 
   const hasSearch = searchable ?? options.length > 8;
   const q = query.trim().toLocaleLowerCase();
-  const shown = q ? options.filter((o) => o.label.toLocaleLowerCase().includes(q)) : options;
+  const matches = (text?: string) => text?.toLocaleLowerCase().includes(q);
+  const shown = q ? options.filter((o) => matches(o.label) || matches(o.group)) : options;
   const selected = options.find((o) => o.value === value);
 
   // Close on a click outside (the floating list is outside the control's own box).
@@ -313,27 +329,36 @@ export function SelectMenu({
         style={{ maxHeight: place?.maxHeight ?? 240 }}
       >
         {shown.map((o, i) => (
-          <li
-            key={o.value}
-            id={`${listId}-${i}`}
-            data-index={i}
-            role="option"
-            aria-selected={o.value === value}
-            onMouseMove={() => {
-              followActive.current = false;
-              if (active !== i) setActive(i);
-            }}
-            onMouseDown={(e) => e.preventDefault()}
-            onClick={() => pick(i)}
-            className={cn(
-              'flex cursor-pointer items-center gap-2 px-3 py-2 text-base sm:text-sm',
-              i === active && 'bg-brand-50',
-              o.value === value ? 'font-semibold text-brand-700' : 'text-ink',
+          <Fragment key={o.value}>
+            {o.group && o.group !== shown[i - 1]?.group && (
+              <li
+                role="presentation"
+                className="px-3 pb-1 pt-3 text-xs font-semibold text-ink-muted"
+              >
+                {o.group}
+              </li>
             )}
-          >
-            <span className="min-w-0 flex-1 break-words">{o.label}</span>
-            {o.value === value && <Check aria-hidden className="h-4 w-4" />}
-          </li>
+            <li
+              id={`${listId}-${i}`}
+              data-index={i}
+              role="option"
+              aria-selected={o.value === value}
+              onMouseMove={() => {
+                followActive.current = false;
+                if (active !== i) setActive(i);
+              }}
+              onMouseDown={(e) => e.preventDefault()}
+              onClick={() => pick(i)}
+              className={cn(
+                'flex cursor-pointer items-center gap-2 px-3 py-2 text-base sm:text-sm',
+                i === active && 'bg-brand-50',
+                o.value === value ? 'font-semibold text-brand-700' : 'text-ink',
+              )}
+            >
+              <span className="min-w-0 flex-1 break-words">{o.label}</span>
+              {o.value === value && <Check aria-hidden className="h-4 w-4" />}
+            </li>
+          </Fragment>
         ))}
         {shown.length === 0 && (
           <li role="presentation" className="px-3 py-3 text-sm text-ink-muted">

@@ -3,10 +3,11 @@ import {
   discoveryCityLabels,
   updateDiscoverySettingsSchema,
   discoveryMessages,
-  INDUSTRIES,
+  INDUSTRY_GROUPS,
   industryLabels,
   type DiscoveryCity,
   type DiscoverySettings,
+  type Industry,
 } from '@simplecatch/shared';
 import { useState, type FormEvent } from 'react';
 import { Alert, Button, Checkbox, Field } from '../../components/ui';
@@ -57,13 +58,40 @@ export function DiscoverySettingsForm({
 
   return (
     <form onSubmit={submit} noValidate className="flex flex-col gap-4">
-      <Choices
-        legend={tr('תחומים')}
-        options={INDUSTRIES.filter((i) => i !== 'other')}
-        label={(i) => tr(industryLabels[i])}
-        selected={categories}
-        onToggle={(i) => setCategories(toggle(categories, i))}
-      />
+      <fieldset className="flex flex-col gap-2">
+        <legend className="mb-2 text-sm font-medium text-ink">{tr('תחומים')}</legend>
+        <div className="flex max-h-72 flex-col gap-4 overflow-y-auto rounded-lg border border-surface-border p-3">
+          {INDUSTRY_GROUPS.map((group) => {
+            const options: Industry[] = group.industries.filter((i) => i !== 'other');
+            const all = options.every((i) => categories.includes(i));
+            return (
+              <div key={group.label} role="group" aria-label={tr(group.label)}>
+                <Checkbox
+                  label={<strong>{`${tr(group.label)} (${tr('כל הקבוצה')})`}</strong>}
+                  checked={all}
+                  onChange={() =>
+                    setCategories(
+                      all
+                        ? categories.filter((c) => !options.includes(c))
+                        : [...new Set([...categories, ...options])],
+                    )
+                  }
+                />
+                <div className="mt-2 grid grid-cols-1 gap-2 ps-6 sm:grid-cols-2 lg:grid-cols-3">
+                  {options.map((i) => (
+                    <Checkbox
+                      key={i}
+                      label={tr(industryLabels[i])}
+                      checked={categories.includes(i)}
+                      onChange={() => setCategories(toggle(categories, i))}
+                    />
+                  ))}
+                </div>
+              </div>
+            );
+          })}
+        </div>
+      </fieldset>
       <Choices<DiscoveryCity>
         legend={tr('ערים (בלי בחירה: כל הארץ)')}
         options={DISCOVERY_CITIES}

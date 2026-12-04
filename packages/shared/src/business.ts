@@ -142,6 +142,56 @@ export const industryLabels: Record<(typeof INDUSTRIES)[number], string> = {
   other: 'אחר',
 };
 
+type Industry_ = (typeof INDUSTRIES)[number];
+
+/** Headings for choosing an industry. Only for display: the stored value is the industry's code. */
+export const INDUSTRY_GROUPS: readonly { label: string; industries: readonly Industry_[] }[] = [
+  {
+    label: 'אירועים',
+    industries: ['events', 'weddings', 'venue', 'rentals', 'bartender', 'photo'],
+  },
+  { label: 'אוכל', industries: ['catering', 'restaurant', 'bakery'] },
+  { label: 'יופי וטיפוח', industries: ['beauty', 'nails', 'spa', 'tattoo'] },
+  { label: 'כושר ופנאי', industries: ['studio', 'dance', 'pool'] },
+  { label: 'בריאות', industries: ['therapy', 'dental', 'alternative', 'optics'] },
+  { label: 'לימוד וילדים', industries: ['tutoring', 'driving', 'kids'] },
+  {
+    label: 'בית ותיקונים',
+    industries: [
+      'electrician',
+      'plumber',
+      'renovation',
+      'hvac',
+      'locksmith',
+      'carpentry',
+      'cleaning',
+      'moving',
+      'gardening',
+      'pestcontrol',
+      'handyman',
+      'security',
+      'solar',
+      'aluminum',
+    ],
+  },
+  { label: 'רכב', industries: ['garage'] },
+  {
+    label: 'שירותים מקצועיים',
+    industries: ['accounting', 'law', 'realestate', 'insurance', 'translation'],
+  },
+  {
+    label: 'עיצוב, שיווק ומחשבים',
+    industries: ['designer', 'graphic', 'marketing', 'it', 'printing'],
+  },
+  { label: 'חנויות ומסחר', industries: ['florist', 'jewelry', 'retail', 'tailor', 'laundry'] },
+  { label: 'שירותים נוספים', industries: ['pets', 'travel', 'eldercare', 'other'] },
+];
+
+/** Every industry once, in the groups' order, with its group's heading. */
+export const groupedIndustries = INDUSTRY_GROUPS.flatMap((g) =>
+  g.industries.map((value) => ({ value, group: g.label })),
+);
+
 export const WEEKDAYS = ['sun', 'mon', 'tue', 'wed', 'thu', 'fri', 'sat'] as const;
 export type Weekday = (typeof WEEKDAYS)[number];
 export const weekdayLabels: Record<Weekday, string> = {
