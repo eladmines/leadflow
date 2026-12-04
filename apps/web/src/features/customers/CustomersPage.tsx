@@ -19,7 +19,7 @@ import { useCurrentBusiness } from '../shell/CurrentBusiness';
 import { PageHeader } from '../shell/PageHeader';
 import { useCustomers } from './api';
 import { ImportDialog } from './ImportDialog';
-import { tr } from '../../i18n';
+import { intlLocale, tr } from '../../i18n';
 
 /**
  * Customers (D-163, D-178): everyone who bought — a lead moved to Won or an accepted quote — and
@@ -132,7 +132,10 @@ export function CustomersPage() {
               <span />
               <span className="py-2.5">{tr('לקוח')}</span>
               <span className="px-3">{tr('טלפון')}</span>
+              <span className="px-3">{tr('אימייל')}</span>
               <span className="px-3">{tr('פעילות')}</span>
+              <span className="px-3">{tr('פעילות אחרונה')}</span>
+              <span className="px-3">{tr('הפגישה הבאה')}</span>
               <span className="px-3">{tr('מקור')}</span>
               <span className="px-3">{tr('סה״כ')}</span>
             </div>
@@ -150,8 +153,8 @@ export function CustomersPage() {
 
 /** Table-like columns on wide screens (D-236). */
 const ROW =
-  'lg:grid lg:grid-cols-[1.5rem_minmax(0,1.5fr)_minmax(0,1fr)_minmax(0,1.2fr)_minmax(0,1fr)_minmax(0,1fr)_1.25rem] lg:items-center';
-const CELL = 'lg:flex lg:min-h-11 lg:items-center lg:border-s lg:border-surface-border lg:px-3';
+  'xl:grid xl:grid-cols-[1.5rem_minmax(0,1.2fr)_minmax(0,1fr)_minmax(0,1.5fr)_minmax(0,1.2fr)_minmax(0,1fr)_minmax(0,1.2fr)_minmax(0,0.9fr)_minmax(0,0.8fr)_1.25rem] xl:items-center';
+const CELL = 'xl:flex xl:min-h-11 xl:items-center xl:border-s xl:border-surface-border xl:px-3';
 
 /** "2 purchases · one booking": what this person has with the business. */
 function summary(c: Customer) {
@@ -170,9 +173,29 @@ function summary(c: Customer) {
   return parts.filter(Boolean).join(' · ');
 }
 
+const shortDate = new Intl.DateTimeFormat(intlLocale(), {
+  day: 'numeric',
+  month: 'short',
+  year: 'numeric',
+});
+
+/** The last thing that already happened, and the next booking still ahead. */
+function activityDates(c: Customer, now = Date.now()) {
+  const held = c.bookings
+    .filter((b) => b.status !== 'CANCELLED' && b.status !== 'NO_SHOW')
+    .map((b) => Date.parse(b.startsAt));
+  const past = [...c.purchases.map((p) => Date.parse(p.at)), ...held].filter((t) => t <= now);
+  const ahead = held.filter((t) => t > now);
+  return {
+    last: past.length ? new Date(Math.max(...past)) : null,
+    next: ahead.length ? new Date(Math.min(...ahead)) : null,
+  };
+}
+
 function CustomerRow({ customer: c, businessId }: { customer: Customer; businessId: string }) {
   const [open, setOpen] = useState(false);
   const panelId = `customer-${c.contactId}`;
+  const { last, next } = activityDates(c);
   const named =
     c.attribution && (c.attribution.source === 'utm' || c.attribution.source === 'referral')
       ? attributionName(c.attribution)
@@ -185,7 +208,7 @@ function CustomerRow({ customer: c, businessId }: { customer: Customer; business
         aria-controls={panelId}
         onClick={() => setOpen((o) => !o)}
         className={cn(
-          'flex w-full flex-wrap items-center gap-x-3 gap-y-1 px-4 py-2 text-start lg:py-0',
+          'flex w-full flex-wrap items-center gap-x-3 gap-y-1 px-4 py-2 text-start xl:py-0',
           ROW,
           'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-brand-400',
           // The open customer's row stands out from the records listed under it.
@@ -200,21 +223,38 @@ function CustomerRow({ customer: c, businessId }: { customer: Customer; business
         </span>
         <span className="flex min-w-0 flex-1 flex-col leading-tight">
           <span className="text-sm font-medium text-ink">{c.name}</span>
-          {c.email && (
-            <bdi dir="ltr" className="truncate text-start text-xs text-ink-muted">
-              {c.email}
-            </bdi>
-          )}
         </span>
         {/* Fixed-width columns so rows line up; nothing shown when there's nothing to say. */}
         <span className={cn(CELL, 'text-sm text-ink')}>
           {c.phone && <bdi dir="ltr">{formatIsraeliPhone(c.phone)}</bdi>}
         </span>
-        <span className={cn(CELL, 'w-32 text-sm text-ink-muted lg:w-auto')}>{summary(c)}</span>
-        <span className={cn(CELL, 'flex w-36 justify-start lg:w-auto')}>
+        <span className={cn(CELL, 'min-w-0 text-sm text-ink')}>
+          {c.email && (
+            <bdi dir="ltr" title={c.email} className="truncate">
+              {c.email}
+            </bdi>
+          )}
+        </span>
+        <span className={cn(CELL, 'w-32 text-sm text-ink-muted xl:w-auto')}>{summary(c)}</span>
+        <span className={cn(CELL, 'gap-1 text-sm text-ink-muted')}>
+          {last && (
+            <>
+              <span className="xl:hidden">{tr('פעילות אחרונה')}:</span> {shortDate.format(last)}
+            </>
+          )}
+        </span>
+        <span className={cn(CELL, 'gap-1 text-sm text-ink')}>
+          {next && (
+            <>
+              <span className="xl:hidden">{tr('הפגישה הבאה')}:</span>{' '}
+              {formatDateTime(next.toISOString())}
+            </>
+          )}
+        </span>
+        <span className={cn(CELL, 'flex w-36 justify-start xl:w-auto')}>
           {c.attribution && <SourceBadge source={c.attribution.source} name={named} />}
         </span>
-        <span className={cn(CELL, 'w-20 text-sm font-medium tabular-nums text-ink lg:w-auto')}>
+        <span className={cn(CELL, 'w-20 text-sm font-medium tabular-nums text-ink xl:w-auto')}>
           {c.totalValue > 0 && <bdi>{shekel.format(c.totalValue)}</bdi>}
         </span>
         <ChevronDown

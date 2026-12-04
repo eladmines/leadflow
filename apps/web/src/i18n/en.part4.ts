@@ -493,4 +493,7 @@ export const enPart4: Record<string, string> = {
   הגיע: 'Arrived',
   // Leads list column headers.
   פנייה: 'Enquiry',
+  // Customer list columns.
+  'פעילות אחרונה': 'Last activity',
+  'הפגישה הבאה': 'Next appointment',
 };
