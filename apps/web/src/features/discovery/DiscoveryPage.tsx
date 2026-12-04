@@ -7,10 +7,23 @@ import {
   type DiscoveryStatus,
   type Industry,
 } from '@simplecatch/shared';
-import { ExternalLink, Radar } from 'lucide-react';
+import {
+  Bookmark,
+  Clock,
+  ExternalLink,
+  EyeOff,
+  MapPin,
+  Radar,
+  SlidersHorizontal,
+  Sparkles,
+  Tag,
+  Undo2,
+  type LucideIcon,
+} from 'lucide-react';
 import { useState } from 'react';
 import { Alert, Button, buttonClasses, EmptyState, Spinner } from '../../components/ui';
 import { intlLocale, tr } from '../../i18n';
+import { cn } from '../../lib/cn';
 import { errorMessage } from '../auth/serverErrors';
 import { useCurrentBusiness } from '../shell/CurrentBusiness';
 import { NoPermission } from '../shell/NoPermission';
@@ -19,11 +32,14 @@ import { useDiscoveryLeads, useDiscoveryOverview, useSetDiscoveryStatus } from '
 import { DiscoverySettingsForm } from './DiscoverySettingsForm';
 import { PostSourceIcon } from './PostSourceIcon';
 
-const TABS: { status: DiscoveryStatus; label: string }[] = [
-  { status: 'new', label: tr('חדשים') },
-  { status: 'saved', label: tr('שמורים') },
-  { status: 'dismissed', label: tr('לא רלוונטיים') },
+// Colour is decoration here: every tab and chip also says what it is in words or with its icon.
+const TABS: { status: DiscoveryStatus; label: string; icon: LucideIcon; color: string }[] = [
+  { status: 'new', label: tr('חדשים'), icon: Sparkles, color: 'text-sky-500' },
+  { status: 'saved', label: tr('שמורים'), icon: Bookmark, color: 'text-amber-500' },
+  { status: 'dismissed', label: tr('לא רלוונטיים'), icon: EyeOff, color: 'text-slate-500' },
 ];
+
+const CHIP = 'inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-medium';
 
 /** F36: posts where people ask for what this business does, with a link to the original. */
 export function DiscoveryPage() {
@@ -53,6 +69,7 @@ export function DiscoveryPage() {
           aria-expanded={showSettings}
           onClick={() => setShowSettings((v) => !v)}
         >
+          <SlidersHorizontal aria-hidden className="h-4 w-4 text-sky-500" />
           {tr('הגדרות האיתור')}
         </Button>
       }
@@ -78,9 +95,14 @@ export function DiscoveryPage() {
             variant="secondary"
             aria-pressed={status === tab.status}
             // Weight and underline, so the chosen one isn't told by colour alone.
-            className={status === tab.status ? 'font-semibold underline' : undefined}
+            className={
+              status === tab.status
+                ? 'bg-brand-50 font-semibold text-brand-700 underline'
+                : undefined
+            }
             onClick={() => setStatus(tab.status)}
           >
+            <tab.icon aria-hidden className={cn('h-4 w-4', tab.color)} />
             {tab.label}
           </Button>
         ))}
@@ -132,15 +154,29 @@ function LeadItem({
   const category = lead.category && industryLabels[lead.category as Industry];
   const city = lead.city && discoveryCityLabels[lead.city as DiscoveryCity];
   return (
-    <li className="flex flex-col gap-2 rounded-xl border border-surface-border bg-surface p-4">
-      <p className="flex flex-wrap gap-x-3 text-xs text-ink-muted">
-        <span>{category ? tr(category) : tr('לפי מילת חיפוש')}</span>
-        <span>{city ? tr(city) : tr('לא צוינה עיר')}</span>
-        <span className="inline-flex items-center gap-1">
+    <li className="flex flex-col gap-3 rounded-xl border border-surface-border bg-surface p-4 shadow-card transition-shadow hover:shadow-lift">
+      <p className="flex flex-wrap items-center gap-2">
+        <span className={cn(CHIP, 'bg-violet-50 text-violet-700')}>
+          <Tag aria-hidden className="h-3.5 w-3.5" />
+          {category ? tr(category) : tr('לפי מילת חיפוש')}
+        </span>
+        <span
+          className={cn(
+            CHIP,
+            city ? 'bg-emerald-50 text-emerald-700' : 'bg-surface-muted text-ink-muted',
+          )}
+        >
+          <MapPin aria-hidden className="h-3.5 w-3.5" />
+          {city ? tr(city) : tr('לא צוינה עיר')}
+        </span>
+        <span className={cn(CHIP, 'bg-sky-50 text-sky-700')}>
           <PostSourceIcon url={lead.url} />
           {lead.sourceName}
         </span>
-        <span>{when}</span>
+        <span className="ms-auto inline-flex items-center gap-1.5 text-xs text-ink-muted">
+          <Clock aria-hidden className="h-3.5 w-3.5 text-amber-500" />
+          {when}
+        </span>
       </p>
       {/* The post is in its writer's language, whatever the app's is. */}
       <p dir="auto" className="whitespace-pre-wrap break-words text-sm text-ink">
@@ -158,16 +194,19 @@ function LeadItem({
         </a>
         {lead.status !== 'saved' && (
           <Button variant="secondary" disabled={busy} onClick={() => onStatus('saved')}>
+            <Bookmark aria-hidden className="h-4 w-4 text-amber-500" />
             {tr('שמירה')}
           </Button>
         )}
         {lead.status !== 'dismissed' && (
           <Button variant="secondary" disabled={busy} onClick={() => onStatus('dismissed')}>
+            <EyeOff aria-hidden className="h-4 w-4 text-rose-500" />
             {tr('לא רלוונטי')}
           </Button>
         )}
         {lead.status !== 'new' && (
           <Button variant="secondary" disabled={busy} onClick={() => onStatus('new')}>
+            <Undo2 aria-hidden className="h-4 w-4 text-sky-500 rtl:-scale-x-100" />
             {tr('החזרה לחדשים')}
           </Button>
         )}
