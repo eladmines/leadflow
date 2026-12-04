@@ -11,7 +11,7 @@ import { formatDateTime, timeAgo } from './api';
 import { LeadSourceIcon } from './SourceIcon';
 
 /** The "תקשורת" tab's channels (D-221), in this order. No call log yet, so no phone. */
-export const COMM_CHANNELS = ['whatsapp', 'email', 'messenger', 'instagram'] as const;
+const COMM_CHANNELS = ['whatsapp', 'email', 'messenger', 'instagram'] as const;
 export type CommChannel = (typeof COMM_CHANNELS)[number];
 
 /** `?channel=` values: the channel names, and "facebook" for Messenger. */

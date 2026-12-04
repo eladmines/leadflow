@@ -45,7 +45,7 @@ export const guestsField: LeadFieldDefinition = {
   max: 500,
   position: 1,
 };
-export const eventDateField: LeadFieldDefinition = {
+const eventDateField: LeadFieldDefinition = {
   ...base,
   id: fieldIds.eventDate,
   label: 'תאריך האירוע',
@@ -64,7 +64,7 @@ export const eventTypeField: LeadFieldDefinition = {
     { id: optionIds.conference, label: 'כנס', archivedAt: at },
   ],
 };
-export const parkingField: LeadFieldDefinition = {
+const parkingField: LeadFieldDefinition = {
   ...base,
   id: fieldIds.parking,
   label: 'חנייה במקום',

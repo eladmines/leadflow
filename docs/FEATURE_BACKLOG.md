@@ -41,6 +41,7 @@ Smallest complete customer journey: **register → onboard → build site → pu
 | F33 | Domain expiry of the existing website, with reminders (D-193) | Medium             | D-094             | F16           | Full pipeline              | **Built** (needs outbound TCP 43 for `.il`)         |
 | F34 | [Custom lead fields](features/F34.md) (D-203)            | High               | F08               | F16           | Full pipeline              | **Built**                                           |
 | F28 | Instagram DMs → conversations and leads (D-187)         | High               | F23, F24, F25     | F16           | Full pipeline                       | **Built**                                           |
+| F36 | [Lead discovery](features/F36.md) (D-237..D-241)       | High               | F08, F16          | —             | Full pipeline              | **Built** (QA, authorised sources open) |
 
 ## Known issues
 

@@ -655,6 +655,74 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/businesses/{business_id}/discovery": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Overview */
+        get: operations["overview_api_v1_businesses__business_id__discovery_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/businesses/{business_id}/discovery/leads": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Leads */
+        get: operations["list_leads_api_v1_businesses__business_id__discovery_leads_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/businesses/{business_id}/discovery/leads/{lead_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** Set Status */
+        patch: operations["set_status_api_v1_businesses__business_id__discovery_leads__lead_id__patch"];
+        trace?: never;
+    };
+    "/api/v1/businesses/{business_id}/discovery/settings": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Update Settings */
+        put: operations["update_settings_api_v1_businesses__business_id__discovery_settings_put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/businesses/{business_id}/domain": {
         parameters: {
             query?: never;
@@ -3028,6 +3096,58 @@ export interface components {
             /** Tablet */
             tablet: number;
         };
+        /** DiscoveryLeadListResponse */
+        DiscoveryLeadListResponse: {
+            /** Leads */
+            leads: components["schemas"]["DiscoveryLeadOut"][];
+        };
+        /** DiscoveryLeadOut */
+        DiscoveryLeadOut: {
+            /** Category */
+            category: string | null;
+            /** City */
+            city: string | null;
+            /** Confidence */
+            confidence: number;
+            /** Id */
+            id: string;
+            /** Matchedat */
+            matchedAt: string;
+            /** Postedat */
+            postedAt: string;
+            /** Sourcename */
+            sourceName: string;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "new" | "saved" | "dismissed";
+            /** Text */
+            text: string;
+            /** Url */
+            url: string;
+        };
+        /** DiscoveryOverviewResponse */
+        DiscoveryOverviewResponse: {
+            /** Activesources */
+            activeSources: number;
+            /** Lastcollectedat */
+            lastCollectedAt: string | null;
+            settings: components["schemas"]["DiscoverySettings"];
+        };
+        /** DiscoverySettings */
+        DiscoverySettings: {
+            /** Areas */
+            areas: string[];
+            /** Categories */
+            categories: string[];
+            /** Enabled */
+            enabled: boolean;
+            /** Excludekeywords */
+            excludeKeywords: string[];
+            /** Keywords */
+            keywords: string[];
+        };
         /** DomainExpiryOut */
         DomainExpiryOut: {
             /** Check */
@@ -3737,7 +3857,7 @@ export interface components {
              * Type
              * @enum {string}
              */
-            type: "lead.new" | "whatsapp.message" | "whatsapp.new_number" | "appointment.booked" | "appointment.cancelled" | "quote.accepted" | "quote.rejected" | "task.due" | "domain.expiring";
+            type: "lead.new" | "whatsapp.message" | "whatsapp.new_number" | "appointment.booked" | "appointment.cancelled" | "quote.accepted" | "quote.rejected" | "task.due" | "domain.expiring" | "discovery.lead";
         };
         /**
          * NotificationPrefs
@@ -4780,6 +4900,28 @@ export interface components {
             serviceAreas?: string[] | null;
             /** Websiteurl */
             websiteUrl?: string | null;
+        };
+        /** UpdateDiscoveryLeadRequest */
+        UpdateDiscoveryLeadRequest: {
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "new" | "saved" | "dismissed";
+        };
+        /**
+         * UpdateDiscoverySettingsRequest
+         * @description What to look for. Whether discovery is on at all is the operator's decision (D-245).
+         */
+        UpdateDiscoverySettingsRequest: {
+            /** Areas */
+            areas: string[];
+            /** Categories */
+            categories: string[];
+            /** Excludekeywords */
+            excludeKeywords: string[];
+            /** Keywords */
+            keywords: string[];
         };
         /**
          * UpdateLeadFieldOption
@@ -6299,6 +6441,141 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ImportCustomersResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    overview_api_v1_businesses__business_id__discovery_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                business_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DiscoveryOverviewResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_leads_api_v1_businesses__business_id__discovery_leads_get: {
+        parameters: {
+            query?: {
+                status?: "new" | "saved" | "dismissed";
+            };
+            header?: never;
+            path: {
+                business_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DiscoveryLeadListResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    set_status_api_v1_businesses__business_id__discovery_leads__lead_id__patch: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                lead_id: string;
+                business_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpdateDiscoveryLeadRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DiscoveryLeadOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    update_settings_api_v1_businesses__business_id__discovery_settings_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                business_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpdateDiscoverySettingsRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DiscoveryOverviewResponse"];
                 };
             };
             /** @description Validation Error */

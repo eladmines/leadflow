@@ -18,12 +18,14 @@ import { conversationsApiPaths } from './conversations';
 import { channelsApiPaths } from './channels';
 import { embedApiPaths } from './embed';
 import { domainApiPaths } from './domain';
+import { discoveryApiPaths } from './discovery';
 
 /**
  * Every API path, grouped by feature. Neither the API nor the web hardcodes path strings.
  * Tenant-scoped paths (F02+) will be functions of `businessId`.
  */
 export const apiPaths = {
+  discovery: discoveryApiPaths,
   auth: authApiPaths,
   businesses: businessApiPaths,
   site: siteApiPaths,

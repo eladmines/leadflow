@@ -116,8 +116,9 @@ class MemoryMessageBus:
 
 
 class RabbitMessageBus:
-    def __init__(self, url: str) -> None:
+    def __init__(self, url: str, streams: tuple[str, ...] = STREAMS) -> None:
         self.url = url
+        self.streams = streams
         self._connection: Any = None
         self._channel: Any = None
 
@@ -127,7 +128,7 @@ class RabbitMessageBus:
 
             self._connection = await aio_pika.connect_robust(self.url)
             self._channel = await self._connection.channel()
-            for stream in STREAMS:
+            for stream in self.streams:
                 await self._channel.declare_queue(
                     stream,
                     durable=True,
@@ -184,7 +185,7 @@ class RabbitMessageBus:
     async def depths(self) -> dict[str, int]:
         channel = await self._open()
         out: dict[str, int] = {}
-        for stream in STREAMS:
+        for stream in self.streams:
             for name in (stream, retry_queue(stream), dead_letter_queue(stream)):
                 queue = await channel.declare_queue(name, passive=True)
                 out[name] = int(queue.declaration_result.message_count or 0)

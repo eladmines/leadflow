@@ -9,7 +9,8 @@ import { useMe } from '../auth/api';
 import { useSignOut } from '../auth/useSignOut';
 import { BusinessSwitcher } from './BusinessSwitcher';
 import { shortcutLabel } from './CommandPalette';
-import { navGroupLabels, navItems, type NavGroup, type NavItem } from './nav';
+import { navGroupLabels, type NavGroup, type NavItem } from './nav';
+import { useNavItems } from './useNavItems';
 import { NotificationBell } from '../notifications/NotificationBell';
 import { tr } from '../../i18n';
 import { LanguageSwitch } from '../../i18n/LanguageSwitch';
@@ -262,9 +263,7 @@ export function Sidebar({
   /** The mobile drawer: adds bell, flags, search and the user, and keeps clear of the close button. */
   inDrawer?: boolean;
 }) {
-  const items = navItems.filter(
-    (i) => !i.comingSoon && (!i.permission || can(business.role, i.permission)),
-  );
+  const items = useNavItems(business).filter((i) => !i.comingSoon);
   // The drawer and the desktop column can both be in the page: keep the label ids apart.
   const uid = useId();
   const sections: { group?: NavGroup; items: NavItem[] }[] = [];

@@ -1,0 +1,80 @@
+import {
+  apiPaths,
+  businessWebPaths,
+  type DiscoveryLead,
+  type DiscoveryOverviewResponse,
+} from '@simplecatch/shared';
+import { screen, waitFor } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import { callsTo, json, me, mockApi, renderApp, testBusiness, testUser } from '../../test/utils';
+
+afterEach(() => vi.unstubAllGlobals());
+
+const id = testBusiness.id;
+const page = businessWebPaths.section(id, 'discovery');
+const leadId = '9d000000-0000-4000-8000-000000000036';
+
+const overview: DiscoveryOverviewResponse = {
+  settings: {
+    enabled: true,
+    categories: ['plumber'],
+    areas: [],
+    keywords: [],
+    excludeKeywords: [],
+  },
+  activeSources: 1,
+  lastCollectedAt: null,
+};
+
+const lead: DiscoveryLead = {
+  id: leadId,
+  status: 'new',
+  text: 'מחפשים אינסטלטור בתל אביב',
+  url: 'https://example.com/p/1',
+  sourceName: 'פורום',
+  category: 'plumber',
+  city: 'tel_aviv',
+  confidence: 0.7,
+  postedAt: '2026-12-04T10:00:00.000Z',
+  matchedAt: '2026-12-04T10:01:00.000Z',
+};
+
+const routes = (role: 'OWNER' | 'EMPLOYEE' = 'OWNER') => ({
+  [`GET ${apiPaths.auth.me}`]: me(testUser),
+  [`GET ${apiPaths.businesses.detail(id)}`]: () =>
+    json(200, { business: { ...testBusiness, role } }),
+  [`GET ${apiPaths.businesses.list}`]: () => json(200, { businesses: [{ ...testBusiness, role }] }),
+  [`GET ${apiPaths.discovery.overview(id)}`]: () => json(200, overview),
+  [`GET ${apiPaths.discovery.leads(id)}`]: () => json(200, { leads: [lead] }),
+  [`PATCH ${apiPaths.discovery.lead(id, leadId)}`]: () => json(200, { ...lead, status: 'saved' }),
+});
+
+describe('lead discovery page', () => {
+  it('shows a match with a link to the original and saves it', async () => {
+    const api = mockApi(routes());
+    renderApp(page);
+    const link = await screen.findByRole('link', { name: 'לפוסט המקורי' });
+    expect(link).toHaveAttribute('href', lead.url);
+    expect(link).toHaveAttribute('rel', expect.stringContaining('noopener'));
+    await userEvent.click(screen.getByRole('button', { name: 'שמירה' }));
+    await waitFor(() =>
+      expect(callsTo(api, 'PATCH', apiPaths.discovery.lead(id, leadId))).toHaveLength(1),
+    );
+  });
+
+  it('is hidden until the operator turns it on', async () => {
+    const off = { ...overview, settings: { ...overview.settings, enabled: false } };
+    mockApi({ ...routes(), [`GET ${apiPaths.discovery.overview(id)}`]: () => json(200, off) });
+    renderApp(page);
+    expect(await screen.findByText('השירות לא מופעל לעסק שלכם')).toBeInTheDocument();
+    expect(screen.queryByRole('link', { name: 'הזדמנויות' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'הגדרות האיתור' })).not.toBeInTheDocument();
+  });
+
+  it('tells an employee they have no access', async () => {
+    mockApi(routes('EMPLOYEE'));
+    renderApp(page);
+    expect(await screen.findByText(/אין לך הרשאה/)).toBeInTheDocument();
+  });
+});

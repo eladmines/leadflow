@@ -42,7 +42,7 @@ export function toRaw(field: Pick<LeadFieldDefinition, 'type'>, stored: unknown)
 }
 
 /** An option's label, archived options included (old values keep their label). */
-export function optionLabel(field: LeadFieldDefinition, optionId: string): string | null {
+function optionLabel(field: LeadFieldDefinition, optionId: string): string | null {
   return field.options.find((o) => o.id === optionId)?.label ?? null;
 }
 

@@ -5,7 +5,7 @@ from functools import lru_cache
 from typing import Annotated, Literal
 from urllib.parse import urlsplit
 
-from pydantic import Field, field_validator, model_validator
+from pydantic import Field, SecretStr, field_validator, model_validator
 from pydantic_settings import BaseSettings, NoDecode, SettingsConfigDict
 
 
@@ -108,6 +108,22 @@ class Settings(BaseSettings):
     AI_MONTHLY_SUGGESTIONS: int = Field(default=300, ge=0)
     # Slice 2 (D-235): "ask your business" questions per business per UTC month. 0 = none.
     AI_MONTHLY_QUESTIONS: int = Field(default=200, ge=0)
+
+    # F36: lead discovery (app/workers/discovery.py). The limits are the cost controls.
+    DISCOVERY_TICK_S: float = Field(default=10, gt=0)
+    DISCOVERY_MAX_INFLIGHT: int = Field(default=5, ge=1)  # collections running at once, all workers
+    DISCOVERY_COLLECT_CONCURRENCY: int = Field(default=2, ge=1)  # per worker process
+    DISCOVERY_CLASSIFY_CONCURRENCY: int = Field(default=2, ge=1)  # per worker process
+    DISCOVERY_MIN_INTERVAL_S: int = Field(default=300, ge=60)  # no source is read more often
+    DISCOVERY_AI: bool = False  # off: keyword rules only, no model calls
+    DISCOVERY_AI_DAILY_CALLS: int = Field(default=500, ge=0)  # per UTC day; then keyword rules
+    DISCOVERY_DAILY_LEADS_PER_BUSINESS: int = Field(default=50, ge=0)
+    DISCOVERY_RETENTION_DAYS: int = Field(default=30, ge=1)
+    # D-244: public Facebook groups through Apify (paid per post). Unset: such sources are unavailable.
+    APIFY_TOKEN: SecretStr | None = None
+    APIFY_MAX_POSTS: int = Field(default=20, ge=1, le=200)  # per run
+    APIFY_MAX_CHARGE_USD: float = Field(default=0.2, gt=0)  # per run
+    APIFY_MIN_INTERVAL_S: int = Field(default=6 * 3600, ge=3600)  # a group is read no more often
 
     @field_validator("WEB_ORIGINS", mode="before")
     @classmethod

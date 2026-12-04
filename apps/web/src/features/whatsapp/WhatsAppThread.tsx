@@ -26,7 +26,7 @@ const timeFmt = new Intl.DateTimeFormat(intlLocale(), { hour: '2-digit', minute:
 export const WHATSAPP_REPLY_ID = 'whatsapp-reply';
 
 /** The channel's name, as the lead page's sub-tabs and the conversation heading show it. */
-export function channelName(channel: Channel) {
+function channelName(channel: Channel) {
   return channel === 'email'
     ? tr('אימייל')
     : channel === 'messenger'

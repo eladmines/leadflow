@@ -15,6 +15,7 @@ import { ResetPasswordPage } from '../features/auth/ResetPasswordPage';
 import { VerifyEmailPage } from '../features/auth/VerifyEmailPage';
 import { AppEntry } from '../features/businesses/AppEntry';
 import { DashboardPage } from '../features/dashboard/DashboardPage';
+import { DiscoveryPage } from '../features/discovery/DiscoveryPage';
 import { SettingsPage } from '../features/settings/SettingsPage';
 import { BillingPage } from '../features/billing/BillingPage';
 import { BusinessLayout } from '../features/shell/BusinessLayout';
@@ -132,6 +133,7 @@ export function AppRoutes() {
         <Route path="customers" element={<CustomersPage />} />
         <Route path="automations" element={<AutomationsPage />} />
         <Route path="ai" element={<AiPage />} />
+        <Route path="discovery" element={<DiscoveryPage />} />
         <Route path="conversations" element={<ConversationsPage />} />
         <Route path="tasks" element={<TasksPage />} />
         <Route path="reports" element={<ReportsPage />} />

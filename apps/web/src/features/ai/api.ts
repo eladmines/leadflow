@@ -15,7 +15,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { apiFetch } from '../../lib/api';
 
 /** F16: the AI assistant's settings, this month's usage and whether the server has AI at all. */
-export const aiOverviewKey = (businessId: string) => ['businesses', businessId, 'ai'] as const;
+const aiOverviewKey = (businessId: string) => ['businesses', businessId, 'ai'] as const;
 
 export function useAiOverview(businessId: string, { enabled = true }: { enabled?: boolean } = {}) {
   return useQuery({

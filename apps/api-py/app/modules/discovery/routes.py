@@ -1,0 +1,35 @@
+"""Lead discovery (F36): registered inside the tenant scope."""
+
+from fastapi import Request
+
+from app.deps import Db, Tenant, require_permission, tenant_router
+from app.modules.discovery import schemas as s
+from app.modules.discovery.service import DiscoveryService
+
+tenant = tenant_router()
+VIEW = [require_permission("discovery.view")]
+MANAGE = [require_permission("discovery.manage")]
+
+
+def _service(request: Request, db: Db) -> DiscoveryService:
+    return DiscoveryService(db, request.app.state.settings)
+
+
+@tenant.get("/discovery", response_model=s.DiscoveryOverviewResponse, dependencies=VIEW)
+async def overview(ctx: Tenant, request: Request, db: Db):
+    return await _service(request, db).overview(ctx)
+
+
+@tenant.put("/discovery/settings", response_model=s.DiscoveryOverviewResponse, dependencies=MANAGE)
+async def update_settings(body: s.UpdateDiscoverySettingsRequest, ctx: Tenant, request: Request, db: Db):
+    return await _service(request, db).update_settings(ctx, body)
+
+
+@tenant.get("/discovery/leads", response_model=s.DiscoveryLeadListResponse, dependencies=VIEW)
+async def list_leads(ctx: Tenant, request: Request, db: Db, status: s.Status = "new"):
+    return await _service(request, db).list_leads(ctx, status)
+
+
+@tenant.patch("/discovery/leads/{lead_id}", response_model=s.DiscoveryLeadOut, dependencies=MANAGE)
+async def set_status(lead_id: str, body: s.UpdateDiscoveryLeadRequest, ctx: Tenant, request: Request, db: Db):
+    return await _service(request, db).set_status(ctx, lead_id, body.status)

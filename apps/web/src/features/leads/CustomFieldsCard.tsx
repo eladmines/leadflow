@@ -228,7 +228,7 @@ export function CustomFieldsPanel({ draft }: { draft: CustomFieldsDraft }) {
 }
 
 /** Values kept from fields since archived, read-only (in "פרטים", D-220); nothing when none. */
-export function ArchivedFieldValues({ lead }: { lead: Lead }) {
+function ArchivedFieldValues({ lead }: { lead: Lead }) {
   const business = useCurrentBusiness();
   const fields = useLeadFields(business.id);
   const values: CustomFieldValues = lead.customFields ?? {};

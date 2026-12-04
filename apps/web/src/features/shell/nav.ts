@@ -8,6 +8,7 @@ import {
   LayoutDashboard,
   ListTodo,
   MessageCircle,
+  Radar,
   Settings,
   Users,
   UsersRound,
@@ -94,6 +95,15 @@ export const navItems: NavItem[] = [
     group: 'sales',
     label: tr('עוזר AI'),
     icon: Sparkles,
+  },
+  // F36: opportunities found in public posts.
+  {
+    segment: 'discovery',
+    color: { icon: 'text-sky-500', tile: 'bg-sky-500' },
+    group: 'sales',
+    label: tr('הזדמנויות'),
+    icon: Radar,
+    permission: 'discovery.view',
   },
   {
     segment: 'tasks',

@@ -16,7 +16,7 @@ import { apiFetch } from '../../lib/api';
  */
 const lf = apiPaths.leadFields;
 
-export const leadFieldsQueryKey = (businessId: string) =>
+const leadFieldsQueryKey = (businessId: string) =>
   ['businesses', businessId, 'leadFields'] as const;
 
 export function useLeadFields(businessId: string, enabled = true) {
