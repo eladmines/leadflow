@@ -185,7 +185,7 @@ describe('tasks page', () => {
       [`PATCH ${tp.task(id, t.id)}`]: () => json(200, { task: { ...t, status: 'DONE' } }),
     });
     const { user } = renderApp(tasksPath);
-    await user.click(await screen.findByRole('checkbox', { name: 'סימון כבוצעה: לשלוח הצעה' }));
+    await user.click(await screen.findByRole('button', { name: 'סימון כבוצעה: לשלוח הצעה' }));
     await waitFor(() =>
       expect(callsTo(fetchMock, 'PATCH', tp.task(id, t.id))).toEqual([{ status: 'DONE' }]),
     );

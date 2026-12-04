@@ -37,6 +37,7 @@ import {
   useRevokeInvite,
 } from './api';
 import { tr } from '../../i18n';
+import { useConfirm } from '../../components/ui/ConfirmDialog';
 
 /** Table-like columns on wide screens (D-236). */
 const ROW =
@@ -222,6 +223,7 @@ export function TeamPage() {
   const invitations = useInvitations(business.id, manage);
   const resend = useResendInvite(business.id);
   const revoke = useRevokeInvite(business.id);
+  const { ask, dialog } = useConfirm();
   const [inviteOpen, setInviteOpen] = useState(false);
 
   return (
@@ -230,6 +232,7 @@ export function TeamPage() {
         aria-label={tr('צוות')}
         className="overflow-hidden rounded-2xl border border-surface-border bg-surface shadow-card"
       >
+        {dialog}
         <PageHeader
           inPanel
           title={tr('צוות')}
@@ -333,7 +336,14 @@ export function TeamPage() {
                         variant="ghost"
                         size="sm"
                         loading={revoke.isPending && revoke.variables === inv.id}
-                        onClick={() => revoke.mutate(inv.id)}
+                        onClick={() =>
+                          ask({
+                            title: tr('לבטל את ההזמנה של {0}?', inv.email),
+                            body: tr('הקישור שנשלח באימייל יפסיק לעבוד.'),
+                            confirmLabel: tr('ביטול ההזמנה'),
+                            onConfirm: () => revoke.mutate(inv.id),
+                          })
+                        }
                         aria-label={tr('ביטול ההזמנה של {0}', inv.email)}
                       >
                         {tr('ביטול')}

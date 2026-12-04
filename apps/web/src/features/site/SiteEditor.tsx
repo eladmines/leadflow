@@ -64,6 +64,7 @@ import { SiteOptionsDialog } from './SiteOptionsDialog';
 import { SectionForm } from './SectionForm';
 import { useDraftAutosave, type Draft, type SaveState } from './useDraftAutosave';
 import { tr } from '../../i18n';
+import { useConfirm } from '../../components/ui/ConfirmDialog';
 
 type Tab = 'sections' | 'design' | 'seo';
 
@@ -256,7 +257,7 @@ export function SiteEditor({
   const [bizOpen, setBizOpen] = useState(false);
   const [imagePick, setImagePick] = useState<{ id: string; path: string } | null>(null);
   /** On-page list controls (D-072): add a blank item, move one, or delete it. */
-  const itemAction = (id: string, action: 'add' | 'up' | 'down' | 'del', n: number) =>
+  const runItemAction = (id: string, action: 'add' | 'up' | 'down' | 'del', n: number) =>
     setDraft((d) =>
       onAllPages(d, (ss) =>
         ss.map((s) => {
@@ -279,6 +280,11 @@ export function SiteEditor({
         }),
       ),
     );
+  const { ask, dialog: confirmDialog } = useConfirm();
+  const itemAction: typeof runItemAction = (id, action, n) => {
+    if (action !== 'del') return runItemAction(id, action, n);
+    ask({ title: tr('למחוק את הפריט?'), onConfirm: () => runItemAction(id, action, n) });
+  };
   /** Adds a section at the end of the current page and opens it. */
   const addSectionAtEnd = (type: SectionType) => {
     const added = newSection(type, newId(), language);
@@ -980,6 +986,7 @@ export function SiteEditor({
                 </p>
               )}
             </div>
+            {confirmDialog}
             <div className="h-[70vh] min-h-[480px] lg:h-[calc(100vh-12rem)]">
               {editable ? (
                 <EditablePreview

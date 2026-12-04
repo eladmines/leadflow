@@ -65,7 +65,7 @@ test('a follow-up task from a lead goes overdue, gets done, and shows in the lea
   await expect(overdue).toContainText('להתקשר לגבי הטיפול');
   await expect(overdue.getByRole('link', { name: 'אבי כהן' })).toBeVisible();
   // Ticking moves it straight to the (collapsed) done group, so click and check the outcome.
-  await overdue.getByRole('checkbox', { name: 'סימון כבוצעה: להתקשר לגבי הטיפול' }).click();
+  await overdue.getByRole('button', { name: 'סימון כבוצעה: להתקשר לגבי הטיפול' }).click();
   await expect(page.getByRole('heading', { name: 'אין משימות פתוחות' })).toBeVisible();
 
   await page.goto(`/b/${id}/leads/${leadId}`);
@@ -91,7 +91,7 @@ test('completing a task in the tasks tab leaves the next one', async ({ page }) 
   await page.goto(`/b/${id}/leads/${leadId}?tab=tasks`);
   const panel = page.getByRole('tabpanel');
   await expect(panel).toContainText('להתקשר');
-  await panel.getByRole('checkbox', { name: 'סימון כבוצעה: להתקשר' }).click();
+  await panel.getByRole('button', { name: 'סימון כבוצעה: להתקשר' }).click();
   await expect(page.getByRole('tab', { name: 'משימות, 1 פתוחות' })).toBeVisible();
   await expect(panel).toContainText('לשלוח הצעה');
 });

@@ -146,6 +146,7 @@ export const enPart3: Record<string, string> = {
   מועד: 'Due',
   'אחראי למשימה': 'Assignee',
   'החזרה לפתוחה': 'Reopen',
+  בוצע: 'Done',
   'סימון כבוצעה': 'Mark as done',
   '· באיחור': '· overdue',
   'מחיקת המשימה: {0}': 'Delete task: {0}',

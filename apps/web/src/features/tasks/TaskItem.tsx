@@ -1,21 +1,23 @@
 import { businessWebPaths, isOverdue, type Task } from '@simplecatch/shared';
-import { AlarmClock, Pencil, Trash2, UserRound } from 'lucide-react';
+import { AlarmClock, Check, Pencil, RotateCcw, Trash2, UserRound } from 'lucide-react';
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
+import { Button } from '../../components/ui';
 import { cn } from '../../lib/cn';
 import { dueLabel, useDeleteTask, useUpdateTask } from './api';
 import { EditTaskDialog } from './EditTaskDialog';
 import { AutoBadge, SubjectChip } from './subject';
 import { tr } from '../../i18n';
+import { useConfirm } from '../../components/ui/ConfirmDialog';
 
 /** Column widths shared by the header and the rows of the Tasks page. */
 export const TASK_ROW =
-  'lg:grid lg:grid-cols-[minmax(0,1fr)_12rem_14rem_10rem_9rem] lg:items-stretch';
+  'lg:grid lg:grid-cols-[minmax(0,1fr)_12rem_14rem_10rem_13rem] lg:items-stretch';
 const CELL =
   'lg:flex lg:min-h-10 lg:items-center lg:border-s lg:border-surface-border lg:px-3 lg:ps-9';
 
 /**
- * One task row: tick to complete, due time (red when overdue), lead link, its quote or appointment
+ * One task row: a button to complete, due time (red when overdue), lead link, its quote or appointment
  * (F35), an "automatic" badge, assignee, delete.
  */
 export function TaskItem({
@@ -38,6 +40,7 @@ export function TaskItem({
   const update = useUpdateTask(businessId);
   const remove = useDeleteTask(businessId);
   const [editing, setEditing] = useState(false);
+  const { ask, dialog } = useConfirm();
   const done = task.status === 'DONE';
   const late = isOverdue(task);
 
@@ -76,23 +79,26 @@ export function TaskItem({
     </span>
   );
 
-  const checkbox = (
-    <input
-      type="checkbox"
-      checked={done}
-      onChange={() => update.mutate({ id: task.id, body: { status: done ? 'OPEN' : 'DONE' } })}
+  const toggle = (
+    <Button
+      size="sm"
+      className="shrink-0"
+      onClick={() => update.mutate({ id: task.id, body: { status: done ? 'OPEN' : 'DONE' } })}
       aria-label={`${done ? tr('החזרה לפתוחה') : tr('סימון כבוצעה')}: ${task.title}`}
       title={done ? tr('החזרה לפתוחה') : tr('סימון כבוצעה')}
-      className={cn(
-        'h-4 w-4 shrink-0 cursor-pointer rounded accent-brand-600',
-        !columns && 'mt-0.5',
+    >
+      {done ? (
+        <RotateCcw aria-hidden className="h-3.5 w-3.5" />
+      ) : (
+        <Check aria-hidden className="h-3.5 w-3.5" />
       )}
-    />
+      {done ? tr('החזרה') : tr('בוצע')}
+    </Button>
   );
 
   const actions = (
     <>
-      {columns && checkbox}
+      {toggle}
       <button
         type="button"
         onClick={() => setEditing(true)}
@@ -103,7 +109,12 @@ export function TaskItem({
       </button>
       <button
         type="button"
-        onClick={() => remove.mutate(task.id)}
+        onClick={() =>
+          ask({
+            title: tr('למחוק את המשימה "{0}"?', task.title),
+            onConfirm: () => remove.mutate(task.id),
+          })
+        }
         aria-label={tr('מחיקת המשימה: {0}', task.title)}
         className={cn(
           'flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-ink-subtle hover:bg-surface-sunken hover:text-danger-600',
@@ -122,7 +133,6 @@ export function TaskItem({
         columns ? cn(TASK_ROW, 'px-4 py-2.5 hover:bg-surface-muted lg:py-0') : 'py-3',
       )}
     >
-      {!columns && checkbox}
       {columns ? (
         <div className="min-w-0 flex-1 lg:contents">
           <div className="min-w-0 lg:flex lg:flex-col lg:justify-center lg:py-2">
@@ -155,6 +165,7 @@ export function TaskItem({
       ) : (
         actions
       )}
+      {dialog}
       {editing && <EditTaskDialog task={task} open onOpenChange={setEditing} />}
     </li>
   );

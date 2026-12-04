@@ -23,6 +23,7 @@ import { errorMessage } from '../auth/serverErrors';
 import { formatDateTime, timeAgo } from '../leads/api';
 import { useClassify, useConversation, useConversations, useMarkRead, useReply } from './api';
 import { messageBody } from '../../lib/messageBody';
+import { useConfirm } from '../../components/ui/ConfirmDialog';
 
 /** WhatsApp green, Facebook blue: the channel's colour on its chip and dot. */
 const CHANNEL_STYLE: Record<Channel, { label: string; chip: string; dot: string }> = {
@@ -295,6 +296,7 @@ function ConversationPane({
   const markRead = useMarkRead(businessId);
   const reply = useReply(businessId, id);
   const classify = useClassify(businessId, id);
+  const { ask, dialog } = useConfirm();
   const form = useForm<SendWhatsAppRequest>({
     resolver: zodResolver(sendWhatsAppRequestSchema),
     defaultValues: { text: '' },
@@ -335,6 +337,7 @@ function ConversationPane({
 
   return (
     <section aria-labelledby={`convo-${id}`} className="flex min-h-0 flex-1 flex-col">
+      {dialog}
       <header className="flex flex-wrap items-center gap-2 border-b border-surface-border p-3">
         <BackButton onBack={onBack} />
         <div className="min-w-0 flex-1">
@@ -427,7 +430,14 @@ function ConversationPane({
                 size="sm"
                 variant="secondary"
                 loading={classify.isPending}
-                onClick={() => classify.mutate('PERSONAL')}
+                onClick={() =>
+                  ask({
+                    title: tr('לסמן כפרטי?'),
+                    body: tr('ההודעות יימחקו, והודעות הבאות מהשולח לא ייכנסו למערכת.'),
+                    confirmLabel: tr('מחיקה והתעלמות'),
+                    onConfirm: () => classify.mutate('PERSONAL'),
+                  })
+                }
               >
                 {tr('פרטי, להתעלם')}
               </Button>

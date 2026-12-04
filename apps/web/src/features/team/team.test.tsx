@@ -125,6 +125,12 @@ describe('team page (owner)', () => {
     expect(within(list).getByText('noa@example.com')).toBeInTheDocument();
     await user.click(within(list).getByRole('button', { name: 'שליחה שוב' }));
     await user.click(within(list).getByRole('button', { name: 'ביטול ההזמנה של noa@example.com' }));
+    // A warning pops up first; nothing is deleted until it is confirmed.
+    const warning = await screen.findByRole('dialog', {
+      name: 'לבטל את ההזמנה של noa@example.com?',
+    });
+    expect(callsTo(fetchMock, 'DELETE', tp.invitation(id, pendingInvite.id))).toHaveLength(0);
+    await user.click(within(warning).getByRole('button', { name: 'ביטול ההזמנה' }));
     await waitFor(() =>
       expect(callsTo(fetchMock, 'DELETE', tp.invitation(id, pendingInvite.id))).toHaveLength(1),
     );

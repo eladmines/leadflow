@@ -58,12 +58,43 @@ describe('lead discovery page', () => {
     expect(link).toHaveAttribute('href', lead.url);
     expect(link).toHaveAttribute('rel', expect.stringContaining('noopener'));
     expect(
-      screen.getByText('פורום').closest('li')!.querySelector('[data-source="web"]'),
+      screen.getByText('פורום').closest('tr')!.querySelector('[data-source="web"]'),
     ).not.toBeNull();
     await userEvent.click(screen.getByRole('button', { name: 'שמירה' }));
     await waitFor(() =>
       expect(callsTo(api, 'PATCH', apiPaths.discovery.lead(id, leadId))).toHaveLength(1),
     );
+  });
+
+  it('sorts by any column, keeping posts without a city last', async () => {
+    const other = {
+      ...lead,
+      id: '9d000000-0000-4000-8000-000000000037',
+      city: null,
+      text: 'בלי עיר',
+    };
+    const haifa = {
+      ...lead,
+      id: '9d000000-0000-4000-8000-000000000038',
+      city: 'haifa',
+      text: 'מחיפה',
+    };
+    mockApi({
+      ...routes(),
+      [`GET ${apiPaths.discovery.leads(id)}`]: () => json(200, { leads: [lead, other, haifa] }),
+    });
+    renderApp(page);
+    const sortByCity = await screen.findByRole('button', { name: 'עיר' });
+    const texts = () =>
+      screen
+        .getAllByRole('row')
+        .slice(1)
+        .map((r) => r.querySelector('p')!.textContent);
+    await userEvent.click(sortByCity);
+    expect(texts()).toEqual(['מחיפה', lead.text, 'בלי עיר']);
+    expect(sortByCity.closest('th')).toHaveAttribute('aria-sort', 'ascending');
+    await userEvent.click(sortByCity);
+    expect(texts()).toEqual([lead.text, 'מחיפה', 'בלי עיר']);
   });
 
   it('is hidden until the operator turns it on', async () => {

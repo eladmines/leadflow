@@ -2,6 +2,7 @@ import { ArrowDown, ArrowUp, Plus, Trash2 } from 'lucide-react';
 import { SITE_LIMITS } from '@simplecatch/shared';
 import { Button, Field, Textarea } from '../../components/ui';
 import { tr } from '../../i18n';
+import { useConfirm } from '../../components/ui/ConfirmDialog';
 
 interface ItemField<T> {
   key: keyof T & string;
@@ -31,6 +32,7 @@ export function ItemsEditor<T extends Record<string, string>>({
   itemName: (n: number) => string;
   addLabel: string;
 }) {
+  const { ask, dialog } = useConfirm();
   const set = (i: number, patch: Partial<T>) =>
     onChange(items.map((it, j) => (j === i ? { ...it, ...patch } : it)));
   const move = (i: number, d: -1 | 1) => {
@@ -41,6 +43,7 @@ export function ItemsEditor<T extends Record<string, string>>({
 
   return (
     <div className="flex flex-col gap-3">
+      {dialog}
       <ol className="flex flex-col gap-3">
         {items.map((item, i) => (
           <li key={i} className="rounded-2xl border border-surface-border bg-surface-muted/60 p-3">
@@ -69,7 +72,12 @@ export function ItemsEditor<T extends Record<string, string>>({
                   <button
                     type="button"
                     className={iconBtn}
-                    onClick={() => onChange(items.filter((_, j) => j !== i))}
+                    onClick={() =>
+                      ask({
+                        title: tr('למחוק את {0}?', itemName(i + 1)),
+                        onConfirm: () => onChange(items.filter((_, j) => j !== i)),
+                      })
+                    }
                     aria-label={tr('מחיקת {0}', itemName(i + 1))}
                   >
                     <Trash2 aria-hidden className="h-4 w-4" />

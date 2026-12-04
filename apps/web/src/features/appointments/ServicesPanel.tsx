@@ -6,6 +6,7 @@ import { shekel } from '../leads/api';
 import { useCurrentBusiness } from '../shell/CurrentBusiness';
 import { useDeleteService, useSaveService, useServices } from './api';
 import { tr } from '../../i18n';
+import { useConfirm } from '../../components/ui/ConfirmDialog';
 
 /** Owners/managers define the services customers book (name, duration, optional price). */
 export function ServicesPanel() {
@@ -13,6 +14,7 @@ export function ServicesPanel() {
   const services = useServices(business.id);
   const save = useSaveService(business.id);
   const remove = useDeleteService(business.id);
+  const { ask, dialog } = useConfirm();
   const [name, setName] = useState('');
   const [duration, setDuration] = useState('30');
   const [price, setPrice] = useState('');
@@ -36,6 +38,7 @@ export function ServicesPanel() {
 
   return (
     <Card className="flex flex-col gap-4">
+      {dialog}
       <div>
         <h2 className="text-base font-semibold text-ink">{tr('שירותים')}</h2>
         <p className="text-sm text-ink-muted">{tr('מה אפשר לקבוע אצלכם, וכמה זמן זה לוקח.')}</p>
@@ -62,7 +65,14 @@ export function ServicesPanel() {
                   size="sm"
                   variant="ghost"
                   aria-label={tr('הסרת {0}', s.name)}
-                  onClick={() => remove.mutate(s.id)}
+                  onClick={() =>
+                    ask({
+                      title: tr('להסיר את השירות "{0}"?', s.name),
+                      body: tr('לא יהיה אפשר לקבוע אותו יותר.'),
+                      confirmLabel: tr('הסרה'),
+                      onConfirm: () => remove.mutate(s.id),
+                    })
+                  }
                 >
                   {tr('הסרה')}
                 </Button>

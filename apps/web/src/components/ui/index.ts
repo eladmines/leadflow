@@ -17,6 +17,7 @@ export { Select } from './Select';
 export { SelectMenu } from './SelectMenu';
 export { Textarea } from './Textarea';
 export { DialogShell } from './DialogShell';
+export { useConfirm } from './ConfirmDialog';
 export { PhoneField, browserCountry } from './PhoneField';
 export { Switch } from './Switch';
 export { EmojiTextarea } from './EmojiTextarea';

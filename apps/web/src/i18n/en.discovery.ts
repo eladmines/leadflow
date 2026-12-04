@@ -52,4 +52,6 @@ export const enDiscovery: Record<string, string> = {
   עפולה: 'Afula',
   טבריה: 'Tiberias',
   אילת: 'Eilat',
+  פוסט: 'Post',
+  פחות: 'Less',
 };

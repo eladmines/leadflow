@@ -8,20 +8,27 @@ import {
   type Industry,
 } from '@simplecatch/shared';
 import {
+  ArrowDown,
+  ArrowUp,
+  ArrowUpDown,
   Bookmark,
   Clock,
+  Compass,
   ExternalLink,
   EyeOff,
   MapPin,
   Radar,
+  Settings2,
   SlidersHorizontal,
   Sparkles,
   Tag,
+  Type,
   Undo2,
   type LucideIcon,
 } from 'lucide-react';
-import { useState, type ReactNode } from 'react';
-import { Alert, Button, buttonClasses, EmptyState, Spinner } from '../../components/ui';
+import { useState, type Dispatch, type ReactNode, type SetStateAction } from 'react';
+import { Alert, Button, EmptyState, Spinner } from '../../components/ui';
+import { HeadCell } from '../../components/ui/tableHead';
 import { intlLocale, tr } from '../../i18n';
 import { cn } from '../../lib/cn';
 import { errorMessage } from '../auth/serverErrors';
@@ -46,6 +53,7 @@ export function DiscoveryPage() {
   const overview = useDiscoveryOverview(business.id, allowed);
   const [status, setStatus] = useState<DiscoveryStatus>('new');
   const [showSettings, setShowSettings] = useState(false);
+  const [sort, setSort] = useState<Sort>({ key: 'posted', dir: 'desc' });
 
   if (!allowed) return <NoPermission what={tr('הזדמנויות')} />;
   // Turned on per business by the operator (D-245).
@@ -103,7 +111,9 @@ export function DiscoveryPage() {
           )}
         </>
       )}
-      {overview.data && <LeadList businessId={business.id} status={status} />}
+      {overview.data && (
+        <LeadList businessId={business.id} status={status} sort={sort} setSort={setSort} />
+      )}
     </PagePanel>
   );
 }
@@ -149,7 +159,17 @@ function StatusTab({
   );
 }
 
-function LeadList({ businessId, status }: { businessId: string; status: DiscoveryStatus }) {
+function LeadList({
+  businessId,
+  status,
+  sort,
+  setSort,
+}: {
+  businessId: string;
+  status: DiscoveryStatus;
+  sort: Sort;
+  setSort: Dispatch<SetStateAction<Sort>>;
+}) {
   const list = useDiscoveryLeads(businessId, status, true);
   const update = useSetDiscoveryStatus(businessId);
 
@@ -158,32 +178,121 @@ function LeadList({ businessId, status }: { businessId: string; status: Discover
   if (!list.data.leads.length) {
     return <EmptyState bare icon={Radar} title={tr('אין כאן פוסטים כרגע')} />;
   }
+  const rows = sortLeads(list.data.leads, sort);
+  const toggleSort = (key: SortKey) =>
+    setSort((cur) => ({
+      key,
+      // A second press turns the order around; dates start from the newest.
+      dir:
+        cur.key === key ? (cur.dir === 'asc' ? 'desc' : 'asc') : key === 'posted' ? 'desc' : 'asc',
+    }));
   return (
     <>
       {update.isError && <Alert tone="danger">{errorMessage(update.error)}</Alert>}
-      <ul className="flex flex-col gap-3">
-        {list.data.leads.map((lead) => (
-          <LeadItem
-            key={lead.id}
-            lead={lead}
-            busy={update.isPending}
-            onStatus={(next) => update.mutate({ id: lead.id, status: next })}
-          />
-        ))}
-      </ul>
+      {/* A table on wide screens; on a phone every row stacks and the titles become sort buttons. */}
+      <div className="-mx-4 -mb-4 border-t border-surface-border sm:-mx-5 sm:-mb-5">
+        <table className="block w-full text-sm lg:table lg:table-fixed">
+          <thead className="block border-b border-surface-border bg-surface-muted text-ink-muted lg:table-header-group">
+            <tr className="flex flex-wrap lg:table-row">
+              {COLUMNS.map(({ key, label, icon, width }) => (
+                <th
+                  key={key}
+                  scope="col"
+                  aria-sort={
+                    sort.key === key ? (sort.dir === 'asc' ? 'ascending' : 'descending') : undefined
+                  }
+                  className={cn('px-3 py-2 text-start font-medium', width)}
+                >
+                  <button
+                    type="button"
+                    onClick={() => toggleSort(key)}
+                    className="flex items-center gap-1 rounded hover:text-ink focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-400"
+                  >
+                    <HeadCell icon={icon}>{label}</HeadCell>
+                    {sort.key !== key ? (
+                      <ArrowUpDown aria-hidden className="h-3.5 w-3.5 shrink-0 opacity-40" />
+                    ) : sort.dir === 'asc' ? (
+                      <ArrowUp aria-hidden className="h-3.5 w-3.5 shrink-0 text-brand-600" />
+                    ) : (
+                      <ArrowDown aria-hidden className="h-3.5 w-3.5 shrink-0 text-brand-600" />
+                    )}
+                  </button>
+                </th>
+              ))}
+              <th
+                scope="col"
+                className="hidden w-36 px-3 py-2 text-start font-medium lg:table-cell"
+              >
+                <HeadCell icon={Settings2}>{tr('פעולות')}</HeadCell>
+              </th>
+            </tr>
+          </thead>
+          <tbody className="block divide-y divide-surface-border lg:table-row-group">
+            {rows.map((lead) => (
+              <LeadRow
+                key={lead.id}
+                lead={lead}
+                busy={update.isPending}
+                onStatus={(next) => update.mutate({ id: lead.id, status: next })}
+              />
+            ))}
+          </tbody>
+        </table>
+      </div>
     </>
   );
 }
 
-function Fact({ children }: { children: ReactNode }) {
-  return <li className="flex items-center gap-2 break-words">{children}</li>;
-}
+type SortKey = 'text' | 'category' | 'city' | 'source' | 'posted';
+type Sort = { key: SortKey; dir: 'asc' | 'desc' };
+
+const COLUMNS: { key: SortKey; label: string; icon: LucideIcon; width?: string }[] = [
+  { key: 'text', label: tr('פוסט'), icon: Type },
+  { key: 'category', label: tr('תחום'), icon: Tag, width: 'lg:w-40' },
+  { key: 'city', label: tr('עיר'), icon: MapPin, width: 'lg:w-32' },
+  { key: 'source', label: tr('מקור'), icon: Compass, width: 'lg:w-40' },
+  { key: 'posted', label: tr('פורסם'), icon: Clock, width: 'lg:w-36' },
+];
 
 /** A group that was added without a name shows as its number, which tells the reader nothing. */
 const sourceLabel = (name: string) =>
   /^Facebook group \d+$/i.test(name) ? tr('קבוצת פייסבוק') : name;
+const categoryLabel = (lead: DiscoveryLead) => {
+  const label = lead.category && industryLabels[lead.category as Industry];
+  return label ? tr(label) : tr('לפי מילת חיפוש');
+};
+const cityLabel = (lead: DiscoveryLead) => {
+  const label = lead.city && discoveryCityLabels[lead.city as DiscoveryCity];
+  return label ? tr(label) : '';
+};
 
-function LeadItem({
+const sortValue: Record<SortKey, (lead: DiscoveryLead) => string> = {
+  text: (l) => l.text,
+  category: categoryLabel,
+  city: cityLabel,
+  source: (l) => sourceLabel(l.sourceName),
+  posted: (l) => l.postedAt,
+};
+
+/** By the words shown; rows without a value (no city) stay at the end in both directions. */
+function sortLeads(leads: DiscoveryLead[], { key, dir }: Sort) {
+  const value = sortValue[key];
+  const sign = dir === 'asc' ? 1 : -1;
+  return [...leads].sort((a, b) => {
+    const x = value(a);
+    const y = value(b);
+    if (!x || !y) return x ? -1 : y ? 1 : 0;
+    return sign * x.localeCompare(y, intlLocale());
+  });
+}
+
+/** Posts longer than this are cut to two lines, with a button to read the rest. */
+const LONG_POST = 140;
+const CELL = 'lg:table-cell lg:px-3 lg:py-2.5 lg:align-top';
+const iconAction =
+  'flex h-8 w-8 shrink-0 items-center justify-center rounded-lg hover:bg-surface-sunken focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-400 disabled:opacity-40';
+
+function LeadRow({
   lead,
   busy,
   onStatus,
@@ -192,79 +301,91 @@ function LeadItem({
   busy: boolean;
   onStatus: (status: DiscoveryStatus) => void;
 }) {
+  const [open, setOpen] = useState(false);
+  const long = lead.text.length > LONG_POST || lead.text.split('\n').length > 2;
   const when = new Intl.DateTimeFormat(intlLocale(), {
     dateStyle: 'medium',
     timeStyle: 'short',
   }).format(new Date(lead.postedAt));
-  const category = lead.category && industryLabels[lead.category as Industry];
-  const city = lead.city && discoveryCityLabels[lead.city as DiscoveryCity];
+  const action = (label: string, onClick: () => void, icon: ReactNode) => (
+    <button
+      type="button"
+      aria-label={label}
+      title={label}
+      disabled={busy}
+      onClick={onClick}
+      className={iconAction}
+    >
+      {icon}
+    </button>
+  );
   return (
-    <li className="flex flex-col gap-3 rounded-xl border border-surface-border bg-surface p-4 shadow-card transition-shadow hover:shadow-lift sm:flex-row sm:gap-5">
-      {/* The facts in a column of their own, above the post on a phone. */}
-      <ul className="flex shrink-0 flex-col gap-2 text-sm text-ink-muted sm:w-56 sm:border-e sm:border-surface-border sm:pe-4">
-        <Fact>
-          <Tag aria-hidden className="h-4 w-4 shrink-0 text-violet-500" />
-          <span>
-            <span className="font-medium text-ink">{tr('תחום')}:</span>{' '}
-            {category ? tr(category) : tr('לפי מילת חיפוש')}
-          </span>
-        </Fact>
-        <Fact>
-          <MapPin aria-hidden className="h-4 w-4 shrink-0 text-emerald-600" />
-          <span>
-            <span className="font-medium text-ink">{tr('עיר')}:</span>{' '}
-            {city ? tr(city) : tr('לא צוינה עיר')}
-          </span>
-        </Fact>
-        <Fact>
-          <PostSourceIcon url={lead.url} />
-          <span className="min-w-0">
-            <span className="font-medium text-ink">{tr('מקור')}:</span>{' '}
-            <span>{sourceLabel(lead.sourceName)}</span>
-          </span>
-        </Fact>
-      </ul>
-      <div className="flex min-w-0 flex-1 flex-col gap-3">
-        {/* When it was posted: the top corner at the far side from the facts. */}
-        <p className="flex items-center gap-1.5 self-end text-xs italic text-ink-subtle">
-          <Clock aria-hidden className="h-3.5 w-3.5 shrink-0" />
-          <span className="sr-only">{tr('פורסם')}:</span>
-          <time dateTime={lead.postedAt}>{when}</time>
-        </p>
+    <tr className="flex flex-wrap items-center gap-x-3 gap-y-1 px-4 py-3 hover:bg-surface-muted lg:table-row lg:p-0">
+      <td className={cn('w-full lg:ps-5', CELL)}>
         {/* The post is in its writer's language, whatever the app's is. */}
-        <p dir="auto" className="whitespace-pre-wrap break-words text-sm text-ink">
+        <p
+          dir="auto"
+          className={cn(
+            'whitespace-pre-wrap break-words text-ink',
+            long && !open && 'line-clamp-2',
+          )}
+        >
           {lead.text}
         </p>
-        <div className="mt-auto flex flex-wrap justify-end gap-2">
+        {long && (
+          <button
+            type="button"
+            aria-expanded={open}
+            onClick={() => setOpen((v) => !v)}
+            className="text-xs font-medium text-brand-700 hover:underline"
+          >
+            {open ? tr('פחות') : tr('עוד')}
+          </button>
+        )}
+      </td>
+      <td className={cn('text-ink-muted', CELL)}>{categoryLabel(lead)}</td>
+      <td className={cn('text-ink-muted', CELL)}>{cityLabel(lead) || tr('לא צוינה עיר')}</td>
+      <td className={cn('break-words text-ink-muted', CELL)}>
+        <span className="inline-flex items-center gap-1.5">
+          <PostSourceIcon url={lead.url} />
+          <span>{sourceLabel(lead.sourceName)}</span>
+        </span>
+      </td>
+      <td className={cn('text-ink-muted', CELL)}>
+        <time dateTime={lead.postedAt}>{when}</time>
+      </td>
+      <td className={cn('w-full', CELL)}>
+        <div className="flex items-center gap-1">
           <a
             href={lead.url}
             target="_blank"
             rel="noopener noreferrer nofollow"
-            className={buttonClasses()}
+            aria-label={tr('לפוסט המקורי')}
+            title={tr('לפוסט המקורי')}
+            className={cn(iconAction, 'text-ink-muted')}
           >
             <ExternalLink aria-hidden className="h-4 w-4" />
-            {tr('לפוסט המקורי')}
           </a>
-          {lead.status !== 'saved' && (
-            <Button variant="secondary" disabled={busy} onClick={() => onStatus('saved')}>
-              <Bookmark aria-hidden className="h-4 w-4 !text-amber-500" />
-              {tr('שמירה')}
-            </Button>
-          )}
-          {lead.status !== 'dismissed' && (
-            <Button variant="secondary" disabled={busy} onClick={() => onStatus('dismissed')}>
-              <EyeOff aria-hidden className="h-4 w-4 !text-rose-500" />
-              {tr('לא רלוונטי')}
-            </Button>
-          )}
-          {lead.status !== 'new' && (
-            <Button variant="secondary" disabled={busy} onClick={() => onStatus('new')}>
-              <Undo2 aria-hidden className="h-4 w-4 !text-sky-500 rtl:-scale-x-100" />
-              {tr('החזרה לחדשים')}
-            </Button>
-          )}
+          {lead.status !== 'saved' &&
+            action(
+              tr('שמירה'),
+              () => onStatus('saved'),
+              <Bookmark aria-hidden className="h-4 w-4 text-amber-500" />,
+            )}
+          {lead.status !== 'dismissed' &&
+            action(
+              tr('לא רלוונטי'),
+              () => onStatus('dismissed'),
+              <EyeOff aria-hidden className="h-4 w-4 text-rose-500" />,
+            )}
+          {lead.status !== 'new' &&
+            action(
+              tr('החזרה לחדשים'),
+              () => onStatus('new'),
+              <Undo2 aria-hidden className="h-4 w-4 text-sky-500 rtl:-scale-x-100" />,
+            )}
         </div>
-      </div>
-    </li>
+      </td>
+    </tr>
   );
 }

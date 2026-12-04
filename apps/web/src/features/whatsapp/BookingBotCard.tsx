@@ -32,6 +32,7 @@ import { useCurrentBusiness } from '../shell/CurrentBusiness';
 import { tr } from '../../i18n';
 import { errorMessage } from '../auth/serverErrors';
 import { useBotSettings, useShowcaseVideo, useUpdateBotSettings } from './api';
+import { useConfirm } from '../../components/ui/ConfirmDialog';
 
 /**
  * Booking bot settings (D-102): on/off, how customers book, and whether bookings are confirmed
@@ -199,12 +200,14 @@ function ShowcaseVideo({
   video: { sizeBytes: number } | null;
 }) {
   const { upload, remove } = useShowcaseVideo(businessId);
+  const { ask, dialog } = useConfirm();
   const src = apiPaths.whatsapp.showcaseVideo(businessId);
   const input = useRef<HTMLInputElement>(null);
   const busy = upload.isPending || remove.isPending;
   return (
     <div className="flex flex-col gap-2">
       <span className="text-sm font-medium text-ink">{tr('סרטון (לא חובה)')}</span>
+      {dialog}
       {video && (
         <div className="flex flex-wrap items-end gap-3">
           <video
@@ -218,7 +221,9 @@ function ShowcaseVideo({
             <button
               type="button"
               disabled={busy}
-              onClick={() => remove.mutate()}
+              onClick={() =>
+                ask({ title: tr('למחוק את הסרטון?'), onConfirm: () => remove.mutate() })
+              }
               className="inline-flex items-center gap-1 text-danger-600 hover:underline"
             >
               <X aria-hidden className="h-3.5 w-3.5" />

@@ -43,6 +43,7 @@ import {
 } from './api';
 import { LinkedTasks } from '../tasks/LinkedTasks';
 import { tr, intlLocale } from '../../i18n';
+import { useConfirm } from '../../components/ui/ConfirmDialog';
 
 interface Line {
   description: string;
@@ -75,6 +76,7 @@ export function QuoteEditorPage() {
   const duplicate = useDuplicateQuote(business.id);
   const decide = useDecideQuote(business.id);
   const remove = useDeleteQuote(business.id);
+  const { ask, dialog } = useConfirm();
 
   const [title, setTitle] = useState('');
   const [lines, setLines] = useState<Line[]>([{ ...emptyLine }]);
@@ -196,14 +198,20 @@ export function QuoteEditorPage() {
           )}
         </div>
         <div className="flex flex-wrap gap-2">
+          {dialog}
           {editable ? (
             <>
               {q && (
                 <Button
                   variant="ghost"
                   onClick={() =>
-                    remove.mutate(q.id, {
-                      onSuccess: () => navigate(businessWebPaths.section(business.id, 'quotes')),
+                    ask({
+                      title: tr('למחוק את הטיוטה?'),
+                      onConfirm: () =>
+                        remove.mutate(q.id, {
+                          onSuccess: () =>
+                            navigate(businessWebPaths.section(business.id, 'quotes')),
+                        }),
                     })
                   }
                 >

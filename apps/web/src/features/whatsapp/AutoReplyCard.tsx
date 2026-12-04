@@ -15,6 +15,7 @@ import { errorMessage } from '../auth/serverErrors';
 import { useBotSettings, useSetStatus, useUpdateBotSettings } from './api';
 import { toRequest } from './BookingBotCard';
 import { useCurrentBusiness } from '../shell/CurrentBusiness';
+import { useConfirm } from '../../components/ui/ConfirmDialog';
 
 type Saved = WhatsAppBotResponse['settings'];
 
@@ -66,6 +67,7 @@ function StatusAndMessage({ businessId, saved }: { businessId: string; saved: Sa
   const business = useCurrentBusiness();
   const setStatus = useSetStatus(businessId);
   const update = useUpdateBotSettings(businessId);
+  const { ask, dialog } = useConfirm();
   const [adding, setAdding] = useState(false);
   // The "until" choice shown (picked now; the status keeps its own end).
   const [until, setUntil] = useState('none');
@@ -224,9 +226,13 @@ function StatusAndMessage({ businessId, saved }: { businessId: string; saved: Sa
         <button
           type="button"
           onClick={() =>
-            update.mutate({
-              ...toRequest(saved),
-              statuses: saved.statuses.filter((x) => x.id !== current.id),
+            ask({
+              title: tr('למחוק את הסטטוס "{0}"?', current.label),
+              onConfirm: () =>
+                update.mutate({
+                  ...toRequest(saved),
+                  statuses: saved.statuses.filter((x) => x.id !== current.id),
+                }),
             })
           }
           className="inline-flex items-center gap-1 self-start text-sm text-danger-600 hover:underline"
@@ -236,6 +242,7 @@ function StatusAndMessage({ businessId, saved }: { businessId: string; saved: Sa
         </button>
       )}
       {update.isError && <Alert tone="danger">{errorMessage(update.error)}</Alert>}
+      {dialog}
     </div>
   );
 }
