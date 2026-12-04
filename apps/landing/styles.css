@@ -1354,3 +1354,23 @@ h3 {
   color: var(--muted);
   font-size: 0.9rem;
 }
+
+/* Looking now: sample posts */
+.look-list {
+  list-style: none;
+  margin: 12px 0;
+  padding: 0;
+  display: grid;
+  gap: 10px;
+}
+.look-list li {
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 12px 14px;
+}
+.look-list p {
+  margin: 0 0 4px;
+}
+.look-list small {
+  color: var(--muted);
+}

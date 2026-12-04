@@ -36,6 +36,7 @@
         <nav class="nav" id="nav" aria-label="ניווט ראשי" data-i18n-aria="navLabel">
           <a href="#automation" data-i18n="navAuto">אוטומציה</a>
           <a href="#features" data-i18n="navFeatures">תכונות</a>
+          <a href="#looking" data-i18n="navLooking">מחפשים עכשיו</a>
           <a href="#how" data-i18n="navHow">איך זה עובד</a>
           <a href="#reviews" data-i18n="navReviews">המלצות</a>
           <a href="#faq" data-i18n="navFaq">שאלות נפוצות</a>
@@ -222,7 +223,8 @@
               ></span>
               <h3 data-i18n="f1t">ניהול לקוחות ופניות</h3>
               <p data-i18n="f1p">
-                מאגר לקוחות מרכזי עם שלבי מכירה, תגיות והערות, והיסטוריית פעילות מלאה לכל איש קשר.
+                לוח לידים לפי שלב, שדות שאתם מגדירים, תגיות והערות, היסטוריה מלאה וייבוא לקוחות
+                מ־Excel.
               </p>
             </li>
             <li class="card">
@@ -277,7 +279,8 @@
               ></span>
               <h3 data-i18n="f4t">משימות ומעקב</h3>
               <p data-i18n="f4p">
-                משימות עם אחראי ומועד יעד, תזכורות אוטומטיות וקישור ללקוח הרלוונטי.
+                משימות עם אחראי ומועד, תזכורות, ומשימות מעקב שנפתחות לבד אחרי הצעת מחיר או קביעת
+                תור.
               </p>
             </li>
             <li class="card">
@@ -314,7 +317,8 @@
               ></span>
               <h3 data-i18n="f6t">אתר העסק</h3>
               <p data-i18n="f6p">
-                בניית אתר מתבניות מוכנות, פרסום בלחיצה וטופס פנייה שמזין את המערכת ישירות.
+                בונים אתר מתבנית, או מחברים אתר קיים בשורה אחת: הפניות, הכניסות והמקור שלהן נכנסים
+                למערכת, עם תזכורת לפני שהדומיין פג.
               </p>
             </li>
             <li class="card">
@@ -482,6 +486,54 @@
               <img class="hub-name" src="logo.svg" alt="SimpleCatch" height="22" />
               <small data-i18n="pipeHubText">כל הפניות במקום אחד</small>
             </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Looking now: public posts that match the business (F36, D-248) -->
+      <section class="section" id="looking" aria-labelledby="look-title">
+        <div class="wrap an-grid">
+          <div class="an-copy">
+            <p class="eyebrow" data-i18n="lookEyebrow">חדש · מחפשים עכשיו</p>
+            <h2 id="look-title" data-i18n="lookTitle">מישהו מחפש עכשיו בדיוק אתכם</h2>
+            <p class="lead" data-i18n="lookText">
+              המערכת אוספת פוסטים ציבוריים שבהם מחפשים את מה שאתם מציעים, לפי התחום, הערים ומילות
+              החיפוש שלכם, ומתריעה כשיש חדש.
+            </p>
+            <ul class="ticks2">
+              <li data-i18n="look1">טבלה אחת עם חיפוש ומיון לפי תחום, עיר, מקור ותאריך</li>
+              <li data-i18n="look2">שומרים את מה שמעניין ומסמנים את מה שלא רלוונטי</li>
+              <li data-i18n="look3">
+                כפתור "הגבה" מכין טיוטה, מעתיק אותה ופותח את הפוסט. אתם שולחים בשמכם
+              </li>
+              <li data-i18n="look4">שום הודעה לא נשלחת אוטומטית לכותבי הפוסטים</li>
+            </ul>
+          </div>
+          <div
+            class="an-card"
+            role="img"
+            aria-label="דוגמה לפוסטים שנמצאו"
+            data-i18n-aria="lookLabel"
+          >
+            <div class="an-head">
+              <b data-i18n="lookCardT">מחפשים עכשיו</b
+              ><small data-i18n="lookCardS">חדשים מהיום</small>
+            </div>
+            <ul class="look-list" aria-hidden="true">
+              <li>
+                <p data-i18n="lookP1">מחפשת די־ג׳יי ליום הולדת בראשון לציון, בערך 40 אנשים</p>
+                <small data-i18n="lookM1">ראשון לציון · לפני 12 דק׳</small>
+              </li>
+              <li>
+                <p data-i18n="lookP2">מישהו מכיר צלם טוב לבר מצווה באזור המרכז?</p>
+                <small data-i18n="lookM2">פתח תקווה · לפני שעה</small>
+              </li>
+              <li>
+                <p data-i18n="lookP3">צריכה המלצה לקייטרינג חלבי לאירוע קטן בבית</p>
+                <small data-i18n="lookM3">רעננה · לפני 3 שעות</small>
+              </li>
+            </ul>
+            <p class="an-note" data-i18n="anNote">נתוני דוגמה</p>
           </div>
         </div>
       </section>
@@ -745,6 +797,20 @@
               <p data-i18n="a13">
                 כן. כל אוטומציה נשלטת במתג: אפשר לכבות אותה או לערוך את ההודעות בכל עת. כשמישהו
                 מהצוות כותב בשיחה, המענה האוטומטי נעצר.
+              </p>
+            </details>
+            <details>
+              <summary data-i18n="q14">מה זה "מחפשים עכשיו"?</summary>
+              <p data-i18n="a14">
+                פוסטים ציבוריים שבהם אנשים מחפשים שירות כמו שלכם. הכותבים לא פנו אליכם, והמערכת לא
+                שולחת להם כלום: אתם מחליטים אם להגיב, ושולחים בעצמכם.
+              </p>
+            </details>
+            <details>
+              <summary data-i18n="q15">יש לי כבר אתר. אפשר לחבר אותו?</summary>
+              <p data-i18n="a15">
+                כן. מדביקים באתר שורה אחת, והפניות מהטופס נכנסות כלידים עם המקור שלהן. בדוחות רואים
+                גם כמה נכנסו לאתר ומאיפה.
               </p>
             </details>
           </div>

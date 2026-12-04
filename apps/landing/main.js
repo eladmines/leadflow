@@ -81,17 +81,17 @@ const en = {
   featEyebrow: 'Capabilities',
   featTitle: 'Every management tool your business needs, in one place',
   f1t: 'Customer and inquiry management',
-  f1p: 'A central customer database with sales stages, tags and notes, and a complete activity history for every contact.',
+  f1p: 'A lead board by stage, your own fields, tags and notes, a full history and customer import from Excel.',
   f2t: 'Unified inbox',
   f2p: 'WhatsApp, Facebook and email on one screen. Reply on every channel from the same inbox, shared across the team.',
   f3t: 'Calendar and appointments',
   f3p: 'Manage services, availability and appointments per team member, with self-service booking for customers and approval in the system.',
   f4t: 'Tasks and follow-up',
-  f4p: 'Tasks with an owner and a due date, automatic reminders and a link to the relevant customer.',
+  f4p: 'Tasks with an owner and a due date, reminders, and follow-ups that open by themselves after a quote or a booking.',
   f5t: 'Quotes',
   f5p: 'Create a quote from the customer’s record, send it as a link and receive digital approval.',
   f6t: 'Business website',
-  f6p: 'Build a site from ready-made templates, publish in one click and receive inquiries straight into the system through the contact form.',
+  f6p: 'Build a site from a template, or connect your existing one with a single line: inquiries, visits and their sources reach the system, with a reminder before your domain expires.',
   f7t: 'Automatic replies and booking',
   f7p: 'Instant WhatsApp replies based on your business status, and self-service booking by customers.',
   f8t: 'Reports and source analysis',
@@ -197,6 +197,28 @@ const en = {
   footPrivacy: 'Privacy',
   footTerms: 'Terms',
   footDeletion: 'Data deletion',
+  navLooking: 'Looking now',
+  lookEyebrow: 'New \u00b7 Looking now',
+  lookTitle: 'Someone is looking for exactly you right now',
+  lookText:
+    'The system collects public posts asking for what you offer, by your trade, cities and search words, and alerts you when there is a new one.',
+  look1: 'One table with search and sorting by trade, city, source and date',
+  look2: 'Save what matters and mark what is not relevant',
+  look3: '"Reply" drafts a comment, copies it and opens the post. You send it under your own name',
+  look4: 'Nothing is ever sent to the writers automatically',
+  lookLabel: 'Sample posts that were found',
+  lookCardT: 'Looking now',
+  lookCardS: 'New today',
+  lookP1: 'Looking for a DJ for a birthday in Rishon LeZion, about 40 people',
+  lookM1: 'Rishon LeZion \u00b7 12 min ago',
+  lookP2: 'Does anyone know a good bar mitzvah photographer in the centre?',
+  lookM2: 'Petah Tikva \u00b7 1 hour ago',
+  lookP3: 'Need a recommendation for dairy catering for a small event at home',
+  lookM3: 'Raanana \u00b7 3 hours ago',
+  q14: 'What is "Looking now"?',
+  a14: "Public posts where people look for a service like yours. Their writers haven't contacted you and the system sends them nothing: you decide whether to reply, and you send it yourself.",
+  q15: 'I already have a website. Can I connect it?',
+  a15: 'Yes. Paste one line on your site and its form inquiries arrive as leads with their source. Reports also show how many visited and from where.',
 };
 
 const he = {};
@@ -261,7 +283,7 @@ if (wanted !== 'he') apply(wanted);
 // Things ease in as they scroll into view.
 const revealed = [
   ...document.querySelectorAll(
-    '.section-head, .flow-step, .auto-note, .cards .card, .steps li, .an-card, .an-copy, .chips li, .channels-title, .faq details, .final .wrap > *',
+    '.section-head, .look-list li, .flow-step, .auto-note, .cards .card, .steps li, .an-card, .an-copy, .chips li, .channels-title, .faq details, .final .wrap > *',
   ),
 ];
 revealed.forEach((el) => {
