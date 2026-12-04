@@ -149,7 +149,7 @@ export function QuoteEditorPage() {
     }
   };
 
-  if (!isNew && existing.isPending) return <Spinner label={tr('טוענים את ההצעה…')} />;
+  if (!isNew && existing.isPending) return <Spinner center label={tr('טוענים את ההצעה…')} />;
   if (!isNew && existing.isError)
     return <Alert tone="danger">{errorMessage(existing.error)}</Alert>;
   const status = q ? displayStatus(q) : 'DRAFT';

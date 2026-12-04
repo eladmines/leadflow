@@ -118,7 +118,7 @@ export function QuotesPage() {
 
         {quotes.isPending ? (
           <div className="p-4">
-            <Spinner label={tr('טוענים הצעות…')} />
+            <Spinner center label={tr('טוענים הצעות…')} />
           </div>
         ) : quotes.isError ? (
           <div className="p-4">

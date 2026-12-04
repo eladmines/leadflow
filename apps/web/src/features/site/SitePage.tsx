@@ -20,7 +20,7 @@ export function SitePage() {
   // Bumped when the server replaces the draft (template change), so the editor starts over.
   const [reloads, setReloads] = useState(0);
 
-  if (site.isPending) return <Spinner label={tr('טוענים את האתר…')} />;
+  if (site.isPending) return <Spinner center label={tr('טוענים את האתר…')} />;
   if (site.isError) {
     return (
       <Alert tone="danger" title={tr('לא הצלחנו לטעון את האתר')}>

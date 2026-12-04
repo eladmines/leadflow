@@ -82,7 +82,7 @@ export function CustomersPage() {
       </div>
       <div className="flex flex-col">
         {customers.isPending ? (
-          <Spinner label={tr('טוענים לקוחות…')} />
+          <Spinner center label={tr('טוענים לקוחות…')} />
         ) : customers.isError ? (
           <Alert tone="danger" title={tr('לא הצלחנו לטעון את הלקוחות')}>
             {errorMessage(customers.error)}

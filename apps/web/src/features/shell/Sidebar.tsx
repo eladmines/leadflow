@@ -232,8 +232,8 @@ export function UserCard({
 
 /**
  * Sidebar content, shared by the desktop column and the mobile drawer (D-114): the business,
- * then the menu under small topic labels; neutral icons, the current
- * page on a grey row (D-236). Sections not built yet stay out of the menu. On desktop search, the bell,
+ * then the menu under small topic labels; each icon in its section's
+ * colour (D-137), the current page on a grey row (D-236). Sections not built yet stay out of the menu. On desktop search, the bell,
  * the flags and the user live in the top bar; the drawer carries them itself.
  */
 /** Unread conversations next to "Conversations" (F24); owners and managers only. */
@@ -303,7 +303,7 @@ export function Sidebar({
               aria-labelledby={group ? `${uid}-${group}` : undefined}
               className="flex flex-col gap-px"
             >
-              {sectionItems.map(({ segment, label, icon: Icon }) => (
+              {sectionItems.map(({ segment, label, icon: Icon, color }) => (
                 <li key={segment || 'dashboard'}>
                   <NavLink
                     to={
@@ -323,7 +323,7 @@ export function Sidebar({
                       )
                     }
                   >
-                    <Icon aria-hidden className="h-4 w-4 shrink-0" />
+                    <Icon aria-hidden className={cn('h-4 w-4 shrink-0', color.icon)} />
                     <span className="flex-1">{label}</span>
                     {segment === 'conversations' && <UnreadBadge business={business} />}
                   </NavLink>

@@ -204,7 +204,7 @@ export function TasksPage() {
             </div>
           )}
           {tasks.isPending ? (
-            <Spinner label={tr('טוענים משימות…')} />
+            <Spinner center label={tr('טוענים משימות…')} />
           ) : tasks.isError ? (
             <Alert tone="danger">{errorMessage(tasks.error)}</Alert>
           ) : (

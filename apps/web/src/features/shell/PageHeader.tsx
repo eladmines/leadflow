@@ -29,14 +29,9 @@ export function PageHeader({
         inPanel ? 'p-3 sm:px-4' : 'pb-4',
       )}
     >
-      <div className="flex items-start gap-3">
+      <div className="flex items-start gap-2">
         {item && Icon && (
-          <span
-            aria-hidden
-            className={cn(
-              'flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-surface-border text-ink-muted shadow-card',
-            )}
-          >
+          <span aria-hidden className="flex h-7 shrink-0 items-center text-ink-muted">
             <Icon className="h-4 w-4" />
           </span>
         )}

@@ -184,7 +184,7 @@ function LeadFieldsManager({ businessId }: { businessId: string }) {
         {announce}
       </p>
       {fields.isPending ? (
-        <Spinner label={tr('טוענים את השדות…')} />
+        <Spinner center label={tr('טוענים את השדות…')} />
       ) : fields.isError ? (
         <Alert tone="danger" title={tr('לא הצלחנו לטעון את השדות')}>
           <p>{errorMessage(fields.error)}</p>

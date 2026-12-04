@@ -261,7 +261,7 @@ export function TeamPage() {
               />
             )}
             {members.isPending ? (
-              <Spinner label={tr('טוענים את הצוות…')} />
+              <Spinner center label={tr('טוענים את הצוות…')} />
             ) : members.isError ? (
               <Alert tone="danger" title={tr('לא הצלחנו לטעון את הצוות')}>
                 {errorMessage(members.error)}

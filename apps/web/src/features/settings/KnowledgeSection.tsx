@@ -278,7 +278,7 @@ export function KnowledgeSection({ canEdit }: { canEdit: boolean }) {
     <div className="flex flex-col gap-3">
       {query.isPending ? (
         <Section title={tr('ידע על העסק')} icon={BookOpen} tone="bg-indigo-500">
-          <Spinner label={tr('טוענים את הידע על העסק…')} />
+          <Spinner center label={tr('טוענים את הידע על העסק…')} />
         </Section>
       ) : query.isError ? (
         <Section title={tr('ידע על העסק')} icon={BookOpen} tone="bg-indigo-500">

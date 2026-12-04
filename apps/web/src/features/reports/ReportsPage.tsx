@@ -61,7 +61,7 @@ function Reports({ businessId }: { businessId: string }) {
         }
       />
       {report.isPending ? (
-        <Spinner label={tr('טוענים דוחות…')} />
+        <Spinner center label={tr('טוענים דוחות…')} />
       ) : report.isError ? (
         <Alert tone="danger">{errorMessage(report.error)}</Alert>
       ) : (

@@ -67,7 +67,7 @@ export function AutomationsPage() {
 
 function Journey({ businessId }: { businessId: string }) {
   const bot = useBotSettings(businessId);
-  if (bot.isPending) return <Spinner />;
+  if (bot.isPending) return <Spinner center />;
   if (!bot.isSuccess) return <Alert tone="danger">{errorMessage(bot.error)}</Alert>;
   return <Steps businessId={businessId} saved={bot.data.settings} connected={bot.data.connected} />;
 }

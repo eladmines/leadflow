@@ -971,7 +971,7 @@ export function LeadsPage() {
 
         <div className="flex flex-col gap-4 p-4">
           {leads.isPending || stages.isPending ? (
-            <Spinner label={tr('טוענים פניות…')} />
+            <Spinner center label={tr('טוענים פניות…')} />
           ) : leads.isError || stages.isError ? (
             <Alert tone="danger" title={tr('לא הצלחנו לטעון את הפניות')}>
               {errorMessage(leads.error ?? stages.error)}

@@ -301,7 +301,7 @@ export function AppointmentsPage() {
 
         {list.isPending ? (
           <div className="p-4">
-            <Spinner label={tr('טוענים את היומן…')} />
+            <Spinner center label={tr('טוענים את היומן…')} />
           </div>
         ) : list.isError ? (
           <div className="p-4">

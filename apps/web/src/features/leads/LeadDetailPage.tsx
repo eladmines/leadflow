@@ -439,7 +439,7 @@ export function LeadDetailPage() {
   const detail = useLeadDetail(business.id, leadId);
   const back = businessWebPaths.section(business.id, 'leads');
 
-  if (detail.isPending) return <Spinner label={tr('טוענים את הליד…')} />;
+  if (detail.isPending) return <Spinner center label={tr('טוענים את הליד…')} />;
   if (detail.isError) {
     if (detail.error instanceof ApiError && detail.error.status === 404) {
       return (
