@@ -23,7 +23,7 @@ export const taskStatusSchema = z.enum(TASK_STATUSES);
  *   own booking, D-216, the D-152 notice task is this task), closed when it is cancelled, completed
  *   or marked no-show (D-214, D-216).
  */
-export const TASK_AUTO_KINDS = ['quote_followup', 'appointment_confirm'] as const;
+export const TASK_AUTO_KINDS = ['quote_followup', 'appointment_confirm', 'new_lead'] as const;
 export const taskAutoKindSchema = z.enum(TASK_AUTO_KINDS);
 export type TaskAutoKind = z.infer<typeof taskAutoKindSchema>;
 
@@ -174,6 +174,8 @@ export const taskAutomationsSchema = z.object({
   quoteFollowUp: z.boolean(),
   /** Appointment booked → "לאשר את הפגישה". */
   appointmentConfirm: z.boolean(),
+  /** D-256: a lead came from outside → "לטפל בליד חדש". */
+  newLead: z.boolean(),
 });
 export type TaskAutomations = z.infer<typeof taskAutomationsSchema>;
 export const taskAutomationsResponseSchema = z.object({ settings: taskAutomationsSchema });
@@ -243,11 +245,13 @@ export const autoTaskTitles = {
     quote_followup: (number: number) => `לחזור לגבי הצעה #${number}`,
     appointment_confirm: (details?: string) =>
       details ? `לאשר את הפגישה: ${details}` : 'לאשר את הפגישה',
+    new_lead: (name: string) => `לטפל בליד חדש: ${name}`,
   },
   en: {
     quote_followup: (number: number) => `Follow up on quote #${number}`,
     appointment_confirm: (details?: string) =>
       details ? `Confirm the appointment: ${details}` : 'Confirm the appointment',
+    new_lead: (name: string) => `Handle the new lead: ${name}`,
   },
 } as const;
 

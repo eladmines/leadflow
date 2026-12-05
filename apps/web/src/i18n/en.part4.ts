@@ -196,6 +196,11 @@ export const enPart4: Record<string, string> = {
     'When a quote is sent, a task "Follow up on quote" is created two days later at 09:00 (Friday and Saturday move to Sunday). It closes by itself when the quote is accepted or rejected.',
   'משימת מעקב אחרי הצעה': 'Quote follow-up task',
   'משימת אישור פגישה': 'Appointment confirmation task',
+  'משימת טיפול בליד חדש': 'New lead task',
+  'כשנכנס ליד מהאתר או מהודעה נוצרת מיד משימה "לטפל בליד חדש". נסגרת מעצמה כשעונים ללקוח או כשהליד עובר שלב. לידים שהוספתם ידנית או ייבאתם לא יוצרים משימה.':
+    'When a lead arrives from the website or a message, a "Handle the new lead" task is created right away. It closes by itself when you reply to the customer or the lead changes stage. Leads you add by hand or import don\'t create a task.',
+  'נוצרה אוטומטית, ותיסגר מעצמה כשתענו ללקוח או כשהליד יעבור שלב.':
+    "Created automatically; it closes by itself when you reply to the customer or the lead changes stage.",
   'משימות אוטומטיות': 'Automatic tasks',
   'משימות מעקב שהמערכת כותבת וסוגרת בשבילך. משימות שהוספתם בעצמכם לא נסגרות מעצמן.':
     'Follow-up tasks the system writes and closes for you. Tasks you add yourselves never close by themselves.',

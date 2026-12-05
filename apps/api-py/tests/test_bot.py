@@ -251,7 +251,11 @@ async def test_books_new_customer_end_to_end(setup, post, wa, db, client):
         .all()
     )
     assert sorted(n.type for n in notes) == ["appointment.booked", "lead.new"]
-    task = (await db.execute(select(models.Task))).scalars().one()
+    task = (
+        (await db.execute(select(models.Task).where(models.Task.auto_kind.is_distinct_from("new_lead"))))
+        .scalars()
+        .one()
+    )
     assert str(task.assignee_id) == owner["user_id"] and task.lead_id == lead.id
     assert task.status.value == "OPEN"
     # D-216 (2): the D-152 notice is the confirm task, linked to the appointment.
@@ -780,7 +784,11 @@ async def test_dj_event_request_flow(setup, post, wa, db, client):
         and appt.source == "whatsapp"
         and appt.staff_id is None
     )
-    task = (await db.execute(select(models.Task))).scalars().one()
+    task = (
+        (await db.execute(select(models.Task).where(models.Task.auto_kind.is_distinct_from("new_lead"))))
+        .scalars()
+        .one()
+    )
     assert task.title.startswith("לאשר את הפגישה: ") and task.appointment_id == appt.id  # D-216 (2)
     assert appt.starts_at == zoned_time_to_utc(day.isoformat(), "19:00", TZ)
     assert re.match(r"^בקשה מוואטסאפ · חתונה · ", appt.notes)
@@ -860,7 +868,17 @@ async def test_owner_questions_follow_status_message(setup, post, wa, db):
     await post(text("בערך 120"))
     assert wa.sent[-1].text.startswith("תודה רבה על כל התשובות")
     assert "cb:other" in ids(wa.sent[-1])
-    task = (await db.execute(select(models.Task).where(models.Task.business_id == BID))).scalars().one()
+    task = (
+        (
+            await db.execute(
+                select(models.Task).where(
+                    models.Task.business_id == BID, models.Task.auto_kind.is_distinct_from("new_lead")
+                )
+            )
+        )
+        .scalars()
+        .one()
+    )
     assert str(task.assignee_id) == s["owner"]["user_id"]
     assert task.notes == "📅 מה תאריך האירוע?\n14.2.2027\n👥 כמה מוזמנים צפויים?\nבערך 120"
     note = (

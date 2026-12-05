@@ -116,7 +116,7 @@ class Person(BaseModel):
 
 QuoteStatus = Literal["DRAFT", "SENT", "ACCEPTED", "REJECTED"]
 AppointmentStatus = Literal["REQUESTED", "CONFIRMED", "COMPLETED", "NO_SHOW", "CANCELLED"]
-TaskAutoKind = Literal["quote_followup", "appointment_confirm"]
+TaskAutoKind = Literal["quote_followup", "appointment_confirm", "new_lead"]
 
 
 class QuoteSubject(BaseModel):
@@ -165,6 +165,7 @@ class TaskAutomations(BaseModel):
 
     quoteFollowUp: StrictBool
     appointmentConfirm: StrictBool
+    newLead: StrictBool
 
 
 class TaskAutomationsResponse(BaseModel):

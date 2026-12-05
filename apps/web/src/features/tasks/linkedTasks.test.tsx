@@ -393,9 +393,9 @@ describe('automatic tasks switches (Automations page)', () => {
     const fetchMock = mockApi({
       [meKey]: me(testUser),
       [automationsKey]: () =>
-        json(200, { settings: { quoteFollowUp: true, appointmentConfirm: true } }),
+        json(200, { settings: { quoteFollowUp: true, appointmentConfirm: true, newLead: true } }),
       [`PUT ${tp.automations(id)}`]: () =>
-        json(200, { settings: { quoteFollowUp: false, appointmentConfirm: true } }),
+        json(200, { settings: { quoteFollowUp: false, appointmentConfirm: true, newLead: true } }),
     });
     const { user } = renderApp(businessWebPaths.section(id, 'automations'));
     const card = await screen.findByRole('region', { name: 'משימות אוטומטיות' });
@@ -408,7 +408,7 @@ describe('automatic tasks switches (Automations page)', () => {
     await user.click(quoteSwitch);
     await waitFor(() =>
       expect(callsTo(fetchMock, 'PUT', tp.automations(id))).toEqual([
-        { quoteFollowUp: false, appointmentConfirm: true },
+        { quoteFollowUp: false, appointmentConfirm: true, newLead: true },
       ]),
     );
     await waitFor(() => expect(quoteSwitch).toHaveAttribute('aria-checked', 'false'));

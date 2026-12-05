@@ -9,6 +9,13 @@ import { useTaskAutomations, useUpdateTaskAutomations } from './api';
 
 const items: { key: keyof TaskAutomations; title: string; when: string }[] = [
   {
+    key: 'newLead',
+    title: tr('משימת טיפול בליד חדש'),
+    when: tr(
+      'כשנכנס ליד מהאתר או מהודעה נוצרת מיד משימה "לטפל בליד חדש". נסגרת מעצמה כשעונים ללקוח או כשהליד עובר שלב. לידים שהוספתם ידנית או ייבאתם לא יוצרים משימה.',
+    ),
+  },
+  {
     key: 'quoteFollowUp',
     title: tr('משימת מעקב אחרי הצעה'),
     when: tr(
@@ -25,7 +32,7 @@ const items: { key: keyof TaskAutomations; title: string; when: string }[] = [
 ];
 
 /**
- * F35 (D-213, D-216): the two automatic follow-up tasks, each with a switch. Owners and managers
+ * F35 (D-213, D-216): the automatic tasks, each with a switch. Owners and managers
  * (`automations.manage`) change them; others see them read-only, with the reason. Not tied to
  * WhatsApp being connected.
  */

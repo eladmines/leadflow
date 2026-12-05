@@ -604,3 +604,21 @@ async def test_cloud_sender_error_carries_only_the_code():
             await sender.send_text("+972501112233", "היי")
     assert err.value.status == 400 and err.value.code == 131047
     assert "972" not in str(err.value)
+
+
+async def test_a_new_conversation_gets_a_task_that_a_reply_closes(client, db, wa):
+    owner = await connected(client, db)
+    await post(client, text_event("972501112233", "היי"))
+    [lead] = await leads_of(client, owner["token"])
+    tasks = select(models.Task).where(models.Task.auto_kind == "new_lead")
+    assert (await db.execute(tasks)).scalar_one().status == models.TaskStatus.OPEN
+    res = await req(
+        client,
+        "POST",
+        thread_url(BUSINESS_ID, lead["id"]),
+        owner["token"],
+        {"text": "שלום"},
+    )
+    assert res.status_code in (200, 201), res.text
+    task = (await db.execute(tasks.execution_options(populate_existing=True))).scalar_one()
+    assert task.status == models.TaskStatus.DONE

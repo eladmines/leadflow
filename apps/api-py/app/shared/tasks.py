@@ -10,9 +10,10 @@ from datetime import datetime, timedelta
 
 from app.core.timezone import date_in_zone, zoned_time_to_utc
 
-TASK_AUTO_KINDS = ("quote_followup", "appointment_confirm")
+TASK_AUTO_KINDS = ("quote_followup", "appointment_confirm", "new_lead")
 QUOTE_FOLLOWUP = "quote_followup"
 APPOINTMENT_CONFIRM = "appointment_confirm"
+NEW_LEAD = "new_lead"
 
 # Wall-clock time (business time zone) of automatic follow-ups (D-214).
 AUTO_TASK_TIME = "09:00"
@@ -83,10 +84,12 @@ AUTO_TASK_TITLES: dict[str, dict[str, Callable[..., str]]] = {
     "he": {
         QUOTE_FOLLOWUP: lambda number: f"לחזור לגבי הצעה #{number}",
         APPOINTMENT_CONFIRM: _he_confirm,
+        NEW_LEAD: lambda name: f"לטפל בליד חדש: {name}",
     },
     "en": {
         QUOTE_FOLLOWUP: lambda number: f"Follow up on quote #{number}",
         APPOINTMENT_CONFIRM: _en_confirm,
+        NEW_LEAD: lambda name: f"Handle the new lead: {name}",
     },
 }
 

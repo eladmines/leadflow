@@ -123,7 +123,12 @@ def test_titles_and_constants_match_the_shared_package_byte_for_byte():
         AUTO_TASK_TITLES["en"]["appointment_confirm"]("Dana · Haircut")
         == "Confirm the appointment: Dana · Haircut"
     )
-    assert "export const TASK_AUTO_KINDS = ['quote_followup', 'appointment_confirm'] as const;" in src
+    assert (
+        "export const TASK_AUTO_KINDS = ['quote_followup', 'appointment_confirm', 'new_lead'] as const;"
+        in src
+    )
+    assert "new_lead: (name: string) => `לטפל בליד חדש: ${name}`," in src
+    assert "new_lead: (name: string) => `Handle the new lead: ${name}`," in src
     perms = (SHARED / "permissions.ts").read_text(encoding="utf-8")
     assert "'automations.manage': ['OWNER', 'MANAGER']," in perms
 
@@ -165,7 +170,7 @@ async def _switch(client, t, quote=True, appointment=True):
         "PUT",
         auto_url(t["id"]),
         t["owner"]["token"],
-        {"quoteFollowUp": quote, "appointmentConfirm": appointment},
+        {"quoteFollowUp": quote, "appointmentConfirm": appointment, "newLead": True},
     )
     assert res.status_code == 200, res.text
 
@@ -231,9 +236,11 @@ async def test_switches_default_on_everyone_reads_owner_and_manager_change_audit
     for who in ("owner", "manager", "employee"):
         res = await req(client, "GET", auto_url(t["id"]), t[who]["token"])
         assert res.status_code == 200
-        assert res.json() == {"settings": {"quoteFollowUp": True, "appointmentConfirm": True}}
+        assert res.json() == {
+            "settings": {"quoteFollowUp": True, "appointmentConfirm": True, "newLead": True}
+        }
 
-    body = {"quoteFollowUp": False, "appointmentConfirm": True}
+    body = {"quoteFollowUp": False, "appointmentConfirm": True, "newLead": True}
     denied = await req(client, "PUT", auto_url(t["id"]), t["employee"]["token"], body)
     assert denied.status_code == 403
     ok = await req(client, "PUT", auto_url(t["id"]), t["manager"]["token"], body)
@@ -274,12 +281,12 @@ async def test_the_switch_route_is_tenant_scoped(client, db):
         "PUT",
         auto_url(a["business"]["id"]),
         b["token"],
-        {"quoteFollowUp": False, "appointmentConfirm": False},
+        {"quoteFollowUp": False, "appointmentConfirm": False, "newLead": True},
     )
     assert res.status_code == 404
     assert (await req(client, "GET", auto_url(a["business"]["id"]), b["token"])).status_code == 404
     still = (await req(client, "GET", auto_url(a["business"]["id"]), a["token"])).json()["settings"]
-    assert still == {"quoteFollowUp": True, "appointmentConfirm": True}
+    assert still == {"quoteFollowUp": True, "appointmentConfirm": True, "newLead": True}
 
 
 # =========================================================================== quote follow-up

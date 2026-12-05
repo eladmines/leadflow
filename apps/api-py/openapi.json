@@ -7649,7 +7649,8 @@
        {
         "enum": [
          "quote_followup",
-         "appointment_confirm"
+         "appointment_confirm",
+         "new_lead"
         ],
         "type": "string"
        },
@@ -7769,6 +7770,10 @@
       "title": "Appointmentconfirm",
       "type": "boolean"
      },
+     "newLead": {
+      "title": "Newlead",
+      "type": "boolean"
+     },
      "quoteFollowUp": {
       "title": "Quotefollowup",
       "type": "boolean"
@@ -7776,7 +7781,8 @@
     },
     "required": [
      "quoteFollowUp",
-     "appointmentConfirm"
+     "appointmentConfirm",
+     "newLead"
     ],
     "title": "TaskAutomations",
     "type": "object"

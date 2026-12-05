@@ -43,6 +43,7 @@ from app.modules.channels.registry import ChannelRegistry
 from app.modules.leads.service import LeadService, attribution_columns, ensure_stages
 from app.modules.notifications.service import MANAGERS, notify_safe
 from app.modules.outbound.service import Dispatch, dispatch, queue_message
+from app.modules.tasks import auto as task_auto
 from app.modules.whatsapp import auto_reply as ar
 from app.modules.whatsapp import schemas as s
 from app.modules.whatsapp.bot import BookingBot, BotMessage
@@ -236,13 +237,15 @@ class WhatsAppService:
         if not number or number.status != WhatsAppNumberStatus.BUSINESS:
             return
         try:
+            lead_id = await self._open_lead_of(business_id, number.contact_id)
+            await task_auto.on_lead_handled(self.db, business_id, lead_id)
             self.db.add(
                 WhatsAppMessage(
                     id=uuid.uuid4(),
                     business_id=business_id,
                     number_id=number.id,
                     contact_id=number.contact_id,
-                    lead_id=await self._open_lead_of(business_id, number.contact_id),
+                    lead_id=lead_id,
                     direction=WhatsAppDirection.OUT,
                     wa_message_id=wa_message_id,
                     body=body[:4096],
@@ -616,6 +619,7 @@ class WhatsAppService:
             metadata={"source": source},
         )
         await db.flush()
+        await task_auto.on_new_lead(db, business_id, lead.id)
         return contact.id, lead.id, True
 
     async def update_status(self, wa_message_id: str, status: str) -> None:
@@ -1134,7 +1138,9 @@ class WhatsAppService:
                 raise AppError("CONFLICT", M["notConnected"])
             raise AppError("CONFLICT", M["windowClosed"] if lead.contact.phone else M["noPhone"])
         at, number = row
-        return await self._deliver(ctx, number, lead.contact_id, lead.id, at, text)
+        message = await self._deliver(ctx, number, lead.contact_id, lead.id, at, text)
+        await self._replied(ctx, lead.id)
+        return message
 
     async def send_on_number(
         self, ctx: TenantContext, number_id: str, text: str
@@ -1181,7 +1187,13 @@ class WhatsAppService:
             )
         ).scalar_one_or_none()
         message = await self._deliver(ctx, number, contact_id, lead_id, last_in, text)
+        await self._replied(ctx, lead_id)
         return message, str(lead_id) if lead_id else None
+
+    async def _replied(self, ctx: TenantContext, lead_id: uuid.UUID | None) -> None:
+        """D-256: a team member answered, so the new-lead task is done."""
+        await task_auto.on_lead_handled(self.db, ctx.business_id, lead_id)
+        await self.db.commit()
 
     async def _deliver(
         self,

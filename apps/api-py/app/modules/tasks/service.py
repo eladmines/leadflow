@@ -391,12 +391,14 @@ class TaskService:
     async def get_automations(self, ctx: TenantContext) -> s.TaskAutomations:
         row = (
             await self.db.execute(
-                select(Business.task_auto_quote_followup, Business.task_auto_appointment_confirm).where(
-                    Business.id == ctx.business_id
-                )
+                select(
+                    Business.task_auto_quote_followup,
+                    Business.task_auto_appointment_confirm,
+                    Business.task_auto_new_lead,
+                ).where(Business.id == ctx.business_id)
             )
         ).one()
-        return s.TaskAutomations(quoteFollowUp=row[0], appointmentConfirm=row[1])
+        return s.TaskAutomations(quoteFollowUp=row[0], appointmentConfirm=row[1], newLead=row[2])
 
     async def set_automations(self, ctx: TenantContext, data: s.TaskAutomations) -> s.TaskAutomations:
         """Owner/manager (`automations.manage`, checked by the route); audited when it changes."""
@@ -408,6 +410,7 @@ class TaskService:
                 .values(
                     task_auto_quote_followup=data.quoteFollowUp,
                     task_auto_appointment_confirm=data.appointmentConfirm,
+                    task_auto_new_lead=data.newLead,
                     updated_at=now_ms(),
                 )
             )

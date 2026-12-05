@@ -777,6 +777,7 @@ class AppointmentService:
                 confirm_due = appointment_confirm_due_at(starts_at, now, business.timezone)
                 if confirm_due is not None:
                     due_at, remind = confirm_due, True
+        await task_auto.on_lead_handled(self.db, business_id, lead_id)
         self.db.add(
             Task(
                 id=uuid.uuid4(),

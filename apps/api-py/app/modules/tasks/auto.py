@@ -6,6 +6,9 @@
 - Appointment confirm (`appointment_confirm`): created when the team books an appointment (customer
   bookings use their D-152 notice instead, see `AppointmentService._awareness_task`), moved by a
   reschedule or staff change, closed when the appointment is cancelled, completed or a no-show.
+- New lead (`new_lead`, D-256): a lead that came from outside (website form, a messaging channel)
+  gets a task due now; closed when the team replies, the lead changes stage, or a booking / bot
+  task takes its place; handed to the new owner. Manual and imported leads get none.
 
 Every function only adds to the caller's session: it runs in the transaction of the change that
 triggers it and the caller commits. Only rows with `auto_kind IS NOT NULL` are ever changed here,
@@ -26,6 +29,7 @@ from app.db.models import (
     Appointment,
     AppointmentStatus,
     Business,
+    Contact,
     Lead,
     Membership,
     MembershipRole,
@@ -38,6 +42,7 @@ from app.db.models import (
 from app.shared.tasks import (
     APPOINTMENT_CONFIRM,
     AUTO_TASK_TITLES,
+    NEW_LEAD,
     QUOTE_FOLLOWUP,
     appointment_confirm_due_at,
     quote_follow_up_due_at,
@@ -55,6 +60,7 @@ async def business_settings(db: AsyncSession, business_id: uuid.UUID) -> Any:
             select(
                 Business.task_auto_quote_followup,
                 Business.task_auto_appointment_confirm,
+                Business.task_auto_new_lead,
                 Business.language,
                 Business.timezone,
             ).where(Business.id == business_id)
@@ -142,6 +148,7 @@ async def close_open(
     *,
     quote_id: uuid.UUID | None = None,
     appointment_id: uuid.UUID | None = None,
+    new_lead_id: uuid.UUID | None = None,
 ) -> int:
     """Closes the subject's open automatic task(s): DONE, a `task.completed` entry with no actor."""
     conds: list[Any] = [
@@ -153,6 +160,8 @@ async def close_open(
         conds.append(Task.quote_id == quote_id)
     elif appointment_id is not None:
         conds.append(Task.appointment_id == appointment_id)
+    elif new_lead_id is not None:
+        conds += [Task.lead_id == new_lead_id, Task.auto_kind == NEW_LEAD]
     else:
         return 0
     now = now_ms()
@@ -264,7 +273,7 @@ async def on_quote_decided(db: AsyncSession, business_id: uuid.UUID, quote_id: u
 async def on_lead_owner_changed(
     db: AsyncSession, business_id: uuid.UUID, lead_id: uuid.UUID, owner_id: uuid.UUID | None
 ) -> None:
-    """D-216 (3): the lead's open automatic quote follow-up goes to the new owner (an active
+    """D-216 (3), D-256: the lead's open quote follow-up and new-lead task go to the new owner (an active
     member). No owner → unchanged. Runs whatever the switch; due and reminder stay."""
     if owner_id is None or not await active_member(db, business_id, owner_id):
         return
@@ -273,7 +282,7 @@ async def on_lead_owner_changed(
         .where(
             Task.business_id == business_id,
             Task.lead_id == lead_id,
-            Task.auto_kind == QUOTE_FOLLOWUP,
+            Task.auto_kind.in_((QUOTE_FOLLOWUP, NEW_LEAD)),
             Task.status == TaskStatus.OPEN,
         )
         .values(assignee_id=owner_id, updated_at=now_ms())
@@ -371,6 +380,48 @@ async def on_appointment_changed(
 
 
 # -- leads ---------------------------------------------------------------------------------------
+
+
+async def on_new_lead(db: AsyncSession, business_id: uuid.UUID, lead_id: uuid.UUID) -> None:
+    """D-256: a lead came from outside: a task due now for its owner, else the business owner."""
+    cfg = await business_settings(db, business_id)
+    if not cfg.task_auto_new_lead:
+        return
+    owner_id, name = (
+        await db.execute(
+            select(Lead.owner_id, Contact.name)
+            .join(Contact, Contact.id == Lead.contact_id)
+            .where(Lead.business_id == business_id, Lead.id == lead_id)
+        )
+    ).one()
+    assignee = (
+        owner_id if await active_member(db, business_id, owner_id) else await first_owner(db, business_id)
+    )
+    if assignee is None:
+        return
+    title = titles_for(cfg.language)[NEW_LEAD](name)[:200]
+    due = now_ms()
+    created = await _insert_auto(
+        db,
+        {
+            "business_id": business_id,
+            "title": title,
+            "due_at": due,
+            "assignee_id": assignee,
+            "lead_id": lead_id,
+            "auto_kind": NEW_LEAD,
+            "remind": False,  # the new-lead notification and email already announce it
+            "created_by_id": None,
+        },
+    )
+    if created:
+        await _created_activity(db, business_id, lead_id, None, NEW_LEAD, title, due, assignee)
+
+
+async def on_lead_handled(db: AsyncSession, business_id: uuid.UUID, lead_id: uuid.UUID | None) -> None:
+    """D-256: someone dealt with the lead (or a more specific task took over): close its task."""
+    if lead_id is not None:
+        await close_open(db, business_id, new_lead_id=lead_id)
 
 
 async def delete_for_lead(db: AsyncSession, business_id: uuid.UUID, lead_id: uuid.UUID) -> None:

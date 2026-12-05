@@ -424,6 +424,10 @@ async def test_another_time_written_by_customer(setup, post, wa, db):
     assert wa.sent[-1].text == "מתי נוח לכם? כתבו יום ושעה 🙂"
     await post(text("ביום חמישי אחרי 16:00"))
     assert wa.sent[-1].text == "תודה! נחזור אליכם בזמן שכתבתם 🙏"
-    task = (await db.execute(select(models.Task))).scalars().one()
+    task = (
+        (await db.execute(select(models.Task).where(models.Task.auto_kind.is_distinct_from("new_lead"))))
+        .scalars()
+        .one()
+    )
     assert task.title == "לחזור לנועה — ביום חמישי אחרי 16:00"
     assert await count(db, models.Appointment) == 0

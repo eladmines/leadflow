@@ -286,6 +286,7 @@ class QuoteService:
         await self.db.execute(
             update(Lead).where(Lead.id == lead_id).values(stage_id=target.id, updated_at=now_ms())
         )
+        await task_auto.on_lead_handled(self.db, ctx.business_id, lead_id)
         self.db.add(
             Activity(
                 id=uuid.uuid4(),

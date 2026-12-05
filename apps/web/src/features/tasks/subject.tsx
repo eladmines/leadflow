@@ -99,7 +99,9 @@ export function SubjectChip({ subject }: { subject: TaskSubject }) {
 }
 
 const autoExplanation = (kind: TaskAutoKind) =>
-  kind === 'quote_followup'
+  kind === 'new_lead'
+    ? tr('נוצרה אוטומטית, ותיסגר מעצמה כשתענו ללקוח או כשהליד יעבור שלב.')
+    : kind === 'quote_followup'
     ? tr('נוצרה אוטומטית, ותיסגר מעצמה כשההצעה תאושר או תידחה.')
     : tr('נוצרה אוטומטית, ותיסגר מעצמה כשהפגישה תבוטל, תתקיים או תסומן שלא הגיעו.');
 

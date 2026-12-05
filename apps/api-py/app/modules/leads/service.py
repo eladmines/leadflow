@@ -608,6 +608,7 @@ class LeadService:
                 entity_id=lead.id,
                 metadata={"source": "website_form"},
             )
+            await task_auto.on_new_lead(self.db, business_id, lead.id)
             await self.db.commit()
         except IntegrityError:
             # Two identical submissions racing: the second hits the unique key → return the first.
@@ -703,6 +704,7 @@ class LeadService:
                 )
             )
             lead.stage_id = stage.id
+            await task_auto.on_lead_handled(self.db, ctx.business_id, lead.id)
         if "ownerId" in given and data.ownerId != lead.owner_id:
             owner = await self._require_member(ctx.business_id, data.ownerId) if data.ownerId else None
             lead.owner_id = owner.id if owner else None

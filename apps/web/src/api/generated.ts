@@ -4669,7 +4669,7 @@ export interface components {
         Task: {
             assignee: components["schemas"]["Person"];
             /** Autokind */
-            autoKind: ("quote_followup" | "appointment_confirm") | null;
+            autoKind: ("quote_followup" | "appointment_confirm" | "new_lead") | null;
             /** Completedat */
             completedAt: string | null;
             /** Createdat */
@@ -4700,6 +4700,8 @@ export interface components {
         TaskAutomations: {
             /** Appointmentconfirm */
             appointmentConfirm: boolean;
+            /** Newlead */
+            newLead: boolean;
             /** Quotefollowup */
             quoteFollowUp: boolean;
         };

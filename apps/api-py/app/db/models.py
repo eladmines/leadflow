@@ -198,6 +198,7 @@ class Business(Base):
     task_auto_appointment_confirm: Mapped[bool] = mapped_column(
         Boolean, nullable=False, server_default=text("true")
     )
+    task_auto_new_lead: Mapped[bool] = mapped_column(Boolean, nullable=False, server_default=text("true"))
     # D-225: what the business tells the coming AI ({description, faq, policies}).
     knowledge: Mapped[dict] = mapped_column(JSONB, nullable=False, server_default=text("'{}'::jsonb"))
     # F16 (D-227..D-232): the AI switch and tone ({enabled, tone}; `{}` = off, friendly).
@@ -1390,7 +1391,7 @@ class Task(Base):
         ),
         CheckConstraint("quote_id IS NULL OR appointment_id IS NULL", name="tasks_one_subject_check"),
         CheckConstraint(
-            "auto_kind IS NULL OR auto_kind IN ('quote_followup', 'appointment_confirm')",
+            "auto_kind IS NULL OR auto_kind IN ('quote_followup', 'appointment_confirm', 'new_lead')",
             name="tasks_auto_kind_check",
         ),
         PrimaryKeyConstraint("id", name="tasks_pkey"),
@@ -1419,6 +1420,12 @@ class Task(Base):
             "appointment_id",
             unique=True,
             postgresql_where=text("auto_kind IS NOT NULL AND status = 'OPEN' AND appointment_id IS NOT NULL"),
+        ),
+        Index(
+            "tasks_open_auto_new_lead_key",
+            "lead_id",
+            unique=True,
+            postgresql_where=text("auto_kind = 'new_lead' AND status = 'OPEN' AND lead_id IS NOT NULL"),
         ),
         Index("tasks_business_id_lead_id_idx", "business_id", "lead_id"),
         Index("tasks_business_id_status_due_at_idx", "business_id", "status", "due_at"),

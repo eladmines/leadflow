@@ -335,7 +335,9 @@ async def test_an_appointment_request_becomes_a_pending_appointment_in_the_busin
     )
     assert past.status_code == 400 and "מועד עתידי" in past.text
     assert (await db.execute(select(func.count()).select_from(models.Appointment))).scalar_one() == 1
-    task = (await db.execute(select(models.Task))).scalar_one()  # so the request is noticed (D-152)
+    task = (
+        await db.execute(select(models.Task).where(models.Task.auto_kind.is_distinct_from("new_lead")))
+    ).scalar_one()  # so the request is noticed (D-152)
     assert (
         task.title.startswith("לאשר את הפגישה: דנה כהן · ")
         and task.notes == "מחכה לאישור שלכם בעמוד הפגישות."

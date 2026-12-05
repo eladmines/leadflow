@@ -51,6 +51,7 @@ from app.modules.appointments.availability import BusinessInfo, free_times, toda
 from app.modules.appointments.service import CALL_BACK_MINUTES, AppointmentService
 from app.modules.notifications.service import MANAGERS, notify_safe
 from app.modules.outbound.service import Dispatch, choices_payload, queue_message
+from app.modules.tasks import auto as task_auto
 from app.modules.whatsapp import auto_reply as ar
 from app.modules.whatsapp.bot_words import WORDS, Words, event_day, long_day, short_day
 from app.shared import whatsapp as sw
@@ -454,6 +455,7 @@ class BookingBot:
                         chat.business.id, contact_id, lead_id, owner, due_at, w.callbackNote
                     )
                 now = now_ms()
+                await task_auto.on_lead_handled(self.db, chat.business.id, lead_id)
                 self.db.add(
                     Task(
                         id=uuid.uuid4(),
@@ -889,6 +891,7 @@ class BookingBot:
                 )
             )
             if owner:
+                await task_auto.on_lead_handled(self.db, chat.business.id, lead_id)
                 self.db.add(
                     Task(
                         id=uuid.uuid4(),
