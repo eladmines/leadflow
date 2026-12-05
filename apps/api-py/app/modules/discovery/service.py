@@ -22,7 +22,7 @@ from app.modules.discovery import schemas as s
 from app.modules.discovery.pipeline import backfill, default_watch, match_kind
 
 LIST_SIZE = 100
-OUTREACH_SIZE = 3000  # all of a 20 km radius, so the screen's filters see every one
+OUTREACH_PAGE = 50
 
 
 class DiscoveryService:
@@ -106,7 +106,9 @@ class DiscoveryService:
         await self.db.commit()
         return out
 
-    async def outreach(self, ctx: TenantContext, town: str | None, km: int) -> s.OutreachListResponse:
+    async def outreach(
+        self, ctx: TenantContext, town: str | None, km: int, kind: str | None, q: str, offset: int
+    ) -> s.OutreachListResponse:
         """Institutions of a town and, with `km`, around it (D-258). Without a town: one the
         business serves, else the first that was loaded."""
         await self._active_watch(ctx)
@@ -130,6 +132,10 @@ class DiscoveryService:
             distance = func.sqrt(dx * dx + dy * dy) / 1000
             if km:
                 where = or_(where, distance <= km)
+        if kind:
+            where = and_(where, EduInstitution.kind == kind)
+        if needle := q.strip().replace("\x00", ""):
+            where = and_(where, EduInstitution.name.icontains(needle, autoescape=True))
         total = (
             await self.db.execute(select(func.count()).select_from(EduInstitution).where(where))
         ).scalar_one()
@@ -138,7 +144,8 @@ class DiscoveryService:
             .add_columns((null() if distance is None else distance).label("km"))
             .where(where)
             .order_by(*([] if distance is None else [distance]), EduInstitution.name, EduInstitution.id)
-            .limit(OUTREACH_SIZE)
+            .offset(offset)
+            .limit(OUTREACH_PAGE)
         )
         return s.OutreachListResponse(
             towns=towns, town=town, institutions=[_institution_out(*row) for row in rows], total=total

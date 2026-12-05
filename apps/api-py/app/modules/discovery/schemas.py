@@ -1,6 +1,5 @@
 """Contract: packages/shared/src/discovery.ts."""
 
-from enum import IntEnum
 from typing import Annotated, Literal
 
 from pydantic import BaseModel, Field, field_validator, model_validator
@@ -91,15 +90,6 @@ class UpdateDiscoveryLeadRequest(BaseModel):
     status: Status
 
 
-class Radius(IntEnum):
-    """Kilometres around the town. An enum, because a query string's "5" is not `Literal[5]`."""
-
-    TOWN = 0
-    NEAR = 5
-    MEDIUM = 10
-    FAR = 20
-
-
 InstitutionKind = Literal["daycare", "kindergarten", "elementary", "secondary", "school"]
 
 
@@ -117,7 +107,7 @@ class OutreachInstitutionOut(BaseModel):
 class OutreachListResponse(BaseModel):
     towns: list[str]
     town: str | None
-    # Nearest first, at most 3000 of `total`.
+    # One page, nearest first; `total` counts everything that matches.
     institutions: list[OutreachInstitutionOut]
     total: int
 

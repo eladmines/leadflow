@@ -150,8 +150,8 @@ export type InstitutionKind = (typeof INSTITUTION_KINDS)[number];
 
 export const OUTREACH_NOTE_MAX = 500;
 /** Kilometres around the chosen town; 0 = the town itself. */
-export const OUTREACH_RADII = [0, 5, 10, 20] as const;
-export type OutreachRadius = (typeof OUTREACH_RADII)[number];
+export const OUTREACH_MAX_KM = 20;
+export const OUTREACH_PAGE_SIZE = 50;
 
 export const outreachInstitutionSchema = z.object({
   id: z.string(),
@@ -170,7 +170,7 @@ export const outreachListResponseSchema = z.object({
   /** Towns that were loaded; empty when none were. */
   towns: z.array(z.string()),
   town: z.string().nullable(),
-  /** Nearest first, at most 3000 of `total`. */
+  /** One page, nearest first; `total` counts everything that matches. */
   institutions: z.array(outreachInstitutionSchema),
   total: z.number().int(),
 });

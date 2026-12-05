@@ -4,14 +4,20 @@ import {
   discoveryOverviewResponseSchema,
   outreachListResponseSchema,
   type OutreachListResponse,
-  type OutreachRadius,
+  type InstitutionKind,
   type UpdateOutreach,
   type DiscoveryLeadListResponse,
   type DiscoveryOverviewResponse,
   type DiscoveryStatus,
   type UpdateDiscoverySettings,
 } from '@simplecatch/shared';
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import {
+  keepPreviousData,
+  useInfiniteQuery,
+  useMutation,
+  useQuery,
+  useQueryClient,
+} from '@tanstack/react-query';
 import { apiFetch } from '../../lib/api';
 
 const dp = apiPaths.discovery;
@@ -63,15 +69,33 @@ export function useSetDiscoveryStatus(businessId: string) {
   });
 }
 
-export function useOutreach(businessId: string, town: string | null, km: OutreachRadius) {
-  return useQuery({
-    queryKey: [...key(businessId), 'outreach', town, km],
-    queryFn: async (): Promise<OutreachListResponse> =>
-      outreachListResponseSchema.parse(
-        await apiFetch<unknown>(
-          `${dp.outreach(businessId)}?km=${km}${town ? `&town=${encodeURIComponent(town)}` : ''}`,
-        ),
-      ),
+export type OutreachFilters = {
+  town: string | null;
+  km: number;
+  kind: InstitutionKind | '';
+  q: string;
+};
+
+/** Pages of institutions; the next one is asked for as the list is scrolled. */
+export function useOutreach(businessId: string, { town, km, kind, q }: OutreachFilters) {
+  return useInfiniteQuery({
+    queryKey: [...key(businessId), 'outreach', town, km, kind, q],
+    initialPageParam: 0,
+    queryFn: async ({ pageParam }): Promise<OutreachListResponse> => {
+      const params = new URLSearchParams({ km: String(km), offset: String(pageParam) });
+      if (town) params.set('town', town);
+      if (kind) params.set('kind', kind);
+      if (q) params.set('q', q);
+      return outreachListResponseSchema.parse(
+        await apiFetch<unknown>(`${dp.outreach(businessId)}?${params}`),
+      );
+    },
+    getNextPageParam: (last, pages) => {
+      const loaded = pages.reduce((sum, page) => sum + page.institutions.length, 0);
+      return last.institutions.length && loaded < last.total ? loaded : undefined;
+    },
+    // The filters stay on screen while a new choice loads.
+    placeholderData: keepPreviousData,
   });
 }
 

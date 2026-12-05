@@ -3,14 +3,13 @@ import {
   formatIsraeliPhone,
   INSTITUTION_KINDS,
   OUTREACH_NOTE_MAX,
-  OUTREACH_RADII,
-  type OutreachRadius,
+  OUTREACH_MAX_KM,
   type Business,
   type InstitutionKind,
   type OutreachInstitution,
 } from '@simplecatch/shared';
 import { Check, Copy, ExternalLink, School } from 'lucide-react';
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Alert, Button, EmptyState, Spinner } from '../../components/ui';
 import { inputClasses } from '../../components/ui/Field';
 import { intlLocale, tr } from '../../i18n';
@@ -26,7 +25,15 @@ const KIND_LABELS: Record<InstitutionKind, string> = {
   school: tr('בית ספר'),
 };
 
-const SHOWN = 200;
+/** The value once it has stopped changing: dragging and typing don't ask the server each step. */
+function useSettled<T>(value: T, ms = 300) {
+  const [settled, setSettled] = useState(value);
+  useEffect(() => {
+    const timer = setTimeout(() => setSettled(value), ms);
+    return () => clearTimeout(timer);
+  }, [value, ms]);
+  return settled;
+}
 
 /** An introduction that asks permission, not an advert; in the business's language (D-142). */
 function introduction({ name, phone, language }: Business) {
@@ -51,6 +58,8 @@ function rememberTown(key: string, town: string) {
   }
 }
 
+const radiusLabel = (km: number) => (km ? `${tr('עד')} ${km} ${tr('ק"מ')}` : tr('רק העיר'));
+
 const searchUrl = ({ name, town }: OutreachInstitution) =>
   `https://www.google.com/search?q=${encodeURIComponent(`${name} ${town} טלפון מייל`)}`;
 
@@ -59,24 +68,38 @@ export function OutreachList({ business, query }: { business: Business; query: s
   // The chosen town is remembered on this device.
   const townKey = `simplecatch.discovery.town.${business.id}`;
   const [town, setTown] = useState<string | null>(() => readTown(townKey));
-  const [km, setKm] = useState<OutreachRadius>(0);
+  const [km, setKm] = useState(0);
   const [kind, setKind] = useState<InstitutionKind | ''>('');
   const [copied, setCopied] = useState<boolean | null>(null);
-  const list = useOutreach(business.id, town, km);
+  const list = useOutreach(business.id, {
+    town,
+    km: useSettled(km),
+    kind,
+    q: useSettled(query.trim()),
+  });
+  const more = useRef<HTMLDivElement>(null);
+  const { hasNextPage, isFetching, fetchNextPage } = list;
+  // The next page loads as the end of the list comes near; the button there does the same.
+  useEffect(() => {
+    const end = more.current;
+    if (!end || !hasNextPage || isFetching || typeof IntersectionObserver === 'undefined') return;
+    const observer = new IntersectionObserver(
+      ([entry]) => entry?.isIntersecting && void fetchNextPage(),
+      { rootMargin: '300px' },
+    );
+    observer.observe(end);
+    return () => observer.disconnect();
+  }, [hasNextPage, isFetching, fetchNextPage]);
   const mark = useMarkOutreach(business.id);
   const manage = can(business.role, 'discovery.manage');
 
   if (list.isPending) return <Spinner size="sm" label={tr('טוענים…')} />;
   if (list.isError) return <Alert tone="danger">{errorMessage(list.error)}</Alert>;
-  if (!list.data.towns.length) {
+  const first = list.data.pages[0]!;
+  if (!first.towns.length) {
     return <EmptyState bare icon={School} title={tr('עדיין לא נטענו מוסדות חינוך')} />;
   }
-  const needle = query.trim().toLowerCase();
-  const matching = list.data.institutions.filter(
-    (i) => (!kind || i.kind === kind) && i.name.toLowerCase().includes(needle),
-  );
-  // A wide radius holds thousands: draw the nearest, and filtering reaches the rest.
-  const rows = matching.slice(0, SHOWN);
+  const rows = list.data.pages.flatMap((page) => page.institutions);
   const select = cn(inputClasses(false), 'h-9 w-48 text-sm');
 
   return (
@@ -86,30 +109,32 @@ export function OutreachList({ business, query }: { business: Business; query: s
           <span className="block">{tr('עיר')}</span>
           <select
             className={select}
-            value={list.data.town ?? ''}
+            value={town ?? first.town ?? ''}
             onChange={(e) => {
               setTown(e.target.value);
               rememberTown(townKey, e.target.value);
             }}
           >
-            {list.data.towns.map((t) => (
+            {first.towns.map((t) => (
               <option key={t}>{t}</option>
             ))}
           </select>
         </label>
         <label className="text-sm text-ink-muted">
-          <span className="block">{tr('רדיוס')}</span>
-          <select
-            className={select}
+          <span className="block">
+            {tr('רדיוס')}: <span className="font-medium text-ink">{radiusLabel(km)}</span>
+          </span>
+          <input
+            type="range"
+            min={0}
+            max={OUTREACH_MAX_KM}
+            step={1}
             value={km}
-            onChange={(e) => setKm(Number(e.target.value) as OutreachRadius)}
-          >
-            {OUTREACH_RADII.map((r) => (
-              <option key={r} value={r}>
-                {r ? `${tr('עד')} ${r} ${tr('ק"מ')}` : tr('רק העיר')}
-              </option>
-            ))}
-          </select>
+            aria-label={tr('רדיוס')}
+            aria-valuetext={radiusLabel(km)}
+            onChange={(e) => setKm(Number(e.target.value))}
+            className="h-9 w-56 accent-brand-600 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-400"
+          />
         </label>
         <label className="text-sm text-ink-muted">
           <span className="block">{tr('סוג מוסד')}</span>
@@ -151,11 +176,9 @@ export function OutreachList({ business, query }: { business: Business; query: s
       {km > 0 && (
         <p className="text-xs text-ink-muted">{tr('המרחק משוער, בקו אווירי ממרכז העיר.')}</p>
       )}
-      {(matching.length > SHOWN || list.data.total > list.data.institutions.length) && (
-        <Alert tone="warning">
-          {tr('מוצגים רק המוסדות הראשונים. צמצמו לפי סוג, שם או רדיוס.')}
-        </Alert>
-      )}
+      <p role="status" className="text-xs text-ink-muted">
+        {tr('מוסדות שנמצאו')}: {first.total}
+      </p>
       {copied === true && <Alert tone="success">{tr('הנוסח הועתק')}</Alert>}
       {copied === false && (
         <Alert tone="danger">{tr('ההעתקה נכשלה. סמנו את הטקסט והעתיקו ידנית.')}</Alert>
@@ -175,6 +198,13 @@ export function OutreachList({ business, query }: { business: Business; query: s
             />
           ))}
         </ul>
+      )}
+      {hasNextPage && (
+        <div ref={more} className="flex justify-center">
+          <Button variant="ghost" size="sm" disabled={isFetching} onClick={() => fetchNextPage()}>
+            {isFetching ? tr('טוענים…') : tr('טעינת עוד')}
+          </Button>
+        </div>
       )}
     </div>
   );

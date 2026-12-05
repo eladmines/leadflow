@@ -82,3 +82,20 @@ async def test_a_radius_adds_nearby_towns_nearest_first(client, db):
     assert await found(0) == [("1", 0.0)]
     assert await found(5) == [("1", 0.0), ("2", 3.0)]
     assert await found(20) == [("1", 0.0), ("2", 3.0), ("3", 12.0)]
+    assert await found(3) == [("1", 0.0), ("2", 3.0)]
+
+
+async def test_pages_and_filters_on_the_server(client, db):
+    await save(db, [record(n) for n in range(100, 160)])
+    owner = await owner_with_business(client, "out-page")
+    url = business_url(owner["business"]["id"], "/discovery/outreach")
+
+    async def page(query: str) -> tuple[int, int]:
+        body = (await req(client, "GET", f"{url}?{query}", owner["token"])).json()
+        return body["total"], len(body["institutions"])
+
+    assert await page("offset=0") == (60, 50)
+    assert await page("offset=50") == (60, 10)
+    assert await page("q=גן 15") == (10, 10)
+    assert await page("q=%25") == (0, 0)  # a wildcard is searched for, not obeyed
+    assert await page("kind=daycare") == (0, 0)

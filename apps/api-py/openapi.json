@@ -6326,17 +6326,6 @@
     "title": "QuoteSubject",
     "type": "object"
    },
-   "Radius": {
-    "description": "Kilometres around the town. An enum, because a query string's \"5\" is not `Literal[5]`.",
-    "enum": [
-     0,
-     5,
-     10,
-     20
-    ],
-    "title": "Radius",
-    "type": "integer"
-   },
    "RegisterRequest": {
     "properties": {
      "acceptTerms": {
@@ -11203,8 +11192,57 @@
       "name": "km",
       "required": false,
       "schema": {
-       "$ref": "#/components/schemas/Radius",
-       "default": 0
+       "default": 0,
+       "maximum": 20,
+       "minimum": 0,
+       "title": "Km",
+       "type": "integer"
+      }
+     },
+     {
+      "in": "query",
+      "name": "kind",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "enum": [
+          "daycare",
+          "kindergarten",
+          "elementary",
+          "secondary",
+          "school"
+         ],
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Kind"
+      }
+     },
+     {
+      "in": "query",
+      "name": "q",
+      "required": false,
+      "schema": {
+       "default": "",
+       "maxLength": 80,
+       "title": "Q",
+       "type": "string"
+      }
+     },
+     {
+      "in": "query",
+      "name": "offset",
+      "required": false,
+      "schema": {
+       "default": 0,
+       "maximum": 100000,
+       "minimum": 0,
+       "title": "Offset",
+       "type": "integer"
       }
      }
     ],

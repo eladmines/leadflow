@@ -4236,12 +4236,6 @@ export interface components {
              */
             status: "DRAFT" | "SENT" | "ACCEPTED" | "REJECTED";
         };
-        /**
-         * Radius
-         * @description Kilometres around the town. An enum, because a query string's "5" is not `Literal[5]`.
-         * @enum {integer}
-         */
-        Radius: 0 | 5 | 10 | 20;
         /** RegisterRequest */
         RegisterRequest: {
             /**
@@ -6651,7 +6645,10 @@ export interface operations {
         parameters: {
             query?: {
                 town?: string | null;
-                km?: components["schemas"]["Radius"];
+                km?: number;
+                kind?: ("daycare" | "kindergarten" | "elementary" | "secondary" | "school") | null;
+                q?: string;
+                offset?: number;
             };
             header?: never;
             path: {

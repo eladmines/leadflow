@@ -1,6 +1,8 @@
 """Lead discovery (F36): registered inside the tenant scope."""
 
-from fastapi import Request
+from typing import Annotated
+
+from fastapi import Query, Request
 
 from app.deps import Db, Tenant, require_permission, tenant_router
 from app.modules.discovery import schemas as s
@@ -37,9 +39,16 @@ async def set_status(lead_id: str, body: s.UpdateDiscoveryLeadRequest, ctx: Tena
 
 @tenant.get("/discovery/outreach", response_model=s.OutreachListResponse, dependencies=VIEW)
 async def outreach(
-    ctx: Tenant, request: Request, db: Db, town: str | None = None, km: s.Radius = s.Radius.TOWN
+    ctx: Tenant,
+    request: Request,
+    db: Db,
+    town: str | None = None,
+    km: Annotated[int, Query(ge=0, le=20)] = 0,
+    kind: s.InstitutionKind | None = None,
+    q: Annotated[str, Query(max_length=80)] = "",
+    offset: Annotated[int, Query(ge=0, le=100_000)] = 0,
 ):
-    return await _service(request, db).outreach(ctx, town, km)
+    return await _service(request, db).outreach(ctx, town, km, kind, q, offset)
 
 
 @tenant.put(
