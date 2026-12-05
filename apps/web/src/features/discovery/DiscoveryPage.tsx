@@ -21,7 +21,7 @@ import {
   MapPin,
   MessageCircle,
   Radar,
-  School,
+  Users,
   Search,
   Settings2,
   SlidersHorizontal,
@@ -51,7 +51,8 @@ import { NoPermission } from '../shell/NoPermission';
 import { PagePanel } from '../shell/PagePanel';
 import { useDiscoveryLeads, useDiscoveryOverview, useSetDiscoveryStatus } from './api';
 import { openPost } from './openPost';
-import { OutreachList } from './OutreachList';
+import { GroupsList } from './GroupsList';
+import { sourceLabel } from './sourceLabel';
 import { DiscoverySettingsForm } from './DiscoverySettingsForm';
 import { PostSourceIcon } from './PostSourceIcon';
 import { ReplyDialog } from './ReplyDialog';
@@ -71,7 +72,7 @@ export function DiscoveryPage() {
   const overview = useDiscoveryOverview(business.id, allowed);
   const [status, setStatus] = useState<DiscoveryStatus>('new');
   const [showSettings, setShowSettings] = useState(false);
-  // Proactive outreach (D-258) is its own tab beside the posts' states.
+  // Groups to take part in (D-259): their own tab beside the posts' states.
   const [outreach, setOutreach] = useState(false);
   // Search in the current tab, kept in the address like on the Tasks page.
   const [params, setParams] = useSearchParams();
@@ -145,8 +146,8 @@ export function DiscoveryPage() {
                 : 'border-transparent text-ink-muted hover:text-ink',
             )}
           >
-            <School aria-hidden className="h-4 w-4 shrink-0 text-violet-500" />
-            {tr('פנייה יזומה')}
+            <Users aria-hidden className="h-4 w-4 shrink-0 text-violet-500" />
+            {tr('קבוצות')}
           </button>
         </div>
         <div role="search" className="relative mb-2 w-56">
@@ -162,7 +163,7 @@ export function DiscoveryPage() {
             type="search"
             value={q}
             onChange={(e) => setQuery(e.target.value)}
-            placeholder={outreach ? tr('חיפוש מוסד') : tr('חיפוש בפוסט, תחום, עיר או מקור')}
+            placeholder={outreach ? tr('חיפוש קבוצה') : tr('חיפוש בפוסט, תחום, עיר או מקור')}
             className={cn(inputClasses(false), 'h-9 ps-8 text-sm')}
           />
         </div>
@@ -181,7 +182,7 @@ export function DiscoveryPage() {
           )}
         </>
       )}
-      {overview.data && outreach && <OutreachList business={business} query={q} />}
+      {overview.data && outreach && <GroupsList business={business} query={q} />}
       {overview.data && !outreach && (
         <LeadList
           businessId={business.id}
@@ -344,13 +345,6 @@ const COLUMNS: { key: SortKey; label: string; icon: LucideIcon; width?: string }
   { key: 'source', label: tr('מקור'), icon: Compass, width: 'lg:w-40' },
   { key: 'posted', label: tr('פורסם'), icon: Clock, width: 'lg:w-36' },
 ];
-
-/** The group's own name, without the prefix it was added with; a bare number is no name. */
-const sourceLabel = (name: string) => {
-  const group = /^Facebook group (.+)$/i.exec(name)?.[1];
-  if (!group) return name;
-  return /^\d+$/.test(group) ? tr('לא זמינה') : group;
-};
 
 const HOUR_MS = 60 * 60 * 1000;
 /** "Half an hour ago": minutes, then hours, then days. */

@@ -1,8 +1,9 @@
 """F36: one business's discovery settings and matches. Every query filters by `ctx.business_id`."""
 
 import uuid
+from datetime import UTC, datetime, timedelta
 
-from sqlalchemy import and_, func, null, or_, select
+from sqlalchemy import and_, case, func, null, or_, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.config import Settings
@@ -14,6 +15,7 @@ from app.db.models import (
     DiscoverySource,
     DiscoveryWatch,
     EduInstitution,
+    GroupMark,
     OutreachMark,
 )
 from app.deps import TenantContext
@@ -110,13 +112,21 @@ class DiscoveryService:
         self, ctx: TenantContext, town: str | None, km: int, kind: str | None, q: str, offset: int
     ) -> s.OutreachListResponse:
         """Institutions of a town and, with `km`, around it (D-258). Without a town: one the
-        business serves, else the first that was loaded."""
+        business serves, else the one with the most contact details."""
         await self._active_watch(ctx)
         query = select(EduInstitution.town).distinct().order_by(EduInstitution.town)
         towns = list((await self.db.execute(query)).scalars())
         if town not in towns:
             served = (await self.db.get(Business, ctx.business_id)).service_areas or []
-            town = next((t for t in served if t in towns), towns[0] if towns else None)
+            # Otherwise where there is the most to act on: contact details, then the most institutions.
+            busiest = (
+                select(EduInstitution.town)
+                .group_by(EduInstitution.town)
+                .order_by(func.count(EduInstitution.phone).desc(), func.count().desc(), EduInstitution.town)
+                .limit(1)
+            )
+            town = next((t for t in served if t in towns), None)
+            town = town or (await self.db.execute(busiest)).scalar_one_or_none()
         where = EduInstitution.town == town
         distance = None
         centre = (
@@ -174,6 +184,67 @@ class DiscoveryService:
         out = _institution_out(row[0], mark)
         await self.db.commit()
         return out
+
+    async def groups(self, ctx: TenantContext) -> s.DiscoveryGroupListResponse:
+        """Every known Facebook group (D-259): the joined ones not posted in for longest first, then by
+        this week's requests."""
+        await self._active_watch(ctx)
+        return s.DiscoveryGroupListResponse(groups=await self._groups(ctx))
+
+    async def mark_group(
+        self, ctx: TenantContext, group_id: str, body: s.UpdateDiscoveryGroupRequest
+    ) -> s.DiscoveryGroupOut:
+        await self._active_watch(ctx)
+        found = next((g for g in await self._groups(ctx) if g.id == group_id), None)
+        if found is None:
+            raise AppError("NOT_FOUND")
+        key = (ctx.business_id, uuid.UUID(found.id))
+        mark = await self.db.get(GroupMark, key) or GroupMark(business_id=key[0], source_id=key[1])
+        self.db.add(mark)
+        mark.joined, mark.note, mark.last_posted_at = body.joined, body.note, body.lastPostedAt
+        await self.db.commit()
+        posted = iso(body.lastPostedAt) if body.lastPostedAt else None
+        return found.model_copy(update={"joined": body.joined, "note": body.note, "lastPostedAt": posted})
+
+    async def _groups(self, ctx: TenantContext) -> list[s.DiscoveryGroupOut]:
+        week_ago = datetime.now(UTC) - timedelta(days=7)
+        requests = (
+            select(func.count())
+            .where(
+                DiscoveryPost.source_id == DiscoverySource.id,
+                DiscoveryPost.is_request.is_(True),
+                DiscoveryPost.posted_at > week_ago,
+            )
+            .scalar_subquery()
+        )
+        # A group that is no longer collected is still a place to post in.
+        rows = await self.db.execute(
+            select(DiscoverySource, GroupMark, requests.label("requests"))
+            .outerjoin(
+                GroupMark,
+                and_(GroupMark.source_id == DiscoverySource.id, GroupMark.business_id == ctx.business_id),
+            )
+            .where(DiscoverySource.adapter == "facebook_groups")
+            .order_by(
+                func.coalesce(GroupMark.joined, False).desc(),
+                case((GroupMark.joined, GroupMark.last_posted_at)).asc().nulls_first(),
+                requests.desc(),
+                DiscoverySource.name,
+                DiscoverySource.id,
+            )
+        )
+        return [
+            s.DiscoveryGroupOut(
+                id=str(source.id),
+                name=source.name,
+                url=source.config["url"],
+                recentRequests=count,
+                joined=bool(mark and mark.joined),
+                note=mark.note if mark else "",
+                lastPostedAt=iso(mark.last_posted_at) if mark and mark.last_posted_at else None,
+            )
+            for source, mark, count in rows
+        ]
 
     def _institutions(self, ctx: TenantContext):
         """Every institution with this business's mark, if it has one."""

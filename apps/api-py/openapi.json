@@ -3284,6 +3284,72 @@
     "title": "Devices",
     "type": "object"
    },
+   "DiscoveryGroupListResponse": {
+    "properties": {
+     "groups": {
+      "items": {
+       "$ref": "#/components/schemas/DiscoveryGroupOut"
+      },
+      "title": "Groups",
+      "type": "array"
+     }
+    },
+    "required": [
+     "groups"
+    ],
+    "title": "DiscoveryGroupListResponse",
+    "type": "object"
+   },
+   "DiscoveryGroupOut": {
+    "properties": {
+     "id": {
+      "title": "Id",
+      "type": "string"
+     },
+     "joined": {
+      "title": "Joined",
+      "type": "boolean"
+     },
+     "lastPostedAt": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Lastpostedat"
+     },
+     "name": {
+      "title": "Name",
+      "type": "string"
+     },
+     "note": {
+      "title": "Note",
+      "type": "string"
+     },
+     "recentRequests": {
+      "title": "Recentrequests",
+      "type": "integer"
+     },
+     "url": {
+      "title": "Url",
+      "type": "string"
+     }
+    },
+    "required": [
+     "id",
+     "name",
+     "url",
+     "recentRequests",
+     "joined",
+     "note",
+     "lastPostedAt"
+    ],
+    "title": "DiscoveryGroupOut",
+    "type": "object"
+   },
    "DiscoveryLeadListResponse": {
     "properties": {
      "leads": {
@@ -8569,6 +8635,37 @@
     "title": "UpdateBusinessRequest",
     "type": "object"
    },
+   "UpdateDiscoveryGroupRequest": {
+    "properties": {
+     "joined": {
+      "title": "Joined",
+      "type": "boolean"
+     },
+     "lastPostedAt": {
+      "anyOf": [
+       {
+        "format": "date-time",
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Lastpostedat"
+     },
+     "note": {
+      "maxLength": 500,
+      "title": "Note",
+      "type": "string"
+     }
+    },
+    "required": [
+     "joined",
+     "note"
+    ],
+    "title": "UpdateDiscoveryGroupRequest",
+    "type": "object"
+   },
    "UpdateDiscoveryLeadRequest": {
     "properties": {
      "status": {
@@ -11091,6 +11188,103 @@
      }
     },
     "summary": "Overview"
+   }
+  },
+  "/api/v1/businesses/{business_id}/discovery/groups": {
+   "get": {
+    "operationId": "groups_api_v1_businesses__business_id__discovery_groups_get",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "business_id",
+      "required": true,
+      "schema": {
+       "title": "Business Id",
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/DiscoveryGroupListResponse"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Groups"
+   }
+  },
+  "/api/v1/businesses/{business_id}/discovery/groups/{group_id}": {
+   "put": {
+    "operationId": "mark_group_api_v1_businesses__business_id__discovery_groups__group_id__put",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "group_id",
+      "required": true,
+      "schema": {
+       "title": "Group Id",
+       "type": "string"
+      }
+     },
+     {
+      "in": "path",
+      "name": "business_id",
+      "required": true,
+      "schema": {
+       "title": "Business Id",
+       "type": "string"
+      }
+     }
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/UpdateDiscoveryGroupRequest"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/DiscoveryGroupOut"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Mark Group"
    }
   },
   "/api/v1/businesses/{business_id}/discovery/leads": {

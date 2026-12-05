@@ -1833,3 +1833,24 @@ class OutreachMark(Base):
     institution_id: Mapped[str] = mapped_column(String(12), primary_key=True)
     contacted_at: Mapped[Optional[datetime.datetime]] = mapped_column(DateTime(True))
     note: Mapped[str] = mapped_column(String(500), nullable=False, server_default=text("''"))
+
+
+class GroupMark(Base):
+    """What one business noted about one Facebook group (D-259)."""
+
+    __tablename__ = "group_marks"
+    __table_args__ = (
+        ForeignKeyConstraint(
+            ["business_id"], ["businesses.id"], ondelete="CASCADE", name="group_marks_business_id_fkey"
+        ),
+        ForeignKeyConstraint(
+            ["source_id"], ["discovery_sources.id"], ondelete="CASCADE", name="group_marks_source_id_fkey"
+        ),
+        PrimaryKeyConstraint("business_id", "source_id", name="group_marks_pkey"),
+    )
+
+    business_id: Mapped[uuid.UUID] = mapped_column(Uuid, primary_key=True)
+    source_id: Mapped[uuid.UUID] = mapped_column(Uuid, primary_key=True)
+    joined: Mapped[bool] = mapped_column(Boolean, nullable=False, server_default=text("false"))
+    note: Mapped[str] = mapped_column(String(500), nullable=False, server_default=text("''"))
+    last_posted_at: Mapped[Optional[datetime.datetime]] = mapped_column(DateTime(True))

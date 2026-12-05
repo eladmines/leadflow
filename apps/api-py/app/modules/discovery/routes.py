@@ -58,3 +58,15 @@ async def mark_outreach(
     institution_id: str, body: s.UpdateOutreachRequest, ctx: Tenant, request: Request, db: Db
 ):
     return await _service(request, db).mark(ctx, institution_id, body)
+
+
+@tenant.get("/discovery/groups", response_model=s.DiscoveryGroupListResponse, dependencies=VIEW)
+async def groups(ctx: Tenant, request: Request, db: Db):
+    return await _service(request, db).groups(ctx)
+
+
+@tenant.put("/discovery/groups/{group_id}", response_model=s.DiscoveryGroupOut, dependencies=MANAGE)
+async def mark_group(
+    group_id: str, body: s.UpdateDiscoveryGroupRequest, ctx: Tenant, request: Request, db: Db
+):
+    return await _service(request, db).mark_group(ctx, group_id, body)

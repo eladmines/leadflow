@@ -105,43 +105,36 @@ describe('lead discovery page', () => {
     expect(screen.getByText('לא זמינה').closest('tr')).not.toHaveTextContent('חדש!');
   });
 
-  it('lists institutions to approach and marks one as contacted', async () => {
-    const institution = {
-      id: '1',
-      name: 'גן שקד',
-      town: 'יקנעם עילית',
-      kind: 'kindergarten',
-      distanceKm: 0.4,
-      phone: '04-9000000',
-      email: null,
-      website: null,
-      contactSource: null,
-      contactedAt: null,
+  it('lists Facebook groups and marks one as joined', async () => {
+    const group = {
+      id: '9d000000-0000-4000-8000-000000000050',
+      name: 'Facebook group meorasim2024',
+      url: 'https://www.facebook.com/groups/meorasim2024',
+      recentRequests: 8,
+      joined: false,
       note: '',
+      lastPostedAt: null,
     };
     const api = mockApi({
       ...routes(),
-      [`GET ${apiPaths.discovery.outreach(id)}`]: () =>
-        json(200, {
-          towns: [institution.town],
-          town: institution.town,
-          institutions: [institution],
-          total: 1,
-        }),
-      [`PUT ${apiPaths.discovery.institution(id, '1')}`]: () => json(200, institution),
+      [`GET ${apiPaths.discovery.groups(id)}`]: () => json(200, { groups: [group] }),
+      [`PUT ${apiPaths.discovery.group(id, group.id)}`]: () => json(200, group),
     });
     renderApp(page);
-    await userEvent.click(await screen.findByRole('button', { name: 'פנייה יזומה' }));
-    expect(await screen.findByText('גן שקד')).toBeInTheDocument();
-    await userEvent.click(screen.getByRole('button', { name: /גן שקד/ }));
-    expect(screen.getByRole('link', { name: '04-9000000' })).toHaveAttribute(
+    await userEvent.click(await screen.findByRole('button', { name: 'קבוצות' }));
+    expect(await screen.findByRole('link', { name: 'לקבוצה: meorasim2024' })).toHaveAttribute(
       'href',
-      'tel:04-9000000',
+      group.url,
     );
-    await userEvent.click(screen.getByRole('button', { name: 'פנינו' }));
+    await userEvent.click(screen.getByRole('button', { name: 'הצטרפתי' }));
     await waitFor(() =>
-      expect(callsTo(api, 'PUT', apiPaths.discovery.institution(id, '1'))).toHaveLength(1),
+      expect(callsTo(api, 'PUT', apiPaths.discovery.group(id, group.id))).toHaveLength(1),
     );
+    await userEvent.click(await screen.findByRole('button', { name: 'פרסמתי היום' }));
+    await waitFor(() =>
+      expect(callsTo(api, 'PUT', apiPaths.discovery.group(id, group.id))).toHaveLength(2),
+    );
+    expect(screen.getByRole('button', { name: 'ביטול' })).toBeInTheDocument();
   });
 
   it('sorts by any column, keeping posts without a city last', async () => {

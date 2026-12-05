@@ -2,7 +2,7 @@
 
 from typing import Annotated, Literal
 
-from pydantic import BaseModel, Field, field_validator, model_validator
+from pydantic import AwareDatetime, BaseModel, Field, field_validator, model_validator
 
 from app.integrations.llm.rules import CITY_WORDS
 from app.shared.industries import INDUSTRIES
@@ -119,6 +119,34 @@ class OutreachListResponse(BaseModel):
 class UpdateOutreachRequest(BaseModel):
     contacted: bool
     note: Annotated[str, Field(max_length=500)]
+
+    @field_validator("note")
+    @classmethod
+    def _note(cls, v: str) -> str:
+        if "\x00" in v:
+            raise ValueError("ההערה מכילה תווים לא תקינים")
+        return v.strip()
+
+
+class DiscoveryGroupOut(BaseModel):
+    id: str
+    name: str
+    url: str
+    recentRequests: int
+    joined: bool
+    note: str
+    lastPostedAt: str | None
+
+
+class DiscoveryGroupListResponse(BaseModel):
+    groups: list[DiscoveryGroupOut]
+
+
+class UpdateDiscoveryGroupRequest(BaseModel):
+    joined: bool
+    note: Annotated[str, Field(max_length=500)]
+    # The whole mark is sent, so undoing puts the previous date back.
+    lastPostedAt: AwareDatetime | None = None
 
     @field_validator("note")
     @classmethod

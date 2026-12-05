@@ -672,6 +672,40 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/businesses/{business_id}/discovery/groups": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Groups */
+        get: operations["groups_api_v1_businesses__business_id__discovery_groups_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/businesses/{business_id}/discovery/groups/{group_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Mark Group */
+        put: operations["mark_group_api_v1_businesses__business_id__discovery_groups__group_id__put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/businesses/{business_id}/discovery/leads": {
         parameters: {
             query?: never;
@@ -3130,6 +3164,28 @@ export interface components {
             /** Tablet */
             tablet: number;
         };
+        /** DiscoveryGroupListResponse */
+        DiscoveryGroupListResponse: {
+            /** Groups */
+            groups: components["schemas"]["DiscoveryGroupOut"][];
+        };
+        /** DiscoveryGroupOut */
+        DiscoveryGroupOut: {
+            /** Id */
+            id: string;
+            /** Joined */
+            joined: boolean;
+            /** Lastpostedat */
+            lastPostedAt: string | null;
+            /** Name */
+            name: string;
+            /** Note */
+            note: string;
+            /** Recentrequests */
+            recentRequests: number;
+            /** Url */
+            url: string;
+        };
         /** DiscoveryLeadListResponse */
         DiscoveryLeadListResponse: {
             /** Leads */
@@ -4984,6 +5040,15 @@ export interface components {
             /** Websiteurl */
             websiteUrl?: string | null;
         };
+        /** UpdateDiscoveryGroupRequest */
+        UpdateDiscoveryGroupRequest: {
+            /** Joined */
+            joined: boolean;
+            /** Lastpostedat */
+            lastPostedAt?: string | null;
+            /** Note */
+            note: string;
+        };
         /** UpdateDiscoveryLeadRequest */
         UpdateDiscoveryLeadRequest: {
             /**
@@ -6567,6 +6632,73 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["DiscoveryOverviewResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    groups_api_v1_businesses__business_id__discovery_groups_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                business_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DiscoveryGroupListResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    mark_group_api_v1_businesses__business_id__discovery_groups__group_id__put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                group_id: string;
+                business_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpdateDiscoveryGroupRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DiscoveryGroupOut"];
                 };
             };
             /** @description Validation Error */

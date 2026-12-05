@@ -183,12 +183,33 @@ export type OutreachListResponse = z.infer<typeof outreachListResponseSchema>;
 
 export type UpdateOutreach = { contacted: boolean; note: string };
 
+/** A Facebook group a business may post in (D-259), with its own marks. */
+export const discoveryGroupSchema = z.object({
+  id: z.string().uuid(),
+  name: z.string(),
+  url: z.string().url(),
+  /** Posts asking for a service, found there in the last 7 days. */
+  recentRequests: z.number().int(),
+  joined: z.boolean(),
+  note: z.string(),
+  /** When the business marked that it last posted there. */
+  lastPostedAt: z.string().datetime().nullable(),
+});
+export type DiscoveryGroup = z.infer<typeof discoveryGroupSchema>;
+export const discoveryGroupListResponseSchema = z.object({
+  groups: z.array(discoveryGroupSchema),
+});
+export type DiscoveryGroupListResponse = z.infer<typeof discoveryGroupListResponseSchema>;
+
 export const discoveryApiPaths = {
   overview: (businessId: string) => `/api/v1/businesses/${businessId}/discovery`,
   settings: (businessId: string) => `/api/v1/businesses/${businessId}/discovery/settings`,
   leads: (businessId: string) => `/api/v1/businesses/${businessId}/discovery/leads`,
   lead: (businessId: string, id: string) =>
     `/api/v1/businesses/${businessId}/discovery/leads/${id}`,
+  groups: (businessId: string) => `/api/v1/businesses/${businessId}/discovery/groups`,
+  group: (businessId: string, id: string) =>
+    `/api/v1/businesses/${businessId}/discovery/groups/${id}`,
   outreach: (businessId: string) => `/api/v1/businesses/${businessId}/discovery/outreach`,
   institution: (businessId: string, id: string) =>
     `/api/v1/businesses/${businessId}/discovery/outreach/${id}`,

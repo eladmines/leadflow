@@ -1,6 +1,9 @@
 import {
   apiPaths,
+  discoveryGroupListResponseSchema,
   discoveryLeadListResponseSchema,
+  type DiscoveryGroup,
+  type DiscoveryGroupListResponse,
   discoveryOverviewResponseSchema,
   outreachListResponseSchema,
   type OutreachListResponse,
@@ -108,5 +111,27 @@ export function useMarkOutreach(businessId: string) {
         body: JSON.stringify(body),
       }),
     onSettled: () => queryClient.invalidateQueries({ queryKey: [...key(businessId), 'outreach'] }),
+  });
+}
+
+export function useDiscoveryGroups(businessId: string) {
+  return useQuery({
+    queryKey: [...key(businessId), 'groups'],
+    queryFn: async (): Promise<DiscoveryGroupListResponse> =>
+      discoveryGroupListResponseSchema.parse(await apiFetch<unknown>(dp.groups(businessId))),
+  });
+}
+
+export type GroupMark = Pick<DiscoveryGroup, 'joined' | 'note' | 'lastPostedAt'>;
+
+export function useMarkGroup(businessId: string) {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: ({ id, ...mark }: GroupMark & { id: string }) =>
+      apiFetch<unknown>(dp.group(businessId, id), {
+        method: 'PUT',
+        body: JSON.stringify(mark),
+      }),
+    onSettled: () => queryClient.invalidateQueries({ queryKey: [...key(businessId), 'groups'] }),
   });
 }
