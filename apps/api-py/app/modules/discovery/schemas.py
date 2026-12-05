@@ -100,6 +100,10 @@ class OutreachInstitutionOut(BaseModel):
     kind: InstitutionKind
     # From the middle of the chosen town, straight line; null when unknown.
     distanceKm: float | None
+    phone: str | None
+    email: str | None
+    website: str | None
+    contactSource: str | None
     contactedAt: str | None
     note: str
 

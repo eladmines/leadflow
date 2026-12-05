@@ -5510,6 +5510,17 @@
    },
    "OutreachInstitutionOut": {
     "properties": {
+     "contactSource": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Contactsource"
+     },
      "contactedAt": {
       "anyOf": [
        {
@@ -5531,6 +5542,17 @@
        }
       ],
       "title": "Distancekm"
+     },
+     "email": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Email"
      },
      "id": {
       "title": "Id",
@@ -5555,9 +5577,31 @@
       "title": "Note",
       "type": "string"
      },
+     "phone": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Phone"
+     },
      "town": {
       "title": "Town",
       "type": "string"
+     },
+     "website": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Website"
      }
     },
     "required": [
@@ -5566,6 +5610,10 @@
      "town",
      "kind",
      "distanceKm",
+     "phone",
+     "email",
+     "website",
+     "contactSource",
      "contactedAt",
      "note"
     ],

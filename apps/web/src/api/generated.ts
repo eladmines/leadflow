@@ -3925,10 +3925,14 @@ export interface components {
         };
         /** OutreachInstitutionOut */
         OutreachInstitutionOut: {
+            /** Contactsource */
+            contactSource: string | null;
             /** Contactedat */
             contactedAt: string | null;
             /** Distancekm */
             distanceKm: number | null;
+            /** Email */
+            email: string | null;
             /** Id */
             id: string;
             /**
@@ -3940,8 +3944,12 @@ export interface components {
             name: string;
             /** Note */
             note: string;
+            /** Phone */
+            phone: string | null;
             /** Town */
             town: string;
+            /** Website */
+            website: string | null;
         };
         /** OutreachListResponse */
         OutreachListResponse: {

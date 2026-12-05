@@ -160,6 +160,11 @@ export const outreachInstitutionSchema = z.object({
   kind: z.enum(INSTITUTION_KINDS),
   /** Straight line from the middle of the chosen town. */
   distanceKm: z.number().nullable(),
+  phone: z.string().nullable(),
+  email: z.string().nullable(),
+  website: z.string().url().nullable(),
+  /** The public page the details were read from. */
+  contactSource: z.string().url().nullable(),
   /** When the business first marked that it approached them. */
   contactedAt: z.string().datetime().nullable(),
   note: z.string(),

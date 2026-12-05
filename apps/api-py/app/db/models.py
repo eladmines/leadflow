@@ -1806,6 +1806,10 @@ class EduInstitution(Base):
     kind: Mapped[str] = mapped_column(String(12), nullable=False)
     x: Mapped[Optional[int]] = mapped_column(Integer)  # ITM metres
     y: Mapped[Optional[int]] = mapped_column(Integer)
+    phone: Mapped[Optional[str]] = mapped_column(String(30))
+    email: Mapped[Optional[str]] = mapped_column(String(200))
+    website: Mapped[Optional[str]] = mapped_column(String(500))
+    contact_source: Mapped[Optional[str]] = mapped_column(String(500))
 
 
 class OutreachMark(Base):

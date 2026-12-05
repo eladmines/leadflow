@@ -8,7 +8,7 @@ import {
   type InstitutionKind,
   type OutreachInstitution,
 } from '@simplecatch/shared';
-import { Check, Copy, ExternalLink, School } from 'lucide-react';
+import { Check, ChevronDown, Copy, School } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import { Alert, Button, EmptyState, Spinner } from '../../components/ui';
 import { inputClasses } from '../../components/ui/Field';
@@ -59,9 +59,6 @@ function rememberTown(key: string, town: string) {
 }
 
 const radiusLabel = (km: number) => (km ? `${tr('עד')} ${km} ${tr('ק"מ')}` : tr('רק העיר'));
-
-const searchUrl = ({ name, town }: OutreachInstitution) =>
-  `https://www.google.com/search?q=${encodeURIComponent(`${name} ${town} טלפון מייל`)}`;
 
 /** D-258: schools and daycares to introduce the business to. Nothing is sent from here. */
 export function OutreachList({ business, query }: { business: Business; query: string }) {
@@ -223,30 +220,33 @@ function Row({
 }) {
   const [note, setNote] = useState(institution.note);
   const contacted = institution.contactedAt !== null;
+  const [open, setOpen] = useState(false);
   return (
     <li className={cn('flex flex-wrap items-center gap-3 px-3 py-2', contacted && 'bg-success-50')}>
-      <div className="min-w-48 flex-1">
-        <p dir="auto" className="text-sm font-medium text-ink">
-          {institution.name}
-        </p>
-        <p className="text-xs text-ink-muted">
-          {KIND_LABELS[institution.kind]}
-          {` · ${institution.town}`}
-          {institution.distanceKm !== null && ` · ${institution.distanceKm} ${tr('ק"מ')}`}
-          {institution.contactedAt &&
-            ` · ${tr('פנינו')} ${new Intl.DateTimeFormat(intlLocale(), { dateStyle: 'medium' }).format(new Date(institution.contactedAt))}`}
-        </p>
-      </div>
-      <a
-        href={searchUrl(institution)}
-        target="_blank"
-        rel="noopener noreferrer nofollow"
-        aria-label={`${tr('חיפוש פרטי קשר')}: ${institution.name}`}
-        className="inline-flex items-center gap-1 rounded text-sm text-brand-700 hover:underline focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-400"
+      {/* The name's side of the row opens the details; the fields beside it keep their own clicks. */}
+      <button
+        type="button"
+        aria-expanded={open}
+        onClick={() => setOpen((v) => !v)}
+        className="flex min-w-48 flex-1 items-center gap-2 rounded text-start focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-400"
       >
-        <ExternalLink aria-hidden className="h-4 w-4" />
-        {tr('חיפוש פרטי קשר')}
-      </a>
+        <ChevronDown
+          aria-hidden
+          className={cn('h-4 w-4 shrink-0 text-ink-subtle', open && 'rotate-180')}
+        />
+        <span>
+          <span dir="auto" className="block text-sm font-medium text-ink">
+            {institution.name}
+          </span>
+          <span className="block text-xs text-ink-muted">
+            {KIND_LABELS[institution.kind]}
+            {` · ${institution.town}`}
+            {institution.distanceKm !== null && ` · ${institution.distanceKm} ${tr('ק"מ')}`}
+            {institution.contactedAt &&
+              ` · ${tr('פנינו')} ${new Intl.DateTimeFormat(intlLocale(), { dateStyle: 'medium' }).format(new Date(institution.contactedAt))}`}
+          </span>
+        </span>
+      </button>
       {manage && (
         <>
           <input
@@ -270,6 +270,54 @@ function Row({
           </Button>
         </>
       )}
+      {open && <Contacts institution={institution} />}
     </li>
+  );
+}
+
+function Contacts({ institution }: { institution: OutreachInstitution }) {
+  const { phone, email, website, contactSource } = institution;
+  if (!phone && !email && !website) {
+    return <p className="w-full ps-6 text-sm text-ink-muted">{tr('עדיין אין לנו פרטי קשר')}</p>;
+  }
+  const link = 'text-brand-700 hover:underline';
+  const items = [
+    { label: tr('טלפון'), shown: phone, href: `tel:${phone}` },
+    { label: tr('מייל'), shown: email, href: `mailto:${email}` },
+    { label: tr('אתר'), shown: website && tr('לאתר המוסד'), href: website ?? '' },
+  ];
+  return (
+    <dl className="w-full space-y-1 ps-6 text-sm">
+      {items.map(
+        ({ label, shown, href }) =>
+          shown && (
+            <div key={label} className="flex gap-2">
+              <dt className="w-14 shrink-0 text-ink-muted">{label}</dt>
+              <dd>
+                <a
+                  href={href}
+                  dir="auto"
+                  className={link}
+                  {...(href.startsWith('http') && {
+                    target: '_blank',
+                    rel: 'noopener noreferrer nofollow',
+                  })}
+                >
+                  {shown}
+                </a>
+              </dd>
+            </div>
+          ),
+      )}
+      {contactSource && (
+        <div className="text-xs text-ink-muted">
+          <a href={contactSource} target="_blank" rel="noopener noreferrer" className={link}>
+            {tr('מקור הפרטים')}
+          </a>
+          {' · '}
+          {tr('כדאי לאמת לפני פנייה')}
+        </div>
+      )}
+    </dl>
   );
 }

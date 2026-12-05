@@ -112,6 +112,10 @@ describe('lead discovery page', () => {
       town: 'יקנעם עילית',
       kind: 'kindergarten',
       distanceKm: 0.4,
+      phone: '04-9000000',
+      email: null,
+      website: null,
+      contactSource: null,
       contactedAt: null,
       note: '',
     };
@@ -129,6 +133,11 @@ describe('lead discovery page', () => {
     renderApp(page);
     await userEvent.click(await screen.findByRole('button', { name: 'פנייה יזומה' }));
     expect(await screen.findByText('גן שקד')).toBeInTheDocument();
+    await userEvent.click(screen.getByRole('button', { name: /גן שקד/ }));
+    expect(screen.getByRole('link', { name: '04-9000000' })).toHaveAttribute(
+      'href',
+      'tel:04-9000000',
+    );
     await userEvent.click(screen.getByRole('button', { name: 'פנינו' }));
     await waitFor(() =>
       expect(callsTo(api, 'PUT', apiPaths.discovery.institution(id, '1'))).toHaveLength(1),
