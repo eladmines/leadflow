@@ -1,5 +1,6 @@
 """Contract: packages/shared/src/discovery.ts."""
 
+from enum import IntEnum
 from typing import Annotated, Literal
 
 from pydantic import BaseModel, Field, field_validator, model_validator
@@ -88,3 +89,46 @@ class DiscoveryLeadListResponse(BaseModel):
 
 class UpdateDiscoveryLeadRequest(BaseModel):
     status: Status
+
+
+class Radius(IntEnum):
+    """Kilometres around the town. An enum, because a query string's "5" is not `Literal[5]`."""
+
+    TOWN = 0
+    NEAR = 5
+    MEDIUM = 10
+    FAR = 20
+
+
+InstitutionKind = Literal["daycare", "kindergarten", "elementary", "secondary", "school"]
+
+
+class OutreachInstitutionOut(BaseModel):
+    id: str
+    name: str
+    town: str
+    kind: InstitutionKind
+    # From the middle of the chosen town, straight line; null when unknown.
+    distanceKm: float | None
+    contactedAt: str | None
+    note: str
+
+
+class OutreachListResponse(BaseModel):
+    towns: list[str]
+    town: str | None
+    # Nearest first, at most 3000 of `total`.
+    institutions: list[OutreachInstitutionOut]
+    total: int
+
+
+class UpdateOutreachRequest(BaseModel):
+    contacted: bool
+    note: Annotated[str, Field(max_length=500)]
+
+    @field_validator("note")
+    @classmethod
+    def _note(cls, v: str) -> str:
+        if "\x00" in v:
+            raise ValueError("ההערה מכילה תווים לא תקינים")
+        return v.strip()

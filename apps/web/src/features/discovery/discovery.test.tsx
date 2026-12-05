@@ -105,6 +105,36 @@ describe('lead discovery page', () => {
     expect(screen.getByText('לא זמינה').closest('tr')).not.toHaveTextContent('חדש!');
   });
 
+  it('lists institutions to approach and marks one as contacted', async () => {
+    const institution = {
+      id: '1',
+      name: 'גן שקד',
+      town: 'יקנעם עילית',
+      kind: 'kindergarten',
+      distanceKm: 0.4,
+      contactedAt: null,
+      note: '',
+    };
+    const api = mockApi({
+      ...routes(),
+      [`GET ${apiPaths.discovery.outreach(id)}`]: () =>
+        json(200, {
+          towns: [institution.town],
+          town: institution.town,
+          institutions: [institution],
+          total: 1,
+        }),
+      [`PUT ${apiPaths.discovery.institution(id, '1')}`]: () => json(200, institution),
+    });
+    renderApp(page);
+    await userEvent.click(await screen.findByRole('button', { name: 'פנייה יזומה' }));
+    expect(await screen.findByText('גן שקד')).toBeInTheDocument();
+    await userEvent.click(screen.getByRole('button', { name: 'פנינו' }));
+    await waitFor(() =>
+      expect(callsTo(api, 'PUT', apiPaths.discovery.institution(id, '1'))).toHaveLength(1),
+    );
+  });
+
   it('sorts by any column, keeping posts without a city last', async () => {
     const other = {
       ...lead,

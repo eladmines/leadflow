@@ -2,6 +2,10 @@ import {
   apiPaths,
   discoveryLeadListResponseSchema,
   discoveryOverviewResponseSchema,
+  outreachListResponseSchema,
+  type OutreachListResponse,
+  type OutreachRadius,
+  type UpdateOutreach,
   type DiscoveryLeadListResponse,
   type DiscoveryOverviewResponse,
   type DiscoveryStatus,
@@ -56,5 +60,29 @@ export function useSetDiscoveryStatus(businessId: string) {
         body: JSON.stringify({ status }),
       }),
     onSettled: () => queryClient.invalidateQueries({ queryKey: key(businessId) }),
+  });
+}
+
+export function useOutreach(businessId: string, town: string | null, km: OutreachRadius) {
+  return useQuery({
+    queryKey: [...key(businessId), 'outreach', town, km],
+    queryFn: async (): Promise<OutreachListResponse> =>
+      outreachListResponseSchema.parse(
+        await apiFetch<unknown>(
+          `${dp.outreach(businessId)}?km=${km}${town ? `&town=${encodeURIComponent(town)}` : ''}`,
+        ),
+      ),
+  });
+}
+
+export function useMarkOutreach(businessId: string) {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: ({ id, ...body }: UpdateOutreach & { id: string }) =>
+      apiFetch<unknown>(dp.institution(businessId, id), {
+        method: 'PUT',
+        body: JSON.stringify(body),
+      }),
+    onSettled: () => queryClient.invalidateQueries({ queryKey: [...key(businessId), 'outreach'] }),
   });
 }

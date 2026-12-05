@@ -2,18 +2,27 @@
 
 import uuid
 
-from sqlalchemy import func, select
+from sqlalchemy import and_, func, null, or_, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.config import Settings
 from app.core.timeutil import iso, now_ms
-from app.db.models import Business, DiscoveryLead, DiscoveryPost, DiscoverySource, DiscoveryWatch
+from app.db.models import (
+    Business,
+    DiscoveryLead,
+    DiscoveryPost,
+    DiscoverySource,
+    DiscoveryWatch,
+    EduInstitution,
+    OutreachMark,
+)
 from app.deps import TenantContext
 from app.errors import AppError
 from app.modules.discovery import schemas as s
 from app.modules.discovery.pipeline import backfill, default_watch, match_kind
 
 LIST_SIZE = 100
+OUTREACH_SIZE = 3000  # all of a 20 km radius, so the screen's filters see every one
 
 
 class DiscoveryService:
@@ -96,6 +105,86 @@ class DiscoveryService:
         out = _lead_out(watch, *row)
         await self.db.commit()
         return out
+
+    async def outreach(self, ctx: TenantContext, town: str | None, km: int) -> s.OutreachListResponse:
+        """Institutions of a town and, with `km`, around it (D-258). Without a town: one the
+        business serves, else the first that was loaded."""
+        await self._active_watch(ctx)
+        query = select(EduInstitution.town).distinct().order_by(EduInstitution.town)
+        towns = list((await self.db.execute(query)).scalars())
+        if town not in towns:
+            served = (await self.db.get(Business, ctx.business_id)).service_areas or []
+            town = next((t for t in served if t in towns), towns[0] if towns else None)
+        where = EduInstitution.town == town
+        distance = None
+        centre = (
+            await self.db.execute(
+                select(
+                    func.percentile_cont(0.5).within_group(EduInstitution.x),
+                    func.percentile_cont(0.5).within_group(EduInstitution.y),
+                ).where(EduInstitution.town == town)
+            )
+        ).one()
+        if centre[0] is not None:
+            dx, dy = EduInstitution.x - centre[0], EduInstitution.y - centre[1]
+            distance = func.sqrt(dx * dx + dy * dy) / 1000
+            if km:
+                where = or_(where, distance <= km)
+        total = (
+            await self.db.execute(select(func.count()).select_from(EduInstitution).where(where))
+        ).scalar_one()
+        rows = await self.db.execute(
+            self._institutions(ctx)
+            .add_columns((null() if distance is None else distance).label("km"))
+            .where(where)
+            .order_by(*([] if distance is None else [distance]), EduInstitution.name, EduInstitution.id)
+            .limit(OUTREACH_SIZE)
+        )
+        return s.OutreachListResponse(
+            towns=towns, town=town, institutions=[_institution_out(*row) for row in rows], total=total
+        )
+
+    async def mark(
+        self, ctx: TenantContext, institution_id: str, body: s.UpdateOutreachRequest
+    ) -> s.OutreachInstitutionOut:
+        await self._active_watch(ctx)
+        wanted = self._institutions(ctx).where(EduInstitution.id == institution_id[:12])
+        row = (await self.db.execute(wanted)).first()
+        if row is None:
+            raise AppError("NOT_FOUND")
+        mark = row[1] or OutreachMark(business_id=ctx.business_id, institution_id=row[0].id)
+        self.db.add(mark)
+        # The first time stays: editing the note later is not a new approach.
+        mark.contacted_at = (mark.contacted_at or now_ms()) if body.contacted else None
+        mark.note = body.note
+        await self.db.flush()
+        out = _institution_out(row[0], mark)
+        await self.db.commit()
+        return out
+
+    def _institutions(self, ctx: TenantContext):
+        """Every institution with this business's mark, if it has one."""
+        return select(EduInstitution, OutreachMark).outerjoin(
+            OutreachMark,
+            and_(
+                OutreachMark.institution_id == EduInstitution.id,
+                OutreachMark.business_id == ctx.business_id,
+            ),
+        )
+
+
+def _institution_out(
+    institution: EduInstitution, mark: OutreachMark | None, km: float | None = None
+) -> s.OutreachInstitutionOut:
+    return s.OutreachInstitutionOut(
+        id=institution.id,
+        name=institution.name,
+        town=institution.town,
+        kind=institution.kind,
+        distanceKm=None if km is None else round(float(km), 1),
+        contactedAt=iso(mark.contacted_at) if mark and mark.contacted_at else None,
+        note=mark.note if mark else "",
+    )
 
 
 async def set_enabled(db: AsyncSession, settings: Settings, business_id: uuid.UUID, enabled: bool) -> bool:

@@ -138,10 +138,53 @@ export const discoveryLeadListResponseSchema = z.object({
 });
 export type DiscoveryLeadListResponse = z.infer<typeof discoveryLeadListResponseSchema>;
 
+/** Proactive outreach (D-258): educational institutions of a town, with the business's own marks. */
+export const INSTITUTION_KINDS = [
+  'daycare',
+  'kindergarten',
+  'elementary',
+  'secondary',
+  'school',
+] as const;
+export type InstitutionKind = (typeof INSTITUTION_KINDS)[number];
+
+export const OUTREACH_NOTE_MAX = 500;
+/** Kilometres around the chosen town; 0 = the town itself. */
+export const OUTREACH_RADII = [0, 5, 10, 20] as const;
+export type OutreachRadius = (typeof OUTREACH_RADII)[number];
+
+export const outreachInstitutionSchema = z.object({
+  id: z.string(),
+  name: z.string(),
+  town: z.string(),
+  kind: z.enum(INSTITUTION_KINDS),
+  /** Straight line from the middle of the chosen town. */
+  distanceKm: z.number().nullable(),
+  /** When the business first marked that it approached them. */
+  contactedAt: z.string().datetime().nullable(),
+  note: z.string(),
+});
+export type OutreachInstitution = z.infer<typeof outreachInstitutionSchema>;
+
+export const outreachListResponseSchema = z.object({
+  /** Towns that were loaded; empty when none were. */
+  towns: z.array(z.string()),
+  town: z.string().nullable(),
+  /** Nearest first, at most 3000 of `total`. */
+  institutions: z.array(outreachInstitutionSchema),
+  total: z.number().int(),
+});
+export type OutreachListResponse = z.infer<typeof outreachListResponseSchema>;
+
+export type UpdateOutreach = { contacted: boolean; note: string };
+
 export const discoveryApiPaths = {
   overview: (businessId: string) => `/api/v1/businesses/${businessId}/discovery`,
   settings: (businessId: string) => `/api/v1/businesses/${businessId}/discovery/settings`,
   leads: (businessId: string) => `/api/v1/businesses/${businessId}/discovery/leads`,
   lead: (businessId: string, id: string) =>
     `/api/v1/businesses/${businessId}/discovery/leads/${id}`,
+  outreach: (businessId: string) => `/api/v1/businesses/${businessId}/discovery/outreach`,
+  institution: (businessId: string, id: string) =>
+    `/api/v1/businesses/${businessId}/discovery/outreach/${id}`,
 } as const;

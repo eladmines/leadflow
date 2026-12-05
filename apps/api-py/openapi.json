@@ -5508,6 +5508,111 @@
     "title": "OpeningHours",
     "type": "object"
    },
+   "OutreachInstitutionOut": {
+    "properties": {
+     "contactedAt": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Contactedat"
+     },
+     "distanceKm": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Distancekm"
+     },
+     "id": {
+      "title": "Id",
+      "type": "string"
+     },
+     "kind": {
+      "enum": [
+       "daycare",
+       "kindergarten",
+       "elementary",
+       "secondary",
+       "school"
+      ],
+      "title": "Kind",
+      "type": "string"
+     },
+     "name": {
+      "title": "Name",
+      "type": "string"
+     },
+     "note": {
+      "title": "Note",
+      "type": "string"
+     },
+     "town": {
+      "title": "Town",
+      "type": "string"
+     }
+    },
+    "required": [
+     "id",
+     "name",
+     "town",
+     "kind",
+     "distanceKm",
+     "contactedAt",
+     "note"
+    ],
+    "title": "OutreachInstitutionOut",
+    "type": "object"
+   },
+   "OutreachListResponse": {
+    "properties": {
+     "institutions": {
+      "items": {
+       "$ref": "#/components/schemas/OutreachInstitutionOut"
+      },
+      "title": "Institutions",
+      "type": "array"
+     },
+     "total": {
+      "title": "Total",
+      "type": "integer"
+     },
+     "town": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Town"
+     },
+     "towns": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Towns",
+      "type": "array"
+     }
+    },
+    "required": [
+     "towns",
+     "town",
+     "institutions",
+     "total"
+    ],
+    "title": "OutreachListResponse",
+    "type": "object"
+   },
    "PageViews": {
     "properties": {
      "path": {
@@ -6220,6 +6325,17 @@
     ],
     "title": "QuoteSubject",
     "type": "object"
+   },
+   "Radius": {
+    "description": "Kilometres around the town. An enum, because a query string's \"5\" is not `Literal[5]`.",
+    "enum": [
+     0,
+     5,
+     10,
+     20
+    ],
+    "title": "Radius",
+    "type": "integer"
    },
    "RegisterRequest": {
     "properties": {
@@ -8681,6 +8797,25 @@
     "title": "UpdateMemberRequest",
     "type": "object"
    },
+   "UpdateOutreachRequest": {
+    "properties": {
+     "contacted": {
+      "title": "Contacted",
+      "type": "boolean"
+     },
+     "note": {
+      "maxLength": 500,
+      "title": "Note",
+      "type": "string"
+     }
+    },
+    "required": [
+     "contacted",
+     "note"
+    ],
+    "title": "UpdateOutreachRequest",
+    "type": "object"
+   },
    "UpdateProfileRequest": {
     "properties": {
      "fullName": {
@@ -11032,6 +11167,128 @@
      }
     },
     "summary": "Set Status"
+   }
+  },
+  "/api/v1/businesses/{business_id}/discovery/outreach": {
+   "get": {
+    "operationId": "outreach_api_v1_businesses__business_id__discovery_outreach_get",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "business_id",
+      "required": true,
+      "schema": {
+       "title": "Business Id",
+       "type": "string"
+      }
+     },
+     {
+      "in": "query",
+      "name": "town",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Town"
+      }
+     },
+     {
+      "in": "query",
+      "name": "km",
+      "required": false,
+      "schema": {
+       "$ref": "#/components/schemas/Radius",
+       "default": 0
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/OutreachListResponse"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Outreach"
+   }
+  },
+  "/api/v1/businesses/{business_id}/discovery/outreach/{institution_id}": {
+   "put": {
+    "operationId": "mark_outreach_api_v1_businesses__business_id__discovery_outreach__institution_id__put",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "institution_id",
+      "required": true,
+      "schema": {
+       "title": "Institution Id",
+       "type": "string"
+      }
+     },
+     {
+      "in": "path",
+      "name": "business_id",
+      "required": true,
+      "schema": {
+       "title": "Business Id",
+       "type": "string"
+      }
+     }
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/UpdateOutreachRequest"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/OutreachInstitutionOut"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Mark Outreach"
    }
   },
   "/api/v1/businesses/{business_id}/discovery/settings": {

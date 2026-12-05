@@ -1,0 +1,245 @@
+import {
+  can,
+  formatIsraeliPhone,
+  INSTITUTION_KINDS,
+  OUTREACH_NOTE_MAX,
+  OUTREACH_RADII,
+  type OutreachRadius,
+  type Business,
+  type InstitutionKind,
+  type OutreachInstitution,
+} from '@simplecatch/shared';
+import { Check, Copy, ExternalLink, School } from 'lucide-react';
+import { useState } from 'react';
+import { Alert, Button, EmptyState, Spinner } from '../../components/ui';
+import { inputClasses } from '../../components/ui/Field';
+import { intlLocale, tr } from '../../i18n';
+import { cn } from '../../lib/cn';
+import { errorMessage } from '../auth/serverErrors';
+import { useMarkOutreach, useOutreach } from './api';
+
+const KIND_LABELS: Record<InstitutionKind, string> = {
+  daycare: tr('מעון יום'),
+  kindergarten: tr('גן ילדים'),
+  elementary: tr('בית ספר יסודי'),
+  secondary: tr('חטיבה ותיכון'),
+  school: tr('בית ספר'),
+};
+
+const SHOWN = 200;
+
+/** An introduction that asks permission, not an advert; in the business's language (D-142). */
+function introduction({ name, phone, language }: Business) {
+  const number = phone ? formatIsraeliPhone(phone) : null;
+  return language === 'en'
+    ? `Hello, we're ${name}, a local business. May we send you a few details about what we do?${number ? ` You can reach us at ${number}.` : ''} Thank you.`
+    : `שלום, אנחנו ${name}, עסק מהאזור. אפשר לשלוח לכם כמה פרטים על מה שאנחנו עושים?${number ? ` אפשר לחזור אלינו: ${number}.` : ''} תודה.`;
+}
+
+function readTown(key: string) {
+  try {
+    return localStorage.getItem(key);
+  } catch {
+    return null;
+  }
+}
+function rememberTown(key: string, town: string) {
+  try {
+    localStorage.setItem(key, town);
+  } catch {
+    // Storage blocked: the choice lasts for this visit only.
+  }
+}
+
+const searchUrl = ({ name, town }: OutreachInstitution) =>
+  `https://www.google.com/search?q=${encodeURIComponent(`${name} ${town} טלפון מייל`)}`;
+
+/** D-258: schools and daycares to introduce the business to. Nothing is sent from here. */
+export function OutreachList({ business, query }: { business: Business; query: string }) {
+  // The chosen town is remembered on this device.
+  const townKey = `simplecatch.discovery.town.${business.id}`;
+  const [town, setTown] = useState<string | null>(() => readTown(townKey));
+  const [km, setKm] = useState<OutreachRadius>(0);
+  const [kind, setKind] = useState<InstitutionKind | ''>('');
+  const [copied, setCopied] = useState<boolean | null>(null);
+  const list = useOutreach(business.id, town, km);
+  const mark = useMarkOutreach(business.id);
+  const manage = can(business.role, 'discovery.manage');
+
+  if (list.isPending) return <Spinner size="sm" label={tr('טוענים…')} />;
+  if (list.isError) return <Alert tone="danger">{errorMessage(list.error)}</Alert>;
+  if (!list.data.towns.length) {
+    return <EmptyState bare icon={School} title={tr('עדיין לא נטענו מוסדות חינוך')} />;
+  }
+  const needle = query.trim().toLowerCase();
+  const matching = list.data.institutions.filter(
+    (i) => (!kind || i.kind === kind) && i.name.toLowerCase().includes(needle),
+  );
+  // A wide radius holds thousands: draw the nearest, and filtering reaches the rest.
+  const rows = matching.slice(0, SHOWN);
+  const select = cn(inputClasses(false), 'h-9 w-48 text-sm');
+
+  return (
+    <div className="space-y-3">
+      <div className="flex flex-wrap items-end gap-3">
+        <label className="text-sm text-ink-muted">
+          <span className="block">{tr('עיר')}</span>
+          <select
+            className={select}
+            value={list.data.town ?? ''}
+            onChange={(e) => {
+              setTown(e.target.value);
+              rememberTown(townKey, e.target.value);
+            }}
+          >
+            {list.data.towns.map((t) => (
+              <option key={t}>{t}</option>
+            ))}
+          </select>
+        </label>
+        <label className="text-sm text-ink-muted">
+          <span className="block">{tr('רדיוס')}</span>
+          <select
+            className={select}
+            value={km}
+            onChange={(e) => setKm(Number(e.target.value) as OutreachRadius)}
+          >
+            {OUTREACH_RADII.map((r) => (
+              <option key={r} value={r}>
+                {r ? `${tr('עד')} ${r} ${tr('ק"מ')}` : tr('רק העיר')}
+              </option>
+            ))}
+          </select>
+        </label>
+        <label className="text-sm text-ink-muted">
+          <span className="block">{tr('סוג מוסד')}</span>
+          <select
+            className={select}
+            value={kind}
+            onChange={(e) => setKind(e.target.value as InstitutionKind | '')}
+          >
+            <option value="">{tr('הכול')}</option>
+            {INSTITUTION_KINDS.map((k) => (
+              <option key={k} value={k}>
+                {KIND_LABELS[k]}
+              </option>
+            ))}
+          </select>
+        </label>
+        <Button
+          variant="secondary"
+          size="sm"
+          onClick={() =>
+            navigator.clipboard.writeText(introduction(business)).then(
+              () => setCopied(true),
+              () => setCopied(false),
+            )
+          }
+        >
+          <Copy aria-hidden className="h-4 w-4" />
+          {tr('העתקת נוסח היכרות')}
+        </Button>
+      </div>
+      <p dir="auto" className="rounded-lg bg-surface-muted p-3 text-sm text-ink-muted">
+        {introduction(business)}
+      </p>
+      <p className="text-xs text-ink-muted">
+        {tr(
+          'שולחים בעצמכם, למוסד אחד בכל פעם. אין לשלוח פרסומת למי שלא הסכים לקבל אותה. מקור הנתונים: משרד החינוך, data.gov.il.',
+        )}
+      </p>
+      {km > 0 && (
+        <p className="text-xs text-ink-muted">{tr('המרחק משוער, בקו אווירי ממרכז העיר.')}</p>
+      )}
+      {(matching.length > SHOWN || list.data.total > list.data.institutions.length) && (
+        <Alert tone="warning">
+          {tr('מוצגים רק המוסדות הראשונים. צמצמו לפי סוג, שם או רדיוס.')}
+        </Alert>
+      )}
+      {copied === true && <Alert tone="success">{tr('הנוסח הועתק')}</Alert>}
+      {copied === false && (
+        <Alert tone="danger">{tr('ההעתקה נכשלה. סמנו את הטקסט והעתיקו ידנית.')}</Alert>
+      )}
+      {mark.isError && <Alert tone="danger">{errorMessage(mark.error)}</Alert>}
+      {!rows.length ? (
+        <EmptyState bare icon={School} title={tr('לא נמצאו מוסדות')} />
+      ) : (
+        <ul className="divide-y divide-surface-border border-y border-surface-border">
+          {rows.map((i) => (
+            <Row
+              key={i.id}
+              institution={i}
+              manage={manage}
+              busy={mark.isPending}
+              onSave={(contacted, note) => mark.mutate({ id: i.id, contacted, note })}
+            />
+          ))}
+        </ul>
+      )}
+    </div>
+  );
+}
+
+function Row({
+  institution,
+  manage,
+  busy,
+  onSave,
+}: {
+  institution: OutreachInstitution;
+  manage: boolean;
+  busy: boolean;
+  onSave: (contacted: boolean, note: string) => void;
+}) {
+  const [note, setNote] = useState(institution.note);
+  const contacted = institution.contactedAt !== null;
+  return (
+    <li className={cn('flex flex-wrap items-center gap-3 px-3 py-2', contacted && 'bg-success-50')}>
+      <div className="min-w-48 flex-1">
+        <p dir="auto" className="text-sm font-medium text-ink">
+          {institution.name}
+        </p>
+        <p className="text-xs text-ink-muted">
+          {KIND_LABELS[institution.kind]}
+          {` · ${institution.town}`}
+          {institution.distanceKm !== null && ` · ${institution.distanceKm} ${tr('ק"מ')}`}
+          {institution.contactedAt &&
+            ` · ${tr('פנינו')} ${new Intl.DateTimeFormat(intlLocale(), { dateStyle: 'medium' }).format(new Date(institution.contactedAt))}`}
+        </p>
+      </div>
+      <a
+        href={searchUrl(institution)}
+        target="_blank"
+        rel="noopener noreferrer nofollow"
+        aria-label={`${tr('חיפוש פרטי קשר')}: ${institution.name}`}
+        className="inline-flex items-center gap-1 rounded text-sm text-brand-700 hover:underline focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-400"
+      >
+        <ExternalLink aria-hidden className="h-4 w-4" />
+        {tr('חיפוש פרטי קשר')}
+      </a>
+      {manage && (
+        <>
+          <input
+            aria-label={`${tr('הערה')}: ${institution.name}`}
+            value={note}
+            maxLength={OUTREACH_NOTE_MAX}
+            placeholder={tr('טלפון, מייל או הערה')}
+            onChange={(e) => setNote(e.target.value)}
+            onBlur={() => note.trim() !== institution.note && onSave(contacted, note)}
+            className={cn(inputClasses(false), 'h-9 w-56 text-sm')}
+          />
+          <Button
+            variant="secondary"
+            size="sm"
+            aria-pressed={contacted}
+            disabled={busy}
+            onClick={() => onSave(!contacted, note)}
+          >
+            <Check aria-hidden className="h-4 w-4" />
+            {tr('פנינו')}
+          </Button>
+        </>
+      )}
+    </li>
+  );
+}

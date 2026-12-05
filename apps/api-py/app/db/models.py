@@ -1789,3 +1789,43 @@ class DiscoveryUsage(Base):
 
     day: Mapped[datetime.date] = mapped_column(Date, primary_key=True)
     ai_calls: Mapped[int] = mapped_column(Integer, nullable=False, server_default=text("0"))
+
+
+class EduInstitution(Base):
+    """An educational institution from the Ministry of Education's open data (D-258)."""
+
+    __tablename__ = "edu_institutions"
+    __table_args__ = (
+        PrimaryKeyConstraint("id", name="edu_institutions_pkey"),
+        Index("edu_institutions_town_idx", "town", "name"),
+    )
+
+    id: Mapped[str] = mapped_column(String(12), primary_key=True)  # the ministry's institution number
+    name: Mapped[str] = mapped_column(String(200), nullable=False)
+    town: Mapped[str] = mapped_column(String(80), nullable=False)
+    kind: Mapped[str] = mapped_column(String(12), nullable=False)
+    x: Mapped[Optional[int]] = mapped_column(Integer)  # ITM metres
+    y: Mapped[Optional[int]] = mapped_column(Integer)
+
+
+class OutreachMark(Base):
+    """What one business noted about one institution (D-258)."""
+
+    __tablename__ = "outreach_marks"
+    __table_args__ = (
+        ForeignKeyConstraint(
+            ["business_id"], ["businesses.id"], ondelete="CASCADE", name="outreach_marks_business_id_fkey"
+        ),
+        ForeignKeyConstraint(
+            ["institution_id"],
+            ["edu_institutions.id"],
+            ondelete="CASCADE",
+            name="outreach_marks_institution_id_fkey",
+        ),
+        PrimaryKeyConstraint("business_id", "institution_id", name="outreach_marks_pkey"),
+    )
+
+    business_id: Mapped[uuid.UUID] = mapped_column(Uuid, primary_key=True)
+    institution_id: Mapped[str] = mapped_column(String(12), primary_key=True)
+    contacted_at: Mapped[Optional[datetime.datetime]] = mapped_column(DateTime(True))
+    note: Mapped[str] = mapped_column(String(500), nullable=False, server_default=text("''"))

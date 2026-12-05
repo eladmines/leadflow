@@ -706,6 +706,40 @@ export interface paths {
         patch: operations["set_status_api_v1_businesses__business_id__discovery_leads__lead_id__patch"];
         trace?: never;
     };
+    "/api/v1/businesses/{business_id}/discovery/outreach": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Outreach */
+        get: operations["outreach_api_v1_businesses__business_id__discovery_outreach_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/businesses/{business_id}/discovery/outreach/{institution_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Mark Outreach */
+        put: operations["mark_outreach_api_v1_businesses__business_id__discovery_outreach__institution_id__put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/businesses/{business_id}/discovery/settings": {
         parameters: {
             query?: never;
@@ -3889,6 +3923,37 @@ export interface components {
             tue: components["schemas"]["DayHours"];
             wed: components["schemas"]["DayHours"];
         };
+        /** OutreachInstitutionOut */
+        OutreachInstitutionOut: {
+            /** Contactedat */
+            contactedAt: string | null;
+            /** Distancekm */
+            distanceKm: number | null;
+            /** Id */
+            id: string;
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "daycare" | "kindergarten" | "elementary" | "secondary" | "school";
+            /** Name */
+            name: string;
+            /** Note */
+            note: string;
+            /** Town */
+            town: string;
+        };
+        /** OutreachListResponse */
+        OutreachListResponse: {
+            /** Institutions */
+            institutions: components["schemas"]["OutreachInstitutionOut"][];
+            /** Total */
+            total: number;
+            /** Town */
+            town: string | null;
+            /** Towns */
+            towns: string[];
+        };
         /** PageViews */
         PageViews: {
             /** Path */
@@ -4171,6 +4236,12 @@ export interface components {
              */
             status: "DRAFT" | "SENT" | "ACCEPTED" | "REJECTED";
         };
+        /**
+         * Radius
+         * @description Kilometres around the town. An enum, because a query string's "5" is not `Literal[5]`.
+         * @enum {integer}
+         */
+        Radius: 0 | 5 | 10 | 20;
         /** RegisterRequest */
         RegisterRequest: {
             /**
@@ -5000,6 +5071,13 @@ export interface components {
              * @default
              */
             role?: string;
+        };
+        /** UpdateOutreachRequest */
+        UpdateOutreachRequest: {
+            /** Contacted */
+            contacted: boolean;
+            /** Note */
+            note: string;
         };
         /** UpdateProfileRequest */
         UpdateProfileRequest: {
@@ -6556,6 +6634,76 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["DiscoveryLeadOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    outreach_api_v1_businesses__business_id__discovery_outreach_get: {
+        parameters: {
+            query?: {
+                town?: string | null;
+                km?: components["schemas"]["Radius"];
+            };
+            header?: never;
+            path: {
+                business_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OutreachListResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    mark_outreach_api_v1_businesses__business_id__discovery_outreach__institution_id__put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                institution_id: string;
+                business_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpdateOutreachRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OutreachInstitutionOut"];
                 };
             };
             /** @description Validation Error */

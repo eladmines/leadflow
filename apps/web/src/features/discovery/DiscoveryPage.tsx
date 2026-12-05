@@ -21,6 +21,7 @@ import {
   MapPin,
   MessageCircle,
   Radar,
+  School,
   Search,
   Settings2,
   SlidersHorizontal,
@@ -50,6 +51,7 @@ import { NoPermission } from '../shell/NoPermission';
 import { PagePanel } from '../shell/PagePanel';
 import { useDiscoveryLeads, useDiscoveryOverview, useSetDiscoveryStatus } from './api';
 import { openPost } from './openPost';
+import { OutreachList } from './OutreachList';
 import { DiscoverySettingsForm } from './DiscoverySettingsForm';
 import { PostSourceIcon } from './PostSourceIcon';
 import { ReplyDialog } from './ReplyDialog';
@@ -69,6 +71,8 @@ export function DiscoveryPage() {
   const overview = useDiscoveryOverview(business.id, allowed);
   const [status, setStatus] = useState<DiscoveryStatus>('new');
   const [showSettings, setShowSettings] = useState(false);
+  // Proactive outreach (D-258) is its own tab beside the posts' states.
+  const [outreach, setOutreach] = useState(false);
   // Search in the current tab, kept in the address like on the Tasks page.
   const [params, setParams] = useSearchParams();
   const q = params.get('q') ?? '';
@@ -123,10 +127,27 @@ export function DiscoveryPage() {
               businessId={business.id}
               tab={tab}
               enabled={overview.data !== undefined}
-              selected={status === tab.status}
-              onSelect={() => setStatus(tab.status)}
+              selected={!outreach && status === tab.status}
+              onSelect={() => {
+                setStatus(tab.status);
+                setOutreach(false);
+              }}
             />
           ))}
+          <button
+            type="button"
+            aria-pressed={outreach}
+            onClick={() => setOutreach(true)}
+            className={cn(
+              '-mb-px inline-flex items-center gap-1.5 border-b-2 px-3 py-2.5 text-sm font-medium focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-brand-400',
+              outreach
+                ? 'border-brand-600 text-brand-700'
+                : 'border-transparent text-ink-muted hover:text-ink',
+            )}
+          >
+            <School aria-hidden className="h-4 w-4 shrink-0 text-violet-500" />
+            {tr('פנייה יזומה')}
+          </button>
         </div>
         <div role="search" className="relative mb-2 w-56">
           <Search
@@ -141,7 +162,7 @@ export function DiscoveryPage() {
             type="search"
             value={q}
             onChange={(e) => setQuery(e.target.value)}
-            placeholder={tr('חיפוש בפוסט, תחום, עיר או מקור')}
+            placeholder={outreach ? tr('חיפוש מוסד') : tr('חיפוש בפוסט, תחום, עיר או מקור')}
             className={cn(inputClasses(false), 'h-9 ps-8 text-sm')}
           />
         </div>
@@ -160,7 +181,8 @@ export function DiscoveryPage() {
           )}
         </>
       )}
-      {overview.data && (
+      {overview.data && outreach && <OutreachList business={business} query={q} />}
+      {overview.data && !outreach && (
         <LeadList
           businessId={business.id}
           status={status}

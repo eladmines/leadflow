@@ -33,3 +33,19 @@ async def list_leads(ctx: Tenant, request: Request, db: Db, status: s.Status = "
 @tenant.patch("/discovery/leads/{lead_id}", response_model=s.DiscoveryLeadOut, dependencies=MANAGE)
 async def set_status(lead_id: str, body: s.UpdateDiscoveryLeadRequest, ctx: Tenant, request: Request, db: Db):
     return await _service(request, db).set_status(ctx, lead_id, body.status)
+
+
+@tenant.get("/discovery/outreach", response_model=s.OutreachListResponse, dependencies=VIEW)
+async def outreach(
+    ctx: Tenant, request: Request, db: Db, town: str | None = None, km: s.Radius = s.Radius.TOWN
+):
+    return await _service(request, db).outreach(ctx, town, km)
+
+
+@tenant.put(
+    "/discovery/outreach/{institution_id}", response_model=s.OutreachInstitutionOut, dependencies=MANAGE
+)
+async def mark_outreach(
+    institution_id: str, body: s.UpdateOutreachRequest, ctx: Tenant, request: Request, db: Db
+):
+    return await _service(request, db).mark(ctx, institution_id, body)
