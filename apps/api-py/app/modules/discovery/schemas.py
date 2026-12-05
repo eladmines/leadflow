@@ -73,6 +73,7 @@ class DiscoveryLeadOut(BaseModel):
     text: str
     url: str
     sourceName: str
+    sourceUrl: str | None
     category: str | None
     categories: list[str]
     city: str | None

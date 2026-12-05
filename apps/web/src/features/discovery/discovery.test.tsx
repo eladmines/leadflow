@@ -35,6 +35,7 @@ const lead: DiscoveryLead = {
   text: 'מחפשים אינסטלטור בתל אביב',
   url: 'https://example.com/p/1',
   sourceName: 'פורום',
+  sourceUrl: null,
   category: 'plumber',
   categories: ['plumber'],
   city: 'tel_aviv',
@@ -67,6 +68,41 @@ describe('lead discovery page', () => {
     await waitFor(() =>
       expect(callsTo(api, 'PATCH', apiPaths.discovery.lead(id, leadId))).toHaveLength(1),
     );
+  });
+
+  it('links a Facebook group by its name', async () => {
+    const url = 'https://www.facebook.com/groups/123';
+    mockApi({
+      ...routes(),
+      [`GET ${apiPaths.discovery.leads(id)}`]: () =>
+        json(200, { leads: [{ ...lead, sourceUrl: url }] }),
+    });
+    renderApp(page);
+    expect(await screen.findByRole('link', { name: 'פורום' })).toHaveAttribute('href', url);
+  });
+
+  it('shows the group name alone, and marks a post from the last day as new', async () => {
+    const recent = new Date(Date.now() - 30 * 60_000).toISOString();
+    mockApi({
+      ...routes(),
+      [`GET ${apiPaths.discovery.leads(id)}`]: () =>
+        json(200, {
+          leads: [
+            { ...lead, sourceName: 'Facebook group mit4mitgroup', postedAt: recent },
+            {
+              ...lead,
+              id: '9d000000-0000-4000-8000-000000000038',
+              sourceName: 'Facebook group 449627521812160',
+              postedAt: '2026-01-01T10:00:00.000Z',
+            },
+          ],
+        }),
+    });
+    renderApp(page);
+    expect(await screen.findByText('mit4mitgroup')).toBeInTheDocument();
+    expect(screen.getByText('לא זמינה')).toBeInTheDocument();
+    expect(screen.getByText('mit4mitgroup').closest('tr')).toHaveTextContent('חדש!');
+    expect(screen.getByText('לא זמינה').closest('tr')).not.toHaveTextContent('חדש!');
   });
 
   it('sorts by any column, keeping posts without a city last', async () => {

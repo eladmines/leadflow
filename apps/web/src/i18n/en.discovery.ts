@@ -77,6 +77,8 @@ export const enDiscovery: Record<string, string> = {
   'לא הצלחנו להעתיק את התמונה. הורידו אותה וצרפו לתגובה.':
     "Couldn't copy the picture. Download it and attach it to your comment.",
   'לא טופלו': 'To do',
+  'חדש!': 'New!',
+  'לא זמינה': 'Not available',
   טופלו: 'Handled',
   'סימון כטופל': 'Mark as handled',
   'החזרה ללא טופלו': 'Move back to to-do',

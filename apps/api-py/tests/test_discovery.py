@@ -9,7 +9,7 @@ import pytest
 from sqlalchemy import func, select, update
 
 from app.db import models
-from app.integrations.discovery import SourceError, create_adapters
+from app.integrations.discovery import FetchResult, RawPost, SourceError, create_adapters
 from app.integrations.discovery.redact import redact
 from app.integrations.discovery.rss import RssAdapter, parse_feed
 from app.integrations.llm import Classification, ClassifyRequest, LlmError, MemoryLlmClient
@@ -489,3 +489,21 @@ async def test_rss_fetch_does_not_follow_redirects():
 
 def test_demo_data_is_not_available_in_production():
     assert "demo" not in create_adapters(make_settings().model_copy(update={"NODE_ENV": "production"}))
+
+
+async def test_one_facebook_post_from_two_providers_is_stored_once(app, db):
+    source = await make_source(
+        db, adapter="facebook_groups", config={"url": "https://www.facebook.com/groups/g"}
+    )
+    batches = [("apify-id", "permalink/77/", "מחפשים צלם"), ("77", "posts/77", "מחפשים צלם לחתונה")]
+    deps = make_deps(app)
+    for external_id, path, text in batches:
+        url = f"https://www.facebook.com/groups/g/{path}"
+        post = RawPost(external_id=external_id, url=url, text=text, posted_at=datetime.now(UTC))
+
+        class Fixed:
+            async def fetch(self, config, cursor, post=post):
+                return FetchResult(posts=[post])
+
+        await pipeline.collect(db, deps.settings, {"facebook_groups": Fixed()}, source)
+    assert await count(db, models.DiscoveryPost) == 1

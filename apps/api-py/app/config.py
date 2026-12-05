@@ -125,6 +125,8 @@ class Settings(BaseSettings):
     DISCOVERY_RETENTION_DAYS: int = Field(default=30, ge=1)
     # D-244: public Facebook groups through Apify (paid per post). Unset: such sources are unavailable.
     APIFY_TOKEN: SecretStr | None = None
+    # D-257: used instead of Apify when set. APIFY_MAX_POSTS bounds its runs too.
+    SCRAPECREATORS_API_KEY: SecretStr | None = None
     APIFY_MAX_POSTS: int = Field(default=20, ge=1, le=200)  # per run
     APIFY_MAX_CHARGE_USD: float = Field(default=0.2, gt=0)  # per run
 

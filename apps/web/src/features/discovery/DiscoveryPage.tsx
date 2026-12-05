@@ -323,9 +323,22 @@ const COLUMNS: { key: SortKey; label: string; icon: LucideIcon; width?: string }
   { key: 'posted', label: tr('פורסם'), icon: Clock, width: 'lg:w-36' },
 ];
 
-/** A group that was added without a name shows as its number, which tells the reader nothing. */
-const sourceLabel = (name: string) =>
-  /^Facebook group \d+$/i.test(name) ? tr('קבוצת פייסבוק') : name;
+/** The group's own name, without the prefix it was added with; a bare number is no name. */
+const sourceLabel = (name: string) => {
+  const group = /^Facebook group (.+)$/i.exec(name)?.[1];
+  if (!group) return name;
+  return /^\d+$/.test(group) ? tr('לא זמינה') : group;
+};
+
+const HOUR_MS = 60 * 60 * 1000;
+/** "Half an hour ago": minutes, then hours, then days. */
+function timeAgo(posted: Date) {
+  const ms = Math.max(0, Date.now() - posted.getTime());
+  const format = new Intl.RelativeTimeFormat(intlLocale(), { numeric: 'always' });
+  if (ms < HOUR_MS) return format.format(-Math.max(1, Math.floor(ms / 60_000)), 'minute');
+  if (ms < 24 * HOUR_MS) return format.format(-Math.floor(ms / HOUR_MS), 'hour');
+  return format.format(-Math.floor(ms / (24 * HOUR_MS)), 'day');
+}
 const categoryLabel = (lead: DiscoveryLead) => {
   const labels = lead.categories
     .map((c) => industryLabels[c as Industry])
@@ -397,6 +410,7 @@ function LeadRow({
   const posted = new Date(lead.postedAt);
   const day = new Intl.DateTimeFormat(intlLocale(), { dateStyle: 'medium' }).format(posted);
   const time = new Intl.DateTimeFormat(intlLocale(), { timeStyle: 'short' }).format(posted);
+  const fresh = Date.now() - posted.getTime() < 24 * HOUR_MS;
   const action = (label: string, onClick: () => void, icon: ReactNode) => (
     <button
       type="button"
@@ -446,14 +460,34 @@ function LeadRow({
       <td className={cn('break-words text-ink-muted', CELL)}>
         <span className="inline-flex items-center gap-1.5">
           <PostSourceIcon url={lead.url} />
-          <span>{sourceLabel(lead.sourceName)}</span>
+          {lead.sourceUrl ? (
+            <a
+              href={lead.sourceUrl}
+              target="_blank"
+              rel="noopener noreferrer nofollow"
+              className="rounded text-brand-700 hover:underline focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-400"
+            >
+              {sourceLabel(lead.sourceName)}
+            </a>
+          ) : (
+            <span>{sourceLabel(lead.sourceName)}</span>
+          )}
         </span>
       </td>
       <td className={cn('text-ink-muted', CELL)}>
-        <time dateTime={lead.postedAt} className="inline-flex gap-1 lg:flex-col lg:gap-0">
-          <span className="whitespace-nowrap">{day}</span>
-          <span className="text-xs text-ink-subtle">{time}</span>
-        </time>
+        <span className="inline-flex flex-wrap items-center gap-1 lg:flex-col lg:items-start lg:gap-0.5">
+          {fresh && (
+            <span className="rounded-md bg-success-50 px-1.5 py-0.5 text-xs font-semibold text-emerald-700">
+              {tr('חדש!')}
+            </span>
+          )}
+          <time dateTime={lead.postedAt} title={`${day}, ${time}`}>
+            {timeAgo(posted)}
+          </time>
+          <span className="text-xs text-ink-subtle">
+            {day}, {time}
+          </span>
+        </span>
       </td>
       <td className={cn('w-full', CELL)}>
         <div className="flex items-center gap-1">

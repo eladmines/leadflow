@@ -3355,6 +3355,17 @@
       "title": "Sourcename",
       "type": "string"
      },
+     "sourceUrl": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Sourceurl"
+     },
      "status": {
       "enum": [
        "new",
@@ -3381,6 +3392,7 @@
      "text",
      "url",
      "sourceName",
+     "sourceUrl",
      "category",
      "categories",
      "city",

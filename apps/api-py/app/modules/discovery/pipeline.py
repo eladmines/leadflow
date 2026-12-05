@@ -52,6 +52,16 @@ def content_hash(text: str, source_id: uuid.UUID, external_id: str) -> str:
     return hashlib.sha256(key.encode()).hexdigest()
 
 
+async def _has_facebook_post(db: AsyncSession, url: str) -> bool:
+    """Providers give one post different ids (D-257); the post number in its link is the same."""
+    found = re.search(r"facebook\.com/groups/[^/]+/(?:permalink|posts)/(\d+)", url)
+    if not found:
+        return False
+    pattern = rf"facebook\.com/groups/[^/]+/(permalink|posts)/{found[1]}(/|\?|$)"
+    same = DiscoveryPost.url.regexp_match(pattern)
+    return (await db.execute(select(exists().where(same)))).scalar_one()
+
+
 # -- schedule ------------------------------------------------------------------------------------
 
 
@@ -179,6 +189,8 @@ async def collect(
         external = post.external_id
         if len(external) > 200:
             external = hashlib.sha256(external.encode()).hexdigest()
+        if adapter_key == "facebook_groups" and await _has_facebook_post(db, post.url):
+            continue
         inserted = (
             await db.execute(
                 insert(DiscoveryPost)

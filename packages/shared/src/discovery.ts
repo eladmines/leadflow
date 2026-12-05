@@ -120,6 +120,8 @@ export const discoveryLeadSchema = z.object({
   text: z.string(),
   url: z.string().url(),
   sourceName: z.string(),
+  /** The Facebook group's address; null for other sources. */
+  sourceUrl: z.string().url().nullable(),
   category: z.string().nullable(),
   /** Every service asked for, the main one first (D-252). */
   categories: z.array(z.string()),

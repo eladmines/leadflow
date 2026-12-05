@@ -3121,6 +3121,8 @@ export interface components {
             related: boolean;
             /** Sourcename */
             sourceName: string;
+            /** Sourceurl */
+            sourceUrl: string | null;
             /**
              * Status
              * @enum {string}

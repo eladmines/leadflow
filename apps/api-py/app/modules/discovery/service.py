@@ -64,7 +64,7 @@ class DiscoveryService:
 
     def _select(self, ctx: TenantContext):
         return (
-            select(DiscoveryLead, DiscoveryPost, DiscoverySource.name)
+            select(DiscoveryLead, DiscoveryPost, DiscoverySource)
             .join(DiscoveryPost, DiscoveryPost.id == DiscoveryLead.post_id)
             .join(DiscoverySource, DiscoverySource.id == DiscoveryPost.source_id)
             .where(DiscoveryLead.business_id == ctx.business_id)
@@ -126,7 +126,7 @@ def _settings_out(watch: DiscoveryWatch) -> s.DiscoverySettings:
 
 
 def _lead_out(
-    watch: DiscoveryWatch, lead: DiscoveryLead, post: DiscoveryPost, source_name: str
+    watch: DiscoveryWatch, lead: DiscoveryLead, post: DiscoveryPost, source: DiscoverySource
 ) -> s.DiscoveryLeadOut:
     return s.DiscoveryLeadOut(
         id=str(lead.id),
@@ -134,7 +134,9 @@ def _lead_out(
         status=lead.status,
         text=post.text,
         url=post.url,
-        sourceName=source_name,
+        sourceName=source.name,
+        # Only a group has an address meant for people; a feed's is not.
+        sourceUrl=source.config.get("url") if source.adapter == "facebook_groups" else None,
         category=post.category,
         categories=post.categories,
         city=post.city,
