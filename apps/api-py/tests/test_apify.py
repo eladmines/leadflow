@@ -34,7 +34,7 @@ async def test_reads_only_post_fields_with_a_bounded_run() -> None:
 
     result = await adapter(handler).fetch(GROUP, None)
 
-    assert [(p.external_id, p.text) for p in result.posts] == [("p1", "מחפש אינסטלטור")]
+    assert [(p.external_id, p.text) for p in result.posts] == [("1", "מחפש אינסטלטור")]
     assert "Someone" not in repr(result)
     assert result.cursor == "2026-12-01T10:00:00+00:00"
     assert json.loads(seen[0].content)["resultsLimit"] == 5

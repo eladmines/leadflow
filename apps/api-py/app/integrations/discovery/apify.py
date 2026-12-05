@@ -5,6 +5,7 @@ login or cookies are ever sent. Of each item only the id, link, text and time ar
 profiles and comments are ignored.
 """
 
+import hashlib
 import re
 from datetime import UTC, datetime
 from typing import Any
@@ -16,6 +17,7 @@ from app.integrations.discovery.types import FetchResult, RawPost, SourceError
 ENDPOINT = "https://api.apify.com/v2/actors/apify~facebook-groups-scraper/run-sync-get-dataset-items"
 RUN_TIMEOUT_S = 240  # under the collector's 5-minute lease
 FIRST_RUN_WINDOW = "7 days"
+_POST_NUMBER = re.compile(r"/(?:permalink|posts)/(\d+)")
 _GROUP = re.compile(r"https://(www\.)?facebook\.com/groups/[A-Za-z0-9._-]+/?")
 
 
@@ -31,6 +33,9 @@ def _post(item: Any) -> RawPost | None:
         return None
     if posted.tzinfo is None:
         posted = posted.replace(tzinfo=UTC)
+    # Apify's id encodes the writer's id, which is never kept (D-239): use the post number instead.
+    number = _POST_NUMBER.search(url)
+    post_id = number[1] if number else hashlib.sha256(post_id.encode()).hexdigest()
     return RawPost(external_id=post_id, url=url, text=text, posted_at=posted)
 
 
