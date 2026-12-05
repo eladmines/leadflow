@@ -143,7 +143,13 @@ class DiscoveryService:
             self._institutions(ctx)
             .add_columns((null() if distance is None else distance).label("km"))
             .where(where)
-            .order_by(*([] if distance is None else [distance]), EduInstitution.name, EduInstitution.id)
+            .order_by(
+                # Those with contact details first: they can be approached now.
+                func.coalesce(EduInstitution.phone, EduInstitution.email, EduInstitution.website).is_(None),
+                *([] if distance is None else [distance]),
+                EduInstitution.name,
+                EduInstitution.id,
+            )
             .offset(offset)
             .limit(OUTREACH_PAGE)
         )

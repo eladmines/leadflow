@@ -111,7 +111,7 @@ class OutreachInstitutionOut(BaseModel):
 class OutreachListResponse(BaseModel):
     towns: list[str]
     town: str | None
-    # One page, nearest first; `total` counts everything that matches.
+    # One page, those with contact details first, then nearest; `total` counts everything that matches.
     institutions: list[OutreachInstitutionOut]
     total: int
 

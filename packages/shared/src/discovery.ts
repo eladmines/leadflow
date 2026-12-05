@@ -175,7 +175,7 @@ export const outreachListResponseSchema = z.object({
   /** Towns that were loaded; empty when none were. */
   towns: z.array(z.string()),
   town: z.string().nullable(),
-  /** One page, nearest first; `total` counts everything that matches. */
+  /** One page, those with contact details first, then nearest; `total` counts everything that matches. */
   institutions: z.array(outreachInstitutionSchema),
   total: z.number().int(),
 });

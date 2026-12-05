@@ -10,7 +10,7 @@ import {
 } from '@simplecatch/shared';
 import { Check, ChevronDown, Copy, School } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
-import { Alert, Button, EmptyState, Spinner } from '../../components/ui';
+import { Alert, Button, EmptyState, SelectMenu, Spinner } from '../../components/ui';
 import { inputClasses } from '../../components/ui/Field';
 import { intlLocale, tr } from '../../i18n';
 import { cn } from '../../lib/cn';
@@ -97,26 +97,23 @@ export function OutreachList({ business, query }: { business: Business; query: s
     return <EmptyState bare icon={School} title={tr('עדיין לא נטענו מוסדות חינוך')} />;
   }
   const rows = list.data.pages.flatMap((page) => page.institutions);
-  const select = cn(inputClasses(false), 'h-9 w-48 text-sm');
 
   return (
     <div className="space-y-3">
       <div className="flex flex-wrap items-end gap-3">
-        <label className="text-sm text-ink-muted">
-          <span className="block">{tr('עיר')}</span>
-          <select
-            className={select}
-            value={town ?? first.town ?? ''}
-            onChange={(e) => {
-              setTown(e.target.value);
-              rememberTown(townKey, e.target.value);
-            }}
-          >
-            {first.towns.map((t) => (
-              <option key={t}>{t}</option>
-            ))}
-          </select>
-        </label>
+        {/* Over a hundred towns: typing finds one. */}
+        <SelectMenu
+          label={tr('עיר')}
+          searchable
+          compact
+          className="w-56"
+          value={town ?? first.town ?? ''}
+          options={first.towns.map((t) => ({ value: t, label: t }))}
+          onChange={(next) => {
+            setTown(next);
+            rememberTown(townKey, next);
+          }}
+        />
         <label className="text-sm text-ink-muted">
           <span className="block">
             {tr('רדיוס')}: <span className="font-medium text-ink">{radiusLabel(km)}</span>
@@ -133,21 +130,18 @@ export function OutreachList({ business, query }: { business: Business; query: s
             className="h-9 w-56 accent-brand-600 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-400"
           />
         </label>
-        <label className="text-sm text-ink-muted">
-          <span className="block">{tr('סוג מוסד')}</span>
-          <select
-            className={select}
-            value={kind}
-            onChange={(e) => setKind(e.target.value as InstitutionKind | '')}
-          >
-            <option value="">{tr('הכול')}</option>
-            {INSTITUTION_KINDS.map((k) => (
-              <option key={k} value={k}>
-                {KIND_LABELS[k]}
-              </option>
-            ))}
-          </select>
-        </label>
+        <SelectMenu
+          label={tr('סוג מוסד')}
+          searchable={false}
+          compact
+          className="w-48"
+          value={kind}
+          options={[
+            { value: '', label: tr('הכול') },
+            ...INSTITUTION_KINDS.map((k) => ({ value: k, label: KIND_LABELS[k] })),
+          ]}
+          onChange={(next) => setKind(next as InstitutionKind | '')}
+        />
         <Button
           variant="secondary"
           size="sm"
@@ -238,7 +232,12 @@ function Row({
           <span dir="auto" className="block text-sm font-medium text-ink">
             {institution.name}
           </span>
-          <span className="block text-xs text-ink-muted">
+          {(institution.phone || institution.email || institution.website) && (
+            <span className="me-1.5 inline-block rounded-md bg-surface-muted px-1.5 text-xs font-medium text-brand-700">
+              {tr('יש פרטי קשר')}
+            </span>
+          )}
+          <span className="text-xs text-ink-muted">
             {KIND_LABELS[institution.kind]}
             {` · ${institution.town}`}
             {institution.distanceKm !== null && ` · ${institution.distanceKm} ${tr('ק"מ')}`}

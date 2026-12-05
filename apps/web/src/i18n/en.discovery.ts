@@ -78,6 +78,7 @@ export const enDiscovery: Record<string, string> = {
     "Couldn't copy the picture. Download it and attach it to your comment.",
   'לא טופלו': 'To do',
   'חדש!': 'New!',
+  'יש פרטי קשר': 'Has contact details',
   'עדיין אין לנו פרטי קשר': 'No contact details yet',
   'לאתר המוסד': 'Open the website',
   'מקור הפרטים': 'Source of these details',

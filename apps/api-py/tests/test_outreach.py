@@ -2,6 +2,7 @@
 
 from app.db import models
 from app.modules.discovery.service import set_enabled
+from scripts.institution_contacts import save as save_contacts
 from scripts.institutions import save, within
 from tests.conftest import add_member, business_url, make_settings, new_user, owner_with_business, req
 
@@ -99,3 +100,12 @@ async def test_pages_and_filters_on_the_server(client, db):
     assert await page("q=גן 15") == (10, 10)
     assert await page("q=%25") == (0, 0)  # a wildcard is searched for, not obeyed
     assert await page("kind=daycare") == (0, 0)
+
+
+async def test_those_with_contact_details_come_first(client, db):
+    await save(db, [record(1), record(2)])
+    await save_contacts(db, [{"id": "2", "phone": "04-9000000", "source": "https://example.com"}])
+    owner = await owner_with_business(client, "out-contacts")
+    url = business_url(owner["business"]["id"], "/discovery/outreach")
+    body = (await req(client, "GET", url, owner["token"])).json()
+    assert [(i["id"], i["phone"]) for i in body["institutions"]] == [("2", "04-9000000"), ("1", None)]
