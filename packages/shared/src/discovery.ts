@@ -108,7 +108,7 @@ export const discoveryOverviewResponseSchema = z.object({
 });
 export type DiscoveryOverviewResponse = z.infer<typeof discoveryOverviewResponseSchema>;
 
-export const DISCOVERY_STATUSES = ['new', 'saved', 'dismissed'] as const;
+export const DISCOVERY_STATUSES = ['new', 'saved', 'handled', 'dismissed'] as const;
 export type DiscoveryStatus = (typeof DISCOVERY_STATUSES)[number];
 
 export const discoveryLeadSchema = z.object({

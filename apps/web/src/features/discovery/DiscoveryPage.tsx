@@ -12,6 +12,8 @@ import {
   ArrowUp,
   ArrowUpDown,
   Bookmark,
+  Check,
+  CircleCheck,
   Clock,
   Compass,
   ExternalLink,
@@ -47,14 +49,16 @@ import { useCurrentBusiness } from '../shell/CurrentBusiness';
 import { NoPermission } from '../shell/NoPermission';
 import { PagePanel } from '../shell/PagePanel';
 import { useDiscoveryLeads, useDiscoveryOverview, useSetDiscoveryStatus } from './api';
+import { openPost } from './openPost';
 import { DiscoverySettingsForm } from './DiscoverySettingsForm';
 import { PostSourceIcon } from './PostSourceIcon';
 import { ReplyDialog } from './ReplyDialog';
 
 // Colour is decoration here: every tab and detail also says what it is in words or with its icon.
 const TABS: { status: DiscoveryStatus; label: string; icon: LucideIcon; color: string }[] = [
-  { status: 'new', label: tr('חדשים'), icon: Sparkles, color: 'text-sky-500' },
+  { status: 'new', label: tr('לא טופלו'), icon: Sparkles, color: 'text-sky-500' },
   { status: 'saved', label: tr('שמורים'), icon: Bookmark, color: 'text-amber-500' },
+  { status: 'handled', label: tr('טופלו'), icon: CircleCheck, color: 'text-emerald-600' },
   { status: 'dismissed', label: tr('לא רלוונטיים'), icon: EyeOff, color: 'text-slate-500' },
 ];
 
@@ -286,7 +290,7 @@ function LeadList({
               ))}
               <th
                 scope="col"
-                className="hidden w-44 border-s border-surface-border px-3 py-2 text-start font-medium lg:table-cell"
+                className="hidden w-52 border-s border-surface-border px-3 py-2 text-start font-medium lg:table-cell"
               >
                 <HeadCell icon={Settings2}>{tr('פעולות')}</HeadCell>
               </th>
@@ -405,7 +409,13 @@ function LeadRow({
     </button>
   );
   return (
-    <tr className="flex flex-wrap items-center gap-x-3 gap-y-1 px-4 py-3 hover:bg-surface-muted lg:table-row lg:p-0">
+    <tr
+      className={cn(
+        'flex flex-wrap items-center gap-x-3 gap-y-1 px-4 py-3 lg:table-row lg:p-0',
+        // Green marks what was dealt with; its tab says so in words too.
+        lead.status === 'handled' ? 'bg-success-50' : 'hover:bg-surface-muted',
+      )}
+    >
       <td className={cn('w-full lg:ps-5', CELL)}>
         {lead.related && (
           <span className="mb-1 inline-block rounded-md bg-amber-50 px-1.5 py-0.5 text-xs font-medium text-amber-800">
@@ -451,6 +461,7 @@ function LeadRow({
             href={lead.url}
             target="_blank"
             rel="noopener noreferrer nofollow"
+            onClick={openPost}
             className={rowAction}
             aria-label={tr('לפוסט המקורי')}
           >
@@ -467,6 +478,12 @@ function LeadRow({
           {replying && (
             <ReplyDialog business={business} lead={lead} onClose={() => setReplying(false)} />
           )}
+          {lead.status !== 'handled' &&
+            action(
+              tr('סימון כטופל'),
+              () => onStatus('handled'),
+              <Check aria-hidden className="h-4 w-4 text-emerald-600" />,
+            )}
           {lead.status !== 'saved' &&
             action(
               tr('שמירה'),
@@ -481,7 +498,7 @@ function LeadRow({
             )}
           {lead.status !== 'new' &&
             action(
-              tr('החזרה לחדשים'),
+              tr('החזרה ללא טופלו'),
               () => onStatus('new'),
               <Undo2 aria-hidden className="h-4 w-4 text-sky-500 rtl:-scale-x-100" />,
             )}

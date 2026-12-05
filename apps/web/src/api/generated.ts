@@ -3125,7 +3125,7 @@ export interface components {
              * Status
              * @enum {string}
              */
-            status: "new" | "saved" | "dismissed";
+            status: "new" | "saved" | "handled" | "dismissed";
             /** Text */
             text: string;
             /** Url */
@@ -4913,7 +4913,7 @@ export interface components {
              * Status
              * @enum {string}
              */
-            status: "new" | "saved" | "dismissed";
+            status: "new" | "saved" | "handled" | "dismissed";
         };
         /**
          * UpdateDiscoverySettingsRequest
@@ -6499,7 +6499,7 @@ export interface operations {
     list_leads_api_v1_businesses__business_id__discovery_leads_get: {
         parameters: {
             query?: {
-                status?: "new" | "saved" | "dismissed";
+                status?: "new" | "saved" | "handled" | "dismissed";
             };
             header?: never;
             path: {

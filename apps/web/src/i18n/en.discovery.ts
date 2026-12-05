@@ -68,4 +68,16 @@ export const enDiscovery: Record<string, string> = {
   'להציג גם הזדמנויות קשורות (למשל מי שמתכנן אירוע), בלי התראה':
     'Also show related opportunities (e.g. someone planning an event), without an alert',
   קשור: 'Related',
+  'העתקת התמונה': 'Copy the picture',
+  הורדה: 'Download',
+  'בלי תמונה': 'No picture',
+  'קודם מדביקים את הטקסט, ואז חוזרים לכאן, מעתיקים את התמונה ומדביקים גם אותה.':
+    'Paste the text first, then come back, copy the picture and paste it too.',
+  'התמונה הועתקה. הדביקו אותה בתגובה.': 'Picture copied. Paste it into your comment.',
+  'לא הצלחנו להעתיק את התמונה. הורידו אותה וצרפו לתגובה.':
+    "Couldn't copy the picture. Download it and attach it to your comment.",
+  'לא טופלו': 'To do',
+  טופלו: 'Handled',
+  'סימון כטופל': 'Mark as handled',
+  'החזרה ללא טופלו': 'Move back to to-do',
 };

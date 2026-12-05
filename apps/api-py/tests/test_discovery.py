@@ -432,6 +432,21 @@ async def test_new_matches_follow_todays_rules_without_being_deleted(app, client
     assert await count(db, models.DiscoveryLead) == kept
 
 
+async def test_a_match_can_be_marked_handled_and_back(app, client, db):
+    owner = await owner_with_business(client)
+    await watch(client, db, owner)
+    deps = make_deps(app)
+    source_id = await make_source(db)
+    for post_id in await pipeline.collect(db, deps.settings, deps.adapters, source_id):
+        await pipeline.classify(db, deps.settings, deps.llm, post_id)
+    first = (await leads(client, owner))[0]
+    url = business_url(owner["business"]["id"], f"/discovery/leads/{first['id']}")
+    res = await req(client, "PATCH", url, owner["token"], {"status": "handled"})
+    assert res.status_code == 200, res.text
+    assert [x["id"] for x in await leads(client, owner, "handled")] == [first["id"]]
+    assert first["id"] not in [x["id"] for x in await leads(client, owner)]
+
+
 async def test_old_posts_are_purged_unless_saved(app, client, db):
     owner = await owner_with_business(client)
     await watch(client, db, owner)

@@ -9,7 +9,7 @@ from app.shared.industries import INDUSTRIES
 
 KEYWORD_LENGTH = "כל מילה או ביטוי: 2 עד 40 תווים"
 
-Status = Literal["new", "saved", "dismissed"]
+Status = Literal["new", "saved", "handled", "dismissed"]
 Keywords = Annotated[list[str], Field(max_length=20)]
 
 

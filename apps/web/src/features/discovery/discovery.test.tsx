@@ -165,6 +165,43 @@ describe('lead discovery page', () => {
     expect(screen.queryByRole('button', { name: 'שמירה כנוסח קבוע' })).not.toBeInTheDocument();
   });
 
+  it('adds a picture from the library, with a download when it cannot be copied', async () => {
+    const asset = {
+      id: '8c000000-0000-4000-8000-000000000001',
+      url: '/media/a.webp',
+      width: 10,
+      height: 10,
+      sizeBytes: 100,
+      originalName: 'a.jpg',
+      createdAt: '2026-12-01T10:00:00.000Z',
+    };
+    mockApi({
+      ...routes(),
+      [`GET ${apiPaths.media.assets(id)}`]: () =>
+        json(200, { assets: [asset], usedBytes: 100, quotaBytes: 1000 }),
+    });
+    renderApp(page);
+    const user = userEvent.setup();
+    await user.click(await screen.findByRole('button', { name: 'הגבה' }));
+    await user.click(screen.getByRole('button', { name: 'הוספת תמונה' }));
+    await user.click(await screen.findByRole('button', { name: 'בחירת a.jpg' }));
+    expect(screen.getByRole('link', { name: 'הורדה' })).toHaveAttribute('href', asset.url);
+    // jsdom has no image clipboard: the person is told what to do instead.
+    await user.click(screen.getByRole('button', { name: 'העתקת התמונה' }));
+    expect(await screen.findByRole('alert')).toHaveTextContent('לא הצלחנו להעתיק את התמונה');
+  });
+
+  it('marks a post as handled', async () => {
+    const api = mockApi(routes());
+    renderApp(page);
+    await userEvent.click(await screen.findByRole('button', { name: 'סימון כטופל' }));
+    await waitFor(() =>
+      expect(callsTo(api, 'PATCH', apiPaths.discovery.lead(id, leadId))).toEqual([
+        { status: 'handled' },
+      ]),
+    );
+  });
+
   it('is hidden until the operator turns it on', async () => {
     const off = { ...overview, settings: { ...overview.settings, enabled: false } };
     mockApi({ ...routes(), [`GET ${apiPaths.discovery.overview(id)}`]: () => json(200, off) });

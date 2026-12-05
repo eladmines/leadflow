@@ -3359,6 +3359,7 @@
       "enum": [
        "new",
        "saved",
+       "handled",
        "dismissed"
       ],
       "title": "Status",
@@ -8403,6 +8404,7 @@
       "enum": [
        "new",
        "saved",
+       "handled",
        "dismissed"
       ],
       "title": "Status",
@@ -10923,6 +10925,7 @@
        "enum": [
         "new",
         "saved",
+        "handled",
         "dismissed"
        ],
        "title": "Status",

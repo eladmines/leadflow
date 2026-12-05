@@ -1,8 +1,16 @@
-import { formatIsraeliPhone, type Business, type DiscoveryLead } from '@simplecatch/shared';
-import { Copy } from 'lucide-react';
+import {
+  formatIsraeliPhone,
+  type Asset,
+  type Business,
+  type DiscoveryLead,
+} from '@simplecatch/shared';
+import { Copy, Download, ImagePlus, X } from 'lucide-react';
 import { useState } from 'react';
 import { Alert, Button, buttonClasses, DialogShell, EmojiTextarea } from '../../components/ui';
 import { tr } from '../../i18n';
+import { MediaPicker } from '../media/MediaPicker';
+import { copyImage } from './copyImage';
+import { openPost } from './openPost';
 
 /** The business's own wording, remembered on this device (D-248). */
 const storageKey = (businessId: string) => `simplecatch.discovery.reply.${businessId}`;
@@ -49,6 +57,9 @@ export function ReplyDialog({
       : (saved(business.id) ?? defaultReply(business, false)),
   );
   const [result, setResult] = useState<'copied' | 'failed' | null>(null);
+  const [image, setImage] = useState<Asset | null>(null);
+  const [picking, setPicking] = useState(false);
+  const [imageResult, setImageResult] = useState<'copied' | 'failed' | null>(null);
 
   const copy = () => {
     navigator.clipboard.writeText(text).then(
@@ -80,6 +91,62 @@ export function ReplyDialog({
           setResult(null);
         }}
       />
+      {image ? (
+        <div className="flex flex-wrap items-center gap-3">
+          <img src={image.url} alt="" className="h-20 w-20 rounded-lg object-cover" />
+          <Button
+            variant="secondary"
+            size="sm"
+            onClick={() =>
+              copyImage(image.url).then(
+                () => setImageResult('copied'),
+                () => setImageResult('failed'),
+              )
+            }
+          >
+            <Copy aria-hidden className="h-4 w-4" />
+            {tr('העתקת התמונה')}
+          </Button>
+          <a href={image.url} download className={buttonClasses('secondary', 'sm')}>
+            <Download aria-hidden className="h-4 w-4" />
+            {tr('הורדה')}
+          </a>
+          <Button variant="ghost" size="sm" onClick={() => setImage(null)}>
+            <X aria-hidden className="h-4 w-4" />
+            {tr('בלי תמונה')}
+          </Button>
+          <p className="w-full text-xs text-ink-muted">
+            {tr('קודם מדביקים את הטקסט, ואז חוזרים לכאן, מעתיקים את התמונה ומדביקים גם אותה.')}
+          </p>
+        </div>
+      ) : (
+        <Button
+          variant="secondary"
+          size="sm"
+          className="self-start"
+          onClick={() => setPicking(true)}
+        >
+          <ImagePlus aria-hidden className="h-4 w-4" />
+          {tr('הוספת תמונה')}
+        </Button>
+      )}
+      {picking && (
+        <MediaPicker
+          open
+          onOpenChange={setPicking}
+          onSelect={(asset) => {
+            setImage(asset);
+            setImageResult(null);
+            setPicking(false);
+          }}
+        />
+      )}
+      {imageResult === 'copied' && (
+        <Alert tone="success">{tr('התמונה הועתקה. הדביקו אותה בתגובה.')}</Alert>
+      )}
+      {imageResult === 'failed' && (
+        <Alert tone="danger">{tr('לא הצלחנו להעתיק את התמונה. הורידו אותה וצרפו לתגובה.')}</Alert>
+      )}
       {result === 'copied' && <Alert tone="success">{tr('הטקסט הועתק. הדביקו אותו בפוסט.')}</Alert>}
       {result === 'failed' && (
         <Alert tone="danger">{tr('ההעתקה נכשלה. סמנו את הטקסט והעתיקו ידנית.')}</Alert>
@@ -95,7 +162,10 @@ export function ReplyDialog({
           href={lead.url}
           target="_blank"
           rel="noopener noreferrer nofollow"
-          onClick={copy}
+          onClick={(e) => {
+            copy();
+            openPost(e);
+          }}
           className={buttonClasses()}
         >
           <Copy aria-hidden className="h-4 w-4" />
