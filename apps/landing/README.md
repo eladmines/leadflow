@@ -2,7 +2,7 @@
 
 The company's public page: what SimpleCatch is, its features, how it works, a short FAQ, and the
 buttons that send people to the app (sign up / sign in). One page, Hebrew (RTL) and English (LTR)
-with a switch (Hebrew for Hebrew browsers, English for the rest; the choice is remembered).
+with a switch (Hebrew for visitors from Israel or with a Hebrew browser, English for the rest; the choice is remembered).
 
 Plain HTML, CSS and one small script: no build step, no dependencies, nothing to install.
 

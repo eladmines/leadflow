@@ -1,7 +1,8 @@
 import { en } from './en';
 
 /**
- * App language (D-100, default changed to Hebrew by D-186): Hebrew by default, English as an option. Copy is written in Hebrew in the
+ * App language (D-100; the default by D-255): Hebrew for a visitor from Israel, English for everyone
+ * else, and a choice made with the switch always wins. Copy is written in Hebrew in the
  * source and looked up in the English dictionary (keyed by the Hebrew text), so Hebrew needs no
  * dictionary and a missing translation falls back to Hebrew instead of breaking.
  *
@@ -13,6 +14,13 @@ export type Locale = 'en' | 'he';
 
 const STORAGE_KEY = 'simplecatch.locale';
 
+/** From Israel: an Israeli clock, or a browser whose first language is Hebrew. No IP lookup. */
+export function detectLocale(languages: readonly string[], timeZone: string): Locale {
+  const israel = timeZone === 'Asia/Jerusalem' || timeZone === 'Asia/Tel_Aviv';
+  // `iw` is the old code for Hebrew that some browsers still send.
+  return israel || /^(he|iw)\b/i.test(languages[0] ?? '') ? 'he' : 'en';
+}
+
 function initialLocale(): Locale {
   try {
     const saved = localStorage.getItem(STORAGE_KEY);
@@ -20,7 +28,7 @@ function initialLocale(): Locale {
   } catch {
     // Storage blocked: use the default.
   }
-  return 'he';
+  return detectLocale(navigator.languages, Intl.DateTimeFormat().resolvedOptions().timeZone);
 }
 
 let current: Locale = initialLocale();

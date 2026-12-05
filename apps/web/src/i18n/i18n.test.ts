@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it } from 'vitest';
 import { en } from './en';
-import { setLocaleForTests, tr } from '.';
+import { detectLocale, setLocaleForTests, tr } from '.';
 
 afterEach(() => setLocaleForTests('he'));
 
@@ -46,5 +46,15 @@ describe('English dictionary', () => {
         .sort()
         .join(',');
     for (const [he, english] of Object.entries(en)) expect(marks(english), he).toBe(marks(he));
+  });
+});
+
+describe('default language (D-255)', () => {
+  it('is Hebrew from Israel and English from elsewhere', () => {
+    expect(detectLocale(['en-US'], 'Asia/Jerusalem')).toBe('he');
+    expect(detectLocale(['he-IL', 'en'], 'Europe/London')).toBe('he');
+    expect(detectLocale(['iw'], 'UTC')).toBe('he');
+    expect(detectLocale(['en-US', 'he'], 'America/New_York')).toBe('en');
+    expect(detectLocale([], 'Europe/Paris')).toBe('en');
   });
 });

@@ -268,14 +268,15 @@ for (const b of document.querySelectorAll('[data-lang]')) {
 }
 document.getElementById('year').textContent = String(new Date().getFullYear());
 
-// First visit: Hebrew on the .co.il address or for Hebrew browsers, English for everyone else.
+// First visit: Hebrew for a visitor from Israel (Israeli clock or Hebrew browser), else English.
 // A language the visitor picked earlier always wins.
 const saved = readSaved();
-const isIsraeliSite = /\.co\.il$/i.test(location.hostname);
+const timeZone = Intl.DateTimeFormat().resolvedOptions().timeZone;
+const inIsrael = timeZone === 'Asia/Jerusalem' || timeZone === 'Asia/Tel_Aviv';
 const wanted =
   saved === 'he' || saved === 'en'
     ? saved
-    : isIsraeliSite || /^he\b/i.test(navigator.language)
+    : inIsrael || /^(he|iw)\b/i.test(navigator.language)
       ? 'he'
       : 'en';
 if (wanted !== 'he') apply(wanted);
