@@ -93,7 +93,7 @@ export const enDiscovery: Record<string, string> = {
   'אין קבוצות לסבב: סמנו "הצטרפתי" בקבוצות, או שכבר פרסמתם בכולן השבוע.':
     "No groups for a round: mark groups as joined, or you've already posted in all of them this week.",
   'קבוצות לפרסום': 'Groups to post in',
-  'פרסום אחרון': 'Last posted',
+  'הפרסום האחרון שלכם': 'Your last post in the group',
   'עוד לא': 'Not yet',
   'פרסמתי היום': 'Posted today',
   קבוצות: 'Groups',

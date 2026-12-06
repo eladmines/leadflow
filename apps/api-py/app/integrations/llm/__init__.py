@@ -1,7 +1,6 @@
 from app.integrations.llm.adapters import (
     DisabledLlmClient,
     MemoryLlmClient,
-    OllamaLlmClient,
     create_discovery_llm,
     create_llm,
 )
@@ -29,7 +28,6 @@ __all__ = [
     "LlmClient",
     "LlmError",
     "MemoryLlmClient",
-    "OllamaLlmClient",
     "SuggestRequest",
     "SuggestResult",
     "ThreadMessage",

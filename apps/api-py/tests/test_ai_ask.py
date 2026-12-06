@@ -7,15 +7,13 @@ import re
 import uuid
 from datetime import UTC, datetime, timedelta
 
-import httpx
 import pytest
 from sqlalchemy import select, text
 
 from app.db import models
 from app.deps import TenantContext
-from app.integrations.llm import AskRequest, AskTurn, LlmError, MemoryLlmClient, OllamaLlmClient, TokenUsage
-from app.integrations.llm.adapters import ollama_ask_body
-from app.integrations.llm.prompt import ASK_OUTPUT_SCHEMA, ask_messages, ask_system_prompt
+from app.integrations.llm import AskRequest, AskTurn, LlmError, MemoryLlmClient, TokenUsage
+from app.integrations.llm.prompt import ASK_OUTPUT_SCHEMA, ask_messages, ask_system_prompt, parse_ask_output
 from app.main import create_app
 from app.modules.ai.service import month_start
 from app.modules.ai.snapshot import SnapshotBuilder
@@ -727,7 +725,7 @@ async def test_six_turns_is_fine(client, llm):
     assert len(llm.asks[0].history) == 6
 
 
-# -- the Ollama adapter (httpx.MockTransport) --------------------------------------------------------------
+# -- the prompt and the parser of the model's answer (no model: they are plain functions) -------------
 
 ASK = AskRequest(
     language="he",
@@ -736,49 +734,25 @@ ASK = AskRequest(
     question="כמה לידים היו החודש?",
     history=[AskTurn("user", "היי"), AskTurn("assistant", "שלום! במה אפשר לעזור?")],
 )
+USAGE = TokenUsage(1500, 40)
 
 
-def _ollama(handler) -> OllamaLlmClient:
-    return OllamaLlmClient("http://ollama.test:11434", "gemma3:12b", transport=httpx.MockTransport(handler))
-
-
-def _chat(content: str, done_reason: str = "stop") -> dict:
-    return {
-        "message": {"role": "assistant", "content": content},
-        "done": True,
-        "done_reason": done_reason,
-        "prompt_eval_count": 1500,
-        "eval_count": 40,
-    }
-
-
-async def test_ollama_ask_request_and_answer():
-    seen: list[httpx.Request] = []
-
-    def handler(request):
-        seen.append(request)
-        return httpx.Response(200, json=_chat('{"answer": "ב-30 הימים האחרונים היו 4 לידים, לעומת 3 ״"}'))
-
-    client = _ollama(handler)
-    result = await client.ask(ASK)
-    await client.close()
-    # The stray trailing quote is stripped (as for suggestions).
-    assert result.answer == "ב-30 הימים האחרונים היו 4 לידים, לעומת 3"
-    assert result.usage == TokenUsage(1500, 40)
-    body = json.loads(seen[0].content)
-    assert body == ollama_ask_body(ASK, "gemma3:12b")
-    assert body["format"] == ASK_OUTPUT_SCHEMA and body["stream"] is False
-    assert body["options"]["num_predict"] == 1024
-    roles = [m["role"] for m in body["messages"]]
-    assert roles == ["system", "user", "assistant", "user"]
-    system = body["messages"][0]["content"]
+def test_the_ask_prompt_and_the_answer():
+    messages = ask_messages(ASK)
+    assert [m["role"] for m in messages] == ["system", "user", "assistant", "user"]
+    system = messages[0]["content"]
     assert "ידע-של-העסק" in system and '"previousPeriodCount": 3' in system
     assert "last 30 days" in system and "עמוד הדוחות" in system and "₪" in system
     assert "Answer language: Hebrew" in system
-    assert body["messages"][-1]["content"] == "כמה לידים היו החודש?"
+    assert messages[-1]["content"] == "כמה לידים היו החודש?"
     # Deterministic: the same snapshot in another key order gives the same system prompt.
     shuffled = AskRequest(**{**ASK.__dict__, "snapshot": dict(reversed(list(ASK.snapshot.items())))})
-    assert ollama_ask_body(shuffled, "gemma3:12b") == body
+    assert ask_messages(shuffled) == messages
+    # The stray trailing quote is stripped (as for suggestions).
+    result = parse_ask_output('{"answer": "ב-30 הימים האחרונים היו 4 לידים, לעומת 3 ״"}', USAGE)
+    assert result.answer == "ב-30 הימים האחרונים היו 4 לידים, לעומת 3"
+    assert result.usage == USAGE
+    assert ASK_OUTPUT_SCHEMA["required"] == ["answer"]
 
 
 @pytest.mark.parametrize(
@@ -789,30 +763,13 @@ async def test_ollama_ask_request_and_answer():
         '{"answer": 5}',
         '{"answer": "   "}',
         '{"answer": "יש 4 לידים 但现在"}',
+        '{"answer": "cut',
     ],
 )
-async def test_ollama_bad_answers_are_llm_errors(content):
-    client = _ollama(lambda _: httpx.Response(200, json=_chat(content)))
+def test_bad_answers_are_llm_errors(content):
     with pytest.raises(LlmError) as e:
-        await client.ask(ASK)
-    await client.close()
+        parse_ask_output(content, USAGE)
     assert e.value.kind == "bad_output" and e.value.usage.input_tokens == 1500
-
-
-async def test_ollama_ask_connection_error_and_cut_output():
-    def refused(request):
-        raise httpx.ConnectError("refused: secret")
-
-    client = _ollama(refused)
-    with pytest.raises(LlmError) as e:
-        await client.ask(ASK)
-    await client.close()
-    assert e.value.kind == "connection" and "secret" not in str(e.value)
-    client = _ollama(lambda _: httpx.Response(200, json=_chat('{"answer": "cut', "length")))
-    with pytest.raises(LlmError) as e:
-        await client.ask(ASK)
-    await client.close()
-    assert e.value.kind == "max_tokens"
 
 
 def test_key_figures_restate_the_snapshot_numbers_with_the_exact_wording():

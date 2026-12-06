@@ -25,7 +25,7 @@ Browser (admin, Hebrew RTL / English LTR) ──► apps/web (Vite SPA; in prod 
             │        ├─► StorageProvider (local disk, or Postgres via STORAGE_DRIVER)  [F05]
             │        ├─► EmailSender (SMTP→Mailpit local / Brevo over HTTPS / off)    [F01]
             │        ├─► WhatsApp + Messenger (Meta Cloud API, per-business tokens)    [F12, F23–F25]
-            │        └─► Self-hosted model via Ollama (off unless configured)          [F16]
+            │        └─► AI replies: no model connected yet (assistant off) (D-260)    [F16]
             ▼
 Visitors ──► public site server in the API (apps/api-py, port 4100) resolving the site by
              Host (`<sub>.lvh.me` locally) or by path (`/s/<name>` on the Render test host);

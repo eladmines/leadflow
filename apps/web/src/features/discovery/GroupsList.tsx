@@ -25,7 +25,7 @@ import { sourceLabel } from './sourceLabel';
 const COLUMNS: { label: string; icon: LucideIcon; width?: string }[] = [
   { label: tr('קבוצה'), icon: Users },
   { label: tr('בקשות בשבוע האחרון'), icon: Sparkles, width: 'lg:w-48' },
-  { label: tr('פרסום אחרון'), icon: Clock, width: 'lg:w-36' },
+  { label: tr('הפרסום האחרון שלכם'), icon: Clock, width: 'lg:w-48' },
   { label: tr('הערה'), icon: Type, width: 'lg:w-64' },
   { label: tr('פעולות'), icon: Settings2, width: 'lg:w-36' },
 ];
@@ -155,7 +155,7 @@ function Row({
         {group.recentRequests}
       </td>
       <td className={cn('text-ink-muted', CELL)}>
-        <span className="lg:hidden">{tr('פרסום אחרון')}: </span>
+        <span className="lg:hidden">{tr('הפרסום האחרון שלכם')}: </span>
         {group.lastPostedAt ? daysAgo(group.lastPostedAt) : tr('עוד לא')}
       </td>
       <td className={cn('w-full', CELL)}>
