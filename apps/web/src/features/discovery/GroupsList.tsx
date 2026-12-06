@@ -12,13 +12,14 @@ import {
   type LucideIcon,
 } from 'lucide-react';
 import { useState } from 'react';
-import { Alert, EmptyState, Spinner } from '../../components/ui';
+import { Alert, Button, EmptyState, Spinner } from '../../components/ui';
 import { inputClasses } from '../../components/ui/Field';
 import { HeadCell } from '../../components/ui/tableHead';
 import { intlLocale, tr } from '../../i18n';
 import { cn } from '../../lib/cn';
 import { errorMessage } from '../auth/serverErrors';
 import { useDiscoveryGroups, useMarkGroup, type GroupMark } from './api';
+import { PostingRound } from './PostingRound';
 import { sourceLabel } from './sourceLabel';
 
 const COLUMNS: { label: string; icon: LucideIcon; width?: string }[] = [
@@ -28,6 +29,9 @@ const COLUMNS: { label: string; icon: LucideIcon; width?: string }[] = [
   { label: tr('הערה'), icon: Type, width: 'lg:w-64' },
   { label: tr('פעולות'), icon: Settings2, width: 'lg:w-36' },
 ];
+const WEEK_MS = 7 * 86_400_000;
+const ROUND_SIZE = 5;
+
 const rowAction =
   'flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-ink-muted hover:bg-surface-sunken hover:text-ink focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-400 disabled:opacity-40';
 const CELL =
@@ -46,14 +50,36 @@ export function GroupsList({ business, query }: { business: Business; query: str
   const list = useDiscoveryGroups(business.id);
   const mark = useMarkGroup(business.id);
   const manage = can(business.role, 'discovery.manage');
+  // The groups a round goes through: joined, not posted in this week, a few at a time. Fixed when
+  // the round starts, so marking one doesn't change the rest.
+  const [round, setRound] = useState<DiscoveryGroup[] | null>(null);
 
   if (list.isPending) return <Spinner size="sm" label={tr('טוענים…')} />;
   if (list.isError) return <Alert tone="danger">{errorMessage(list.error)}</Alert>;
   const needle = query.trim().toLowerCase();
+  const dueGroups = list.data.groups
+    .filter(
+      (g) => g.joined && (!g.lastPostedAt || Date.now() - Date.parse(g.lastPostedAt) > WEEK_MS),
+    )
+    .slice(0, ROUND_SIZE);
   const rows = list.data.groups.filter((g) => sourceLabel(g.name).toLowerCase().includes(needle));
 
   return (
     <div className="space-y-3">
+      {manage && (
+        <div className="flex flex-wrap items-center gap-3">
+          <Button disabled={!dueGroups.length} onClick={() => setRound(dueGroups)}>
+            <Send aria-hidden className="h-4 w-4 rtl:-scale-x-100" />
+            {tr('התחלת סבב פרסום')} ({dueGroups.length})
+          </Button>
+          <span className="text-xs text-ink-muted">
+            {dueGroups.length
+              ? tr('קבוצות שהצטרפתם אליהן ולא פרסמתם בהן בשבוע האחרון, עד 5 בכל סבב.')
+              : tr('אין קבוצות לסבב: סמנו "הצטרפתי" בקבוצות, או שכבר פרסמתם בכולן השבוע.')}
+          </span>
+        </div>
+      )}
+      {round && <PostingRound business={business} groups={round} onClose={() => setRound(null)} />}
       <p className="text-xs text-ink-muted">
         {tr('קוראים את כללי הקבוצה לפני שמפרסמים. עדיף להגיב למי שמבקש מאשר לפרסם שוב ושוב.')}
       </p>

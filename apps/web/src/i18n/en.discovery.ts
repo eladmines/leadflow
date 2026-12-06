@@ -78,6 +78,21 @@ export const enDiscovery: Record<string, string> = {
     "Couldn't copy the picture. Download it and attach it to your comment.",
   'לא טופלו': 'To do',
   'חדש!': 'New!',
+  'סבב פרסום': 'Posting round',
+  'סיימתם את הסבב': 'Round finished',
+  'הערה שלכם על הקבוצה': 'Your note on the group',
+  'הפוסט שלכם': 'Your post',
+  'כדאי להתאים את הנוסח לקבוצה. אותו פוסט בכל הקבוצות נראה כמו ספאם.':
+    'Adapt the wording to each group. The same post in every group looks like spam.',
+  'הטקסט הועתק. הדביקו אותו בקבוצה.': 'Copied. Paste it in the group.',
+  'העתקה ופתיחת הקבוצה': 'Copy and open the group',
+  'פרסמתי, הבאה': 'Posted, next',
+  'התחלת סבב פרסום': 'Start a posting round',
+  'קבוצות שהצטרפתם אליהן ולא פרסמתם בהן בשבוע האחרון, עד 5 בכל סבב.':
+    "Groups you joined and haven't posted in for a week, up to 5 per round.",
+  'אין קבוצות לסבב: סמנו "הצטרפתי" בקבוצות, או שכבר פרסמתם בכולן השבוע.':
+    "No groups for a round: mark groups as joined, or you've already posted in all of them this week.",
+  'קבוצות לפרסום': 'Groups to post in',
   'פרסום אחרון': 'Last posted',
   'עוד לא': 'Not yet',
   'פרסמתי היום': 'Posted today',

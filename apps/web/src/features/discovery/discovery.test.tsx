@@ -121,7 +121,7 @@ describe('lead discovery page', () => {
       [`PUT ${apiPaths.discovery.group(id, group.id)}`]: () => json(200, group),
     });
     renderApp(page);
-    await userEvent.click(await screen.findByRole('button', { name: 'קבוצות' }));
+    await userEvent.click(await screen.findByRole('button', { name: 'קבוצות לפרסום' }));
     expect(await screen.findByRole('link', { name: 'לקבוצה: meorasim2024' })).toHaveAttribute(
       'href',
       group.url,
@@ -135,6 +135,42 @@ describe('lead discovery page', () => {
       expect(callsTo(api, 'PUT', apiPaths.discovery.group(id, group.id))).toHaveLength(2),
     );
     expect(screen.getByRole('button', { name: 'ביטול' })).toBeInTheDocument();
+  });
+
+  it('goes through the groups one by one in a posting round', async () => {
+    const group = (n: number, joined: boolean, lastPostedAt: string | null) => ({
+      id: `9d000000-0000-4000-8000-0000000000${60 + n}`,
+      name: `Facebook group g${n}`,
+      url: `https://www.facebook.com/groups/g${n}`,
+      recentRequests: 0,
+      joined,
+      note: n === 1 ? 'רק בימי חמישי' : '',
+      lastPostedAt,
+    });
+    const groups = [
+      group(1, true, null),
+      group(2, true, null),
+      group(3, true, new Date().toISOString()), // posted today: not in the round
+      group(4, false, null), // not joined: not in the round
+    ];
+    const api = mockApi({
+      ...routes(),
+      [`GET ${apiPaths.discovery.groups(id)}`]: () => json(200, { groups }),
+      [`PUT ${apiPaths.discovery.group(id, groups[0]!.id)}`]: () => json(200, groups[0]),
+    });
+    renderApp(page);
+    await userEvent.click(await screen.findByRole('button', { name: 'קבוצות לפרסום' }));
+    await userEvent.click(await screen.findByRole('button', { name: /התחלת סבב פרסום \(2\)/ }));
+    const dialog = screen.getByRole('dialog');
+    expect(dialog).toHaveTextContent('1 / 2');
+    expect(dialog).toHaveTextContent('רק בימי חמישי');
+    await userEvent.click(screen.getByRole('button', { name: 'פרסמתי, הבאה' }));
+    await waitFor(() =>
+      expect(callsTo(api, 'PUT', apiPaths.discovery.group(id, groups[0]!.id))).toHaveLength(1),
+    );
+    expect(screen.getByRole('dialog')).toHaveTextContent('2 / 2');
+    await userEvent.click(screen.getByRole('button', { name: 'דילוג' }));
+    expect(screen.getByRole('dialog')).toHaveTextContent('1 / 2');
   });
 
   it('sorts by any column, keeping posts without a city last', async () => {

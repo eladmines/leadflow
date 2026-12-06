@@ -135,6 +135,8 @@ export function DiscoveryPage() {
               }}
             />
           ))}
+          {/* A different kind of tab: where to post, not another state of a post. */}
+          <span aria-hidden className="mx-2 my-2 w-px self-stretch bg-surface-border" />
           <button
             type="button"
             aria-pressed={outreach}
@@ -147,7 +149,7 @@ export function DiscoveryPage() {
             )}
           >
             <Users aria-hidden className="h-4 w-4 shrink-0 text-violet-500" />
-            {tr('קבוצות')}
+            {tr('קבוצות לפרסום')}
           </button>
         </div>
         <div role="search" className="relative mb-2 w-56">
