@@ -12,7 +12,7 @@ import {
   type LucideIcon,
 } from 'lucide-react';
 import { useState } from 'react';
-import { Alert, Button, buttonClasses, EmptyState, Spinner } from '../../components/ui';
+import { Alert, EmptyState, Spinner } from '../../components/ui';
 import { inputClasses } from '../../components/ui/Field';
 import { HeadCell } from '../../components/ui/tableHead';
 import { intlLocale, tr } from '../../i18n';
@@ -26,8 +26,10 @@ const COLUMNS: { label: string; icon: LucideIcon; width?: string }[] = [
   { label: tr('בקשות בשבוע האחרון'), icon: Sparkles, width: 'lg:w-48' },
   { label: tr('פרסום אחרון'), icon: Clock, width: 'lg:w-36' },
   { label: tr('הערה'), icon: Type, width: 'lg:w-64' },
-  { label: tr('פעולות'), icon: Settings2, width: 'lg:w-80' },
+  { label: tr('פעולות'), icon: Settings2, width: 'lg:w-36' },
 ];
+const rowAction =
+  'flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-ink-muted hover:bg-surface-sunken hover:text-ink focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-400 disabled:opacity-40';
 const CELL =
   'border-surface-border lg:table-cell lg:px-3 lg:py-2.5 lg:align-middle lg:[&:not(:first-child)]:border-s';
 
@@ -146,57 +148,58 @@ function Row({
         )}
       </td>
       <td className={cn('w-full', CELL)}>
-        <div className="flex flex-wrap items-center gap-2">
+        {/* Icons only: the bubble that every button gets on hover says what each one does. */}
+        <div className="flex items-center gap-1">
           <a
             href={group.url}
             target="_blank"
             rel="noopener noreferrer nofollow"
             aria-label={`${tr('לקבוצה')}: ${name}`}
-            className={buttonClasses('secondary', 'sm')}
+            className={rowAction}
           >
             <ExternalLink aria-hidden className="h-4 w-4" />
-            {tr('לקבוצה')}
           </a>
-          {manage &&
-            (before ? (
-              <Button
-                variant="ghost"
-                size="sm"
-                disabled={busy}
-                onClick={() => {
-                  save({ lastPostedAt: before.at });
-                  setBefore(null);
-                }}
-              >
-                <Undo2 aria-hidden className="h-4 w-4 rtl:-scale-x-100" />
-                {tr('ביטול')}
-              </Button>
-            ) : (
-              <Button
-                variant="secondary"
-                size="sm"
-                disabled={busy}
-                onClick={() => {
-                  setBefore({ at: group.lastPostedAt });
-                  // Posting there means having joined.
-                  save({ joined: true, lastPostedAt: new Date().toISOString() });
-                }}
-              >
-                <Send aria-hidden className="h-4 w-4 rtl:-scale-x-100" />
-                {tr('פרסמתי היום')}
-              </Button>
-            ))}
           {manage && (
-            <Button
-              variant="secondary"
-              size="sm"
-              aria-pressed={group.joined}
-              disabled={busy}
-              onClick={() => save({ joined: !group.joined })}
-            >
-              <Check aria-hidden className="h-4 w-4" />
-              {tr('הצטרפתי')}
-            </Button>
+            <>
+              <button
+                type="button"
+                aria-label={tr('הצטרפתי')}
+                aria-pressed={group.joined}
+                disabled={busy}
+                onClick={() => save({ joined: !group.joined })}
+                className={cn(rowAction, group.joined && 'bg-success-50 text-emerald-700')}
+              >
+                <Check aria-hidden className="h-4 w-4" />
+              </button>
+              {before ? (
+                <button
+                  type="button"
+                  aria-label={tr('ביטול')}
+                  disabled={busy}
+                  onClick={() => {
+                    save({ lastPostedAt: before.at });
+                    setBefore(null);
+                  }}
+                  className={rowAction}
+                >
+                  <Undo2 aria-hidden className="h-4 w-4 rtl:-scale-x-100" />
+                </button>
+              ) : (
+                <button
+                  type="button"
+                  aria-label={tr('פרסמתי היום')}
+                  disabled={busy}
+                  onClick={() => {
+                    setBefore({ at: group.lastPostedAt });
+                    // Posting there means having joined.
+                    save({ joined: true, lastPostedAt: new Date().toISOString() });
+                  }}
+                  className={rowAction}
+                >
+                  <Send aria-hidden className="h-4 w-4 text-sky-500 rtl:-scale-x-100" />
+                </button>
+              )}
+            </>
           )}
         </div>
       </td>
